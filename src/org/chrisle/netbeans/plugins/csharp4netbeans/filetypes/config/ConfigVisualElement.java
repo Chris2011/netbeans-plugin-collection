@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package org.chrisle.netbeans.plugins.csharp4netbeans;
+package org.chrisle.netbeans.plugins.csharp4netbeans.filetypes.config;
 
 import javax.swing.Action;
 import javax.swing.JComponent;
@@ -18,29 +18,29 @@ import org.openide.util.NbBundle.Messages;
 import org.openide.windows.TopComponent;
 
 @MultiViewElement.Registration(
-        displayName = "#LBL_CS_VISUAL",
-        iconBase = "org/chrisle/netbeans/plugins/csharp4netbeans/resources/cs-file-nb.png",
-        mimeType = "text/x-cs",
+        displayName = "#LBL_Config_VISUAL",
+        iconBase = "org/chrisle/netbeans/plugins/csharp4netbeans/filetypes/config/config.png",
+        mimeType = "text/xml",
         persistenceType = TopComponent.PERSISTENCE_NEVER,
-        preferredID = "CSVisual",
+        preferredID = "ConfigVisual",
         position = 2000
 )
-@Messages("LBL_CS_VISUAL=Visual")
-public final class CSVisualElement extends JPanel implements MultiViewElement {
+@Messages("LBL_Config_VISUAL=Visual")
+public final class ConfigVisualElement extends JPanel implements MultiViewElement {
 
-    private CSDataObject obj;
+    private ConfigDataObject obj;
     private JToolBar toolbar = new JToolBar();
     private transient MultiViewElementCallback callback;
 
-    public CSVisualElement(Lookup lkp) {
-        obj = lkp.lookup(CSDataObject.class);
+    public ConfigVisualElement(Lookup lkp) {
+        obj = lkp.lookup(ConfigDataObject.class);
         assert obj != null;
         initComponents();
     }
 
     @Override
     public String getName() {
-        return "CSVisualElement";
+        return "ConfigVisualElement";
     }
 
     /**
