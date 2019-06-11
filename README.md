@@ -1,6 +1,6 @@
-### Looking for Contributors (Feel free to contact me if you are interested : christian.lenz@gmx.net)
+# MinifierBeans 
 
-# MinifierBeans [![][license img]][license]
+[![][license img]][license] ![Version](https://img.shields.io/badge/version-1.5.0-green.svg) ![Contributors](https://img.shields.io/github/contributors/chris2011/readmeinprojectview.svg) ![Downloads](https://img.shields.io/github/downloads/chris2011/readmeinprojectview/total.svg)
 
 Plugin to minify JS , CSS and HTML for quicker page load times by reducing the size of js/css/html files.
 This plugin remove all unnecessary characters from source code, without changing its functionality. These unnecessary characters usually include white space characters, new line characters, comments, and sometimes block delimiters, which are used to add readability to the code but are not required for it to execute.
