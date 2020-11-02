@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.minifierbeans.css;
 
+import io.github.chris2011.netbeans.minifierbeans.util.FileUtils;
 import io.github.chris2011.netbeans.minifierbeans.util.StringUtils;
 import java.awt.EventQueue;
 import java.io.File;
