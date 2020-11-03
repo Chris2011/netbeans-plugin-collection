@@ -19,7 +19,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.StringWriter;
-import java.io.Writer;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -95,7 +94,6 @@ public final class CSSMinify implements ActionListener {
         MinifyProperty minifyProperty = MinifyProperty.getInstance();
         MinifyUtil util = new MinifyUtil();
         MinifyFileResult minifyFileResult = new MinifyFileResult();
-        Writer out = null;
 
         if (!util.isMinifiedFile(file.getName(), minifyProperty.getPreExtensionCSS())) {
             String inputFilePath = file.getPath();
@@ -117,20 +115,21 @@ public final class CSSMinify implements ActionListener {
 
             if (project == null) {
                 project = FileOwnerQuery.getOwner(file);
-
-                PostCssCliExecutable postCssCliExecutable = PostCssCliExecutable.getDefault(project);
-                Future<Integer> task = postCssCliExecutable.generate(inputFile, outputFile);
-
-                try {
-                    task.get(1, TimeUnit.MINUTES);
-
-                    minifyFileResult.setOutputFileSize(outputFile.length());
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                } catch (ExecutionException | TimeoutException ex) {
-                    Exceptions.printStackTrace(ex);
-                }
             }
+
+            PostCssCliExecutable postCssCliExecutable = PostCssCliExecutable.getDefault(project);
+            Future<Integer> task = postCssCliExecutable.generate(inputFile, outputFile);
+
+            try {
+                task.get(1, TimeUnit.MINUTES);
+
+                minifyFileResult.setOutputFileSize(outputFile.length());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } catch (ExecutionException | TimeoutException ex) {
+                Exceptions.printStackTrace(ex);
+            }
+
             if (minifyProperty.isEnableOutputLogAlert() && notify) {
                 NotificationDisplayer.getDefault().notify("Successful CSS minification",
                         NotificationDisplayer.Priority.NORMAL.getIcon(), String.format(
