@@ -1,0 +1,21 @@
+description = 'Shared UI components of the NetBeans plugin collection'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.common.ui'
+    moduleDisplayName = 'NetBeans Common UI'
+    moduleCategory = 'Libraries'
+    baseVersion = '1.1.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation project(':nb-common-utils')
+
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+}
