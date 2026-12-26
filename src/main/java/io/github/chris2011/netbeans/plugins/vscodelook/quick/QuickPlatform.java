@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.prefs.AbstractPreferences;
 import java.util.prefs.Preferences;
 import org.netbeans.api.editor.mimelookup.MimeLookup;
@@ -26,6 +27,14 @@ import org.openide.util.NbPreferences;
 final class QuickPlatform {
 
     private QuickPlatform() {
+    }
+
+    /** The first font by name takes long: Java looks at all there are. In a thread of its own. */
+    static void findFonts() {
+        Thread t = new Thread(() -> Font.decode(System.getProperty(QuickEditor.FONT))
+                .getLineMetrics("a", new FontRenderContext(null, true, true)), "font");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** NetBeans' addresses of files in its modules: icons, and the DTDs of its settings. */
@@ -67,18 +76,23 @@ final class QuickPlatform {
         }
     }
 
-    /** Of the file that is opened. */
-    private static volatile String opened = "";
+    /** Of the files that are open or were. */
+    private static final Set<String> USED = ConcurrentHashMap.newKeySet();
+    private static volatile Config config;
+
+    /** Before a file of this type is opened: {@link Config} has the settings of it from now on. */
+    static void use(String mimeType) {
+        if (USED.add(mimeType) && config != null) {
+            config.refresh(true);
+        }
+    }
 
     /**
      * Loads what the editor needs from the modules and the settings, which takes half of the start, while the event thread
      * makes the window.
      */
-    static void warmUp(String fileName) {
-        String type = mimeType(fileName);
-        opened = type;
-        new Thread(() -> Font.decode(System.getProperty(QuickEditor.FONT)).getLineMetrics("a", new FontRenderContext(null, true, true)),
-                "font").start(); // the first font by name takes long: Java looks at all there are
+    static void warmUp() {
+        String type = USED.iterator().next();
         MimeLookup.getLookup(type).lookup(FontColorSettings.class).getFontColors("default");
         MimeLookup.getLookup(type).lookup(KeyBindingSettings.class).getKeyBindings();
     }
@@ -91,6 +105,7 @@ final class QuickPlatform {
         public Config() throws IOException, PropertyVetoException {
             setRootDirectory(new File(System.getProperty(QuickEditor.USERDIR), "config"));
             setReadOnly(true);
+            config = this;
         }
 
         /** Without the settings of all other languages: the editor would read them, too, a second for some hundred files. */
@@ -98,7 +113,7 @@ final class QuickPlatform {
         protected String[] children(String folder) {
             String[] all = super.children(folder);
             return all == null ? null : Arrays.stream(all)
-                    .filter(n -> uses(folder.isEmpty() ? n : folder + "/" + n, opened)).toArray(String[]::new);
+                    .filter(n -> USED.stream().anyMatch(t -> uses(folder.isEmpty() ? n : folder + "/" + n, t))).toArray(String[]::new);
         }
 
         static boolean uses(String path, String mimeType) {

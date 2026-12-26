@@ -65,6 +65,7 @@ public class QuickEditor extends javax.swing.JFrame {
             return;
         }
         QuickPlatform.setUpAddresses();
+        QuickPlatform.use(QuickPlatform.mimeType(path.getFileName().toString()));
         EventQueue.invokeLater(() -> {
             setUpLook(Boolean.getBoolean(DARK));
             try {
@@ -74,7 +75,8 @@ public class QuickEditor extends javax.swing.JFrame {
                 System.exit(1);
             }
         });
-        QuickPlatform.warmUp(path.getFileName().toString());
+        QuickPlatform.findFonts();
+        QuickPlatform.warmUp();
     }
 
     private static void show(Path path) throws IOException {
