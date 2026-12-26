@@ -1,7 +1,7 @@
 Manifest-Version: 1.0
 OpenIDE-Module: io.github.chris2011.netbeans.plugins.vscodelook
 OpenIDE-Module-Specification-Version: ${specVersion}
-OpenIDE-Module-Implementation-Version: ${specVersion}-${buildDate}
+OpenIDE-Module-Implementation-Version: ${version}
 OpenIDE-Module-Name: ${moduleDisplayName}
 OpenIDE-Module-Short-Description: ${moduleShortDescription}
 OpenIDE-Module-Long-Description: ${moduleShortDescription}

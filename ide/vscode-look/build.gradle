@@ -1,23 +1,14 @@
-description = 'VS Code look for NetBeans: activity bar plus a bundled FlatLaf Dark theme and editor colors.'
+description = 'Activity bar and VS Code Dark Modern theme for FlatLaf Dark'
 
 ext {
     moduleName = 'io.github.chris2011.netbeans.plugins.vscodelook'
     moduleDisplayName = 'VS Code Look'
-    moduleShortDescription = 'Activity bar and VS Code Dark Modern theme for FlatLaf Dark'
     moduleCategory = 'Appearance'
-    moduleAuthor = 'Chris2011'
-    moduleHomepage = 'https://github.com/Chris2011/netbeans-plugin-collection'
-    moduleCodeNameDashed = moduleName.replace('.', '-')
-    moduleJarBaseName = 'vscode-look'
+    baseVersion = '1.1.0'
+    moduleNeedsRestart = true
     moduleNetbeansVersion = 'RELEASE240'
-
-    baseVersion = '1.0'
-    buildTimestamp = new Date().format('yyyyMMdd.HHmm')
-    specVersion = "${baseVersion}.${buildTimestamp}"
-    buildDate = new Date().format('yyyyMMdd')
 }
-
-version = specVersion
+apply from: rootProject.file('gradle/nbm-module.gradle')
 
 repositories {
     // JediTerm (JetBrains' terminal widget) is published only to JetBrains' own repository
@@ -62,74 +53,20 @@ def treeSitterClasses = tasks.register('treeSitterClasses', Zip) {
 // what is shipped in modules/ext/vscodelook
 ext.bundledJars = files({ configurations.bundled.files.findAll { !it.name.startsWith('ktreesitter-jvm') } }, treeSitterClasses)
 
-nbm {
-    moduleAuthor = 'Chris2011'
-    moduleName = 'VS Code Look'
-    codeNameBase = 'io.github.chris2011.netbeans.plugins.vscodelook'
-    homepageUrl = 'https://github.com/Chris2011/netbeans-plugin-collection'
-}
-
-// Process nbm template files: replace ${...} placeholders with values from ext block
-task processNbmTemplates(type: Copy) {
-    // the version is in the output, so it must be an input too; otherwise the task stays up-to-date
-    // and the NBM's module XML names an older jar than the one packaged
-    inputs.property('specVersion', specVersion)
-    from 'src/main/nbm'
-    into "${buildDir}/nbm-processed"
-    expand(
-        moduleName: moduleName,
-        version: specVersion,
-        baseVersion: baseVersion,
-        specVersion: specVersion,
-        moduleDisplayName: moduleDisplayName,
-        moduleShortDescription: moduleShortDescription,
-        moduleCategory: moduleCategory,
-        moduleAuthor: moduleAuthor,
-        moduleHomepage: moduleHomepage,
-        moduleCodeNameDashed: moduleCodeNameDashed,
-        moduleJarBaseName: moduleJarBaseName,
-        buildDate: buildDate
-    )
-}
-
-// Disable root's generateNbmInfo - we use our own values
-tasks.named('generateNbmInfo').configure {
-    enabled = false
-}
-
-tasks.named('jar').configure {
-    dependsOn processNbmTemplates
-}
-
 afterEvaluate {
     jar {
-        archiveBaseName = moduleCodeNameDashed
         manifest {
-            from("${buildDir}/nbm-processed/manifest.mf")
             attributes('Class-Path': configurations.bundled.files.collect { "${bundledExtDir}/${it.name}" }.join(' '))
         }
     }
 }
 
-// Override packageNbm: use processed templates
 tasks.named('packageNbm').configure {
-    dependsOn processNbmTemplates
-    eachFile { details ->
-        def srcNbmPath = file('src/main/nbm').absolutePath
-        if (details.file.absolutePath.startsWith(srcNbmPath)) {
-            details.exclude()
-        }
-    }
-    from("${buildDir}/nbm-processed") {
-        include '**/*'
-        exclude 'manifest.mf'
-    }
     from(bundledJars) {
         into "netbeans/modules/${bundledExtDir}"
     }
     into('netbeans/modules', treeSitterLibrary)
 }
-
 
 dependencies {
     bundled 'org.jetbrains.pty4j:pty4j:0.13.10'

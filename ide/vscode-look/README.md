@@ -119,7 +119,7 @@ Uninstalling or deactivating the plugin restores the original NetBeans look.
 
 ## Install
 
-Download the `.nbm` from the releases and install it in NetBeans with *Tools › Plugins › Downloaded › Add Plugins…*.
+Download the `.nbm` from the [releases](https://github.com/Chris2011/netbeans-plugin-collection/releases?q=vscode-look) and install it in NetBeans with *Tools › Plugins › Downloaded › Add Plugins…*.
 Restart NetBeans once after the first install.
 
 ## Build
@@ -131,15 +131,6 @@ The module builds inside [netbeans-plugin-collection](https://github.com/Chris20
 gradlew :vscode-look:build        # unit tests and NBM
 gradlew :vscode-look:e2e          # end-to-end checks in a real NetBeans
 ```
-
-Without the collection, with the folder of a NetBeans 31, for the NBM in `build/nbm`:
-
-```
-standalone/gradlew -p standalone :vscode-look:packageNbm -PnetbeansInstallDir=<NetBeans>
-```
-
-GitHub does this with every push to `main` and publishes the NBM as a [release](https://github.com/Chris2011/netbeans-vscode-look/releases)
-([workflow](.github/workflows/nbm.yml)).
 
 ## Third-party parts
 
