@@ -1,0 +1,48 @@
+# Contributing
+
+## Build
+
+JDK 17 to 21. `vscode-look` also needs a NetBeans installation, named in `gradle.properties` or with `-PnetbeansInstallDir=…`.
+On Windows run `git config --global core.longpaths true` before you clone.
+
+```
+gradlew :ftp-client:build     # tests and NBM (<plugin>/build/nbm) of one plugin
+gradlew :ftp-client:run       # starts NetBeans with only this plugin; :debug opens port 5005
+gradlew build                 # all of them
+```
+
+## Size of a commit and a pull request
+
+At most **10 files and 400 lines** (added + deleted). Tests, documentation and new files count. A larger pull request is
+closed automatically. Split the work into parts that each build. To count:
+
+```
+git diff --shortstat origin/main...HEAD
+```
+
+## Versions and releases
+
+A plugin sets its version `X.Y.Z` as `baseVersion` in its `build.gradle`; the build adds the time in UTC:
+
+| Where | Example |
+| --- | --- |
+| File, tag, release | `1.6.0-20261226143000` |
+| Module version in NetBeans, which allows only numbers and dots | `1.6.0.20261226.143000` |
+
+Every push to `main` releases the plugins it changed, and those that contain a changed `common/` module, with the tag
+`<plugin>-v<version>`. To release one by hand: *Actions › Plugins › Run workflow*. A change of the shared build tests all
+plugins and releases none.
+
+## Add a plugin
+
+1. Create `<category>/<name>/` with `build.gradle`, `README.md`, `src/main/nbm/manifest.mf` and the sources. Copy the first
+   and third from `editor/breadcrumb-explorer`; the head of `gradle/nbm-module.gradle` explains the values.
+2. Add a line to the table in `README.md`.
+
+The build, the release and the label `plugin: <name>` find the folder on their own.
+
+An existing repository comes in with its history: `git subtree add --prefix=<category>/<name> <url> <branch>`.
+
+## Code
+
+The rules are in [docs/llm-wiki](docs/llm-wiki/README.md), for people as well as for agents.
