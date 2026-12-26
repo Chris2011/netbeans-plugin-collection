@@ -108,6 +108,10 @@ public class FileStructureTest {
                 "interface I", "enum E", "  member A", "class A", "  property x", "  method go(a: Int) : String", "function main()");
         is("a.lua", "function go(a) end\nlocal function f() end\nM.run = function(x) end\n",
                 "function go(a)", "function f()", "function M.run(x)");
+        is("a.ps1", "$x = 1\n$x.y = 2\nfunction Get-It($a) { }\nfilter F { }\nenum E { A; B = 2 }\n"
+                + "class C {\n  [int]$n\n  C([int]$n) { }\n  static [void] Go([int]$a, $b) { }\n}\n",
+                "variable $x", "function Get-It($a)", "function F", "enum E", "  member A", "  member B", "class C",
+                "  field $n : [int]", "  method C([int]$n)", "  method Go([int]$a, $b) : [void]");
         is("a.sh", "NAME=x\ngo() { echo; }\nfunction run { echo; }\n", "variable NAME", "function go", "function run");
     }
 

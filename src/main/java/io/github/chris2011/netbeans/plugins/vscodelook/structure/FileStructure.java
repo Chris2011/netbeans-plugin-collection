@@ -1,8 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.structure;
 
-import io.github.treesitter.ktreesitter.InputEncoding;
 import io.github.treesitter.ktreesitter.Node;
-import io.github.treesitter.ktreesitter.Parser;
 import io.github.treesitter.ktreesitter.QueryCapture;
 import io.github.treesitter.ktreesitter.QueryMatch;
 import io.github.treesitter.ktreesitter.Tree;
@@ -105,7 +103,7 @@ final class FileStructure {
             return;
         }
         Map<List<Integer>, Found> found = new HashMap<>(); // by start and end
-        Tree tree = new Parser(g.language).parse(text, InputEncoding.UTF_16LE, null);
+        Tree tree = g.parse(text);
         for (Iterator<QueryMatch> it = g.query.exec(tree.getRootNode()).matches().iterator(); it.hasNext();) {
             QueryMatch m = it.next();
             Node definition = null;
@@ -149,7 +147,7 @@ final class FileStructure {
                 f.symbols.clear();
             }
             if (m.getPatternIndex() == f.pattern) {
-                String detail = id + (params.isEmpty() || params.startsWith("(") || params.startsWith("[") || params.startsWith("|")
+                String detail = id + (params.isEmpty() || params.startsWith("(") || params.matches("\\[.*]") || params.startsWith("|")
                         ? params : "(" + params + ")") + (returns.isEmpty() ? "" : " : " + returns);
                 f.symbols.put(nameAt, new Symbol(kind, cut(unquote(name.toString()), MAX_NAME), cut(detail, MAX_DETAIL),
                         shift + nameAt, shift + start, shift + end));
