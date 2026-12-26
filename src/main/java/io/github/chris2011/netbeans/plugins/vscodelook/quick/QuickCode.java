@@ -188,7 +188,9 @@ final class QuickCode {
         public HighlightsLayer[] createLayers(Context context) {
             QuickCode code = of(context.getDocument());
             return code == null ? new HighlightsLayer[0]
-                    : new HighlightsLayer[] {HighlightsLayer.create(QuickCode.class.getName(), ZOrder.SYNTAX_RACK, true, code.bag)};
+                    : new HighlightsLayer[] {HighlightsLayer.create(QuickCode.class.getName(), ZOrder.SYNTAX_RACK, true, code.bag),
+                        HighlightsLayer.create(QuickSpaces.class.getName(), ZOrder.SYNTAX_RACK.forPosition(1), true,
+                                new QuickSpaces(context.getDocument(), code.mime))};
         }
     }
 
