@@ -78,9 +78,11 @@ public class TerminalSessionTest {
             String screen = s.screenText();
             // the typed line echoes the command; the output line shows the marker without "echo "
             assertTrue("screen:\n" + screen, screen.lines().anyMatch(l -> l.trim().equals("vscodelook-marker")));
-            assertTrue("screen:\n" + screen, !screen.contains("last session") && !screen.contains("xxx"));
-            int above = ((com.jediterm.terminal.ui.JediTermWidget) s.component).getTerminalPanel().getVerticalScrollModel().getMinimum();
-            assertTrue("lines to scroll to: " + above, above <= -4);
+            if (windows) { // ConPTY would write over them; elsewhere a terminal that grows shows the lines above again
+                assertTrue("screen:\n" + screen, !screen.contains("last session") && !screen.contains("xxx"));
+                int above = ((com.jediterm.terminal.ui.JediTermWidget) s.component).getTerminalPanel().getVerticalScrollModel().getMinimum();
+                assertTrue("lines to scroll to: " + above, above <= -4);
+            }
             List<String> kept = s.text.get();
             assertTrue("kept: " + kept, kept.indexOf("of the last session") == 0 && kept.get(1).equals("x".repeat(300))
                     && kept.get(2).equals(TerminalSession.RESTORED) && kept.lastIndexOf("vscodelook-marker") > 2);
