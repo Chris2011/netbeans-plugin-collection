@@ -2,6 +2,7 @@ package io.github.chris2011.netbeans.plugins.breadcrumbexplorer;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,8 @@ import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 
 /**
  * CustomPopup extends JWindow to create a custom popup window. It supports
@@ -18,7 +21,10 @@ import javax.swing.JPanel;
  */
 public class CustomPopup extends JDialog {
 
+    private static final int MAX_POPUP_HEIGHT = 400;
+
     private JPanel contentPanel;
+    private JScrollPane scrollPane;
     private CustomPopup parentPopup; // Reference to the parent popup
     private final List<CustomPopup> childPopups; // List of child popups
 
@@ -46,8 +52,14 @@ public class CustomPopup extends JDialog {
     private void initialize() {
         contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-        contentPanel.setBorder(BorderFactory.createLineBorder(Color.black));
-        this.setContentPane(contentPanel);
+
+        scrollPane = new JScrollPane(contentPanel,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setBorder(BorderFactory.createLineBorder(Color.black));
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        this.setContentPane(scrollPane);
     }
 
     /**
@@ -59,6 +71,28 @@ public class CustomPopup extends JDialog {
         contentPanel.add(item);
         contentPanel.revalidate();
         contentPanel.repaint();
+    }
+
+    /**
+     * Returns the inner content panel (not the scroll pane wrapper).
+     * Use this instead of getContentPane() to iterate over items.
+     */
+    public JPanel getItemPanel() {
+        return contentPanel;
+    }
+
+    /**
+     * Packs the popup and enforces the maximum height, enabling scroll if needed.
+     */
+    @Override
+    public void pack() {
+        super.pack();
+        Dimension preferred = getPreferredSize();
+        if (preferred.height > MAX_POPUP_HEIGHT) {
+            // Add scrollbar width so content isn't clipped
+            int scrollbarWidth = scrollPane.getVerticalScrollBar().getPreferredSize().width;
+            setSize(new Dimension(preferred.width + scrollbarWidth, MAX_POPUP_HEIGHT));
+        }
     }
 
     /**

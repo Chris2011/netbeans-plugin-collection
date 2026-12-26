@@ -27,10 +27,14 @@ public class FileScanner {
         LinkedHashMap<String, String> folderMap = new LinkedHashMap<>();
         LinkedHashMap<String, String> fileMap = new LinkedHashMap<>();
 
-        Path path = Paths.get(folderPath);
+        Path path;
+        try {
+            path = Paths.get(folderPath);
+        } catch (Exception e) {
+            return folderMap;
+        }
 
         if (!Files.exists(path)) {
-            System.out.println("Ungültiger Ordnerpfad: " + folderPath);
             return folderMap;
         }
 
@@ -66,6 +70,19 @@ public class FileScanner {
         File file = new File(path);
 
         return file.isDirectory();
+    }
+
+    /**
+     * Returns true if the given directory path exists and contains at least one
+     * child (file or subdirectory). For non-existent paths or files, returns false.
+     */
+    public static boolean hasChildren(String path) {
+        File file = new File(path);
+        if (!file.isDirectory()) {
+            return false;
+        }
+        String[] children = file.list();
+        return children != null && children.length > 0;
     }
 
     public static Icon getIconForFileObject(String path) {

@@ -6,14 +6,18 @@ import io.github.chris2011.netbeans.plugins.breadcrumbexplorer.utils.FileScanner
 import io.github.chris2011.netbeans.plugins.breadcrumbexplorer.utils.PathUtils;
 import java.awt.AWTEvent;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
@@ -37,6 +41,7 @@ import javax.swing.BorderFactory;
 import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -46,7 +51,6 @@ import javax.swing.UIManager;
 import javax.swing.text.Document;
 import org.netbeans.api.editor.mimelookup.MimeLookup;
 import org.netbeans.api.editor.mimelookup.MimePath;
-import org.netbeans.modules.editor.NbEditorUtilities;
 import org.openide.awt.CloseButtonFactory;
 import org.openide.awt.NotificationDisplayer;
 import org.openide.cookies.OpenCookie;
@@ -104,7 +108,13 @@ public class BreadcrumbExplorerComponent extends JPanel
         scrollPane.setBorder(null);
         scrollPane.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 0));
 
-        FileObject focusedFileObject = NbEditorUtilities.getFileObject(forDocument);
+        Object sdp = forDocument.getProperty(Document.StreamDescriptionProperty);
+        FileObject focusedFileObject = null;
+        if (sdp instanceof DataObject) {
+            focusedFileObject = ((DataObject) sdp).getPrimaryFile();
+        } else if (sdp instanceof FileObject) {
+            focusedFileObject = (FileObject) sdp;
+        }
         if (focusedFileObject != null) {
             createPathStructure(pathPanel, focusedFileObject);
         }
@@ -142,6 +152,18 @@ public class BreadcrumbExplorerComponent extends JPanel
      * @param focusedFileObject The file object whose path is to be displayed.
      */
     private void createPathStructure(JPanel pathPanel, FileObject focusedFileObject) {
+        // Remote files: show the full URL as a single breadcrumb label
+        if (PathUtils.isRemote(focusedFileObject)) {
+            String url = PathUtils.getRemoteUrl(focusedFileObject);
+            List<String> paths = new ArrayList<>(2);
+            paths.add(url);
+            paths.add(url);
+            JLabel label = createActionsLabel(createPathLabel(url), paths);
+            pathPanel.add(label);
+            updateIconVisibility();
+            return;
+        }
+
         List<String> splitPath = PathUtils.splitPath(PathUtils.getRelativeProjectPath(focusedFileObject));
         List<String> absoluteFolderPath = PathUtils.getAbsoluteFolderPath(splitPath, focusedFileObject);
 
@@ -185,11 +207,23 @@ public class BreadcrumbExplorerComponent extends JPanel
         String absolutePath = paths.get(0);
         String relativePath = paths.get(1);
 
+        boolean isRemotePath = absolutePath.startsWith("http://") || absolutePath.startsWith("https://");
+
         LinkedHashMap<String, Runnable> actions = new LinkedHashMap(3);
-        actions.put("Copy absolute path", () -> copyPath(absolutePath));
-        actions.put("Copy relative path", () -> copyPath(relativePath));
-        actions.put("Open containing folder", ()
-            -> openContainingFolder(absolutePath));
+        if (isRemotePath) {
+            actions.put("Copy URL", () -> copyPath(absolutePath));
+            actions.put("Open URL", () -> {
+                try {
+                    Desktop.getDesktop().browse(new java.net.URI(absolutePath));
+                } catch (Exception ex) {
+                    Exceptions.printStackTrace(ex);
+                }
+            });
+        } else {
+            actions.put("Copy absolute path", () -> copyPath(absolutePath));
+            actions.put("Copy relative path", () -> copyPath(relativePath));
+            actions.put("Open containing folder", () -> openContainingFolder(absolutePath));
+        }
 
         label.setFont(label.getFont().deriveFont(Font.BOLD));
         label.addMouseListener(new MouseAdapter() {
@@ -203,12 +237,12 @@ public class BreadcrumbExplorerComponent extends JPanel
                 FontMetrics metrics = popup.getFontMetrics(UIManager.getFont("Label.font"));
 
                 for (String name : actions.keySet()) {
-                    int width = metrics.stringWidth(name) + 40; // Include additional space for icons and padding
+                    int width = metrics.stringWidth(name) + 40;
                     maxWidth = Math.max(maxWidth, width);
                 }
 
                 for (Map.Entry<String, Runnable> entry : actions.entrySet()) {
-                    JLabel label = createPathLabel(entry.getKey()); // Create a label for each item
+                    JLabel label = createPathLabel(entry.getKey());
 
                     JPanel panel = new JPanel(new BorderLayout());
                     panel.add(label, BorderLayout.CENTER);
@@ -226,7 +260,7 @@ public class BreadcrumbExplorerComponent extends JPanel
                 popup.pack();
 
                 int popupWidth = popup.getSize().width;
-                for (Component comp : popup.getContentPane().getComponents()) {
+                for (Component comp : popup.getItemPanel().getComponents()) {
                     if (comp instanceof JPanel) {
                         JPanel panel = (JPanel) comp;
                         panel.setPreferredSize(new Dimension(popupWidth, panel.getPreferredSize().height));
@@ -260,12 +294,18 @@ public class BreadcrumbExplorerComponent extends JPanel
             File file = new File(absolutePath);
 
             if (!file.exists()) {
-                openContainingFolder(file.getParentFile().getAbsolutePath());
-
+                File parent = file.getParentFile();
+                if (parent == null) {
+                    return;
+                }
+                openContainingFolder(parent.getAbsolutePath());
                 return;
             }
 
-            Desktop.getDesktop().open(file.isDirectory() ? file : file.getParentFile());
+            File folder = file.isDirectory() ? file : file.getParentFile();
+            if (folder != null) {
+                Desktop.getDesktop().open(folder);
+            }
         } catch (IOException ex) {
             Exceptions.printStackTrace(ex);
         }
@@ -371,10 +411,12 @@ public class BreadcrumbExplorerComponent extends JPanel
         int maxWidth = 0;
         FontMetrics metrics = currentPopup.getFontMetrics(UIManager.getFont("Label.font"));
 
-        for (String name : items.keySet()) {
-            boolean isDirectory = FileScanner.isDirectory(items.get(name));
-            String labelText = isDirectory ? name + " >" : name; // Append '>' for directories
-            int width = metrics.stringWidth(labelText) + 40; // Include additional space for icons and padding
+        for (Map.Entry<String, String> entry : items.entrySet()) {
+            boolean isDirectory = FileScanner.isDirectory(entry.getValue());
+            boolean hasChildren = isDirectory && FileScanner.hasChildren(entry.getValue());
+            // Reserve space for the triangle icon (7px) + padding (4+6px) on non-empty directories
+            int extraRight = hasChildren ? 17 : 0;
+            int width = metrics.stringWidth(entry.getKey()) + 40 + extraRight;
             maxWidth = Math.max(maxWidth, width);
         }
 
@@ -382,41 +424,80 @@ public class BreadcrumbExplorerComponent extends JPanel
         for (Map.Entry<String, String> entry : items.entrySet()) {
             JLabel popupMenuPathLabel = createPathLabel(entry.getKey()); // Create a label for each item
 
+            boolean isDirectory = FileScanner.isDirectory(entry.getValue());
+            boolean hasChildren = isDirectory && FileScanner.hasChildren(entry.getValue());
+
             // Configure and add the label to a panel for layout purposes
             JPanel panel = new JPanel(new BorderLayout());
+            panel.setOpaque(true);
             panel.add(popupMenuPathLabel, BorderLayout.CENTER);
+
+            // Filled triangle for non-empty directories (right-aligned, theme-aware)
+            if (hasChildren) {
+                Icon triangleIcon = new Icon() {
+                    private static final int W = 7;
+                    private static final int H = 10;
+
+                    @Override
+                    public void paintIcon(Component c, Graphics g, int x, int y) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                        Color fg = UIManager.getColor("Label.foreground");
+                        if (fg == null) fg = c.getForeground();
+                        g2.setColor(fg);
+                        // Pointing right: tip at right center, base at left
+                        int[] xs = { x,     x,     x + W };
+                        int[] ys = { y,     y + H, y + H / 2 };
+                        g2.fillPolygon(xs, ys, 3);
+                        g2.dispose();
+                    }
+
+                    @Override public int getIconWidth()  { return W; }
+                    @Override public int getIconHeight() { return H; }
+                };
+
+                JLabel triangleLabel = new JLabel(triangleIcon);
+                triangleLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 6));
+                triangleLabel.setOpaque(false);
+                panel.add(triangleLabel, BorderLayout.EAST);
+            }
+
             panel.setMaximumSize(new Dimension(maxWidth, popupMenuPathLabel.getPreferredSize().height));
             panel.setPreferredSize(new Dimension(maxWidth, popupMenuPathLabel.getPreferredSize().height));
 
-            // Set icons and mouse listeners for each label
-            popupMenuPathLabel.setIcon(FileScanner.getIconForFileObject(entry.getValue()));
-            popupMenuPathLabel.addMouseListener(new MouseAdapter() {
+            // Hover highlight covers the whole panel row
+            MouseAdapter hoverAndClick = new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
+                    panel.setBackground(UIManager.getColor("MenuBar.hoverBackground"));
                     popupMenuPathLabel.setBackground(UIManager.getColor("MenuBar.hoverBackground"));
                 }
 
                 @Override
                 public void mouseExited(MouseEvent e) {
+                    panel.setBackground(UIManager.getColor("Panel.background"));
                     popupMenuPathLabel.setBackground(UIManager.getColor("Panel.background"));
                 }
 
                 @Override
                 public void mouseClicked(MouseEvent e) {
                     // Open a submenu for directories or perform an action for files
-                    if (FileScanner.isDirectory(entry.getValue())) {
+                    if (isDirectory) {
                         LinkedHashMap<String, String> subItems = FileScanner.getScannedElements(entry.getValue());
-                        CustomPopup subMenu = createFolderCustomPopupMenu(subItems, currentPopup); // Recursively create
-                        // a submenu
-                        Point locOnScreen = popupMenuPathLabel.getLocationOnScreen();
-                        subMenu.showPopup(popupMenuPathLabel, locOnScreen.x + popupMenuPathLabel.getWidth(),
-                            locOnScreen.y); // Position the submenu
+                        CustomPopup subMenu = createFolderCustomPopupMenu(subItems, currentPopup);
+                        Point locOnScreen = panel.getLocationOnScreen();
+                        subMenu.showPopup(panel, locOnScreen.x + panel.getWidth(), locOnScreen.y);
                     } else {
                         closeAllPopups(); // Close all popups when a file is clicked
                         openFileInEditor(entry.getValue()); // Open the file
                     }
                 }
-            });
+            };
+            panel.addMouseListener(hoverAndClick);
+            popupMenuPathLabel.addMouseListener(hoverAndClick);
+
+            // Set icon on the name label
+            popupMenuPathLabel.setIcon(FileScanner.getIconForFileObject(entry.getValue()));
 
             currentPopup.addItem(panel); // Add the panel to the popup
         }
@@ -425,7 +506,7 @@ public class BreadcrumbExplorerComponent extends JPanel
         currentPopup.pack();
 
         int popupWidth = currentPopup.getSize().width;
-        for (Component comp : currentPopup.getContentPane().getComponents()) {
+        for (Component comp : currentPopup.getItemPanel().getComponents()) {
             if (comp instanceof JPanel) {
                 JPanel panel = (JPanel) comp;
                 panel.setPreferredSize(new Dimension(popupWidth, panel.getPreferredSize().height));
@@ -527,9 +608,6 @@ public class BreadcrumbExplorerComponent extends JPanel
      * Updates the visibility of icons in the path labels based on user
      * preferences. Shows icons on all labels if the preference is enabled,
      * otherwise, shows icons only on the first and last labels.
-     *
-     * @param showIcons Specifies whether to show icons on all labels (true) or
-     * only on the first and last labels (false).
      */
     @Override
     public void updateIconVisibility() {
