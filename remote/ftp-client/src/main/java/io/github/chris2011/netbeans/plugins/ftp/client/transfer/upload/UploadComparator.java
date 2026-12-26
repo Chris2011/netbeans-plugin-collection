@@ -122,8 +122,9 @@ final class UploadComparator {
                     enqueue(kid, false);
                 }
             }
+            // before the lock is released: another thread returns as soon as it sees "compared"
+            dir.recomputeDirectoryStatus();
         }
-        dir.recomputeDirectoryStatus();
         updateAncestors(dir);
     }
 
