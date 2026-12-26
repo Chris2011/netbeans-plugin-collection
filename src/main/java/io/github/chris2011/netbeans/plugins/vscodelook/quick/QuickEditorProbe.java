@@ -62,7 +62,8 @@ public final class QuickEditorProbe {
         EventQueue.invokeAndWait(() -> {
         });
         report.println("shown after " + (System.currentTimeMillis() - start) + " ms");
-        JEditorPane text = e[0].text;
+        QuickTab tab = e[0].selected();
+        JEditorPane text = tab.text;
         String before = QuickCode.text(text.getDocument());
         check("colors", () -> QuickCode.of(text.getDocument()).isText(before.indexOf("//") + 3));
         report.println("colored after " + (System.currentTimeMillis() - start) + " ms");
@@ -102,12 +103,12 @@ public final class QuickEditorProbe {
         String typed = QuickCode.text(text.getDocument());
         EventQueue.invokeLater(() -> {
             text.setCaretPosition(0);
-            e[0].perform(ExtKit.toggleCommentAction);
+            tab.perform(ExtKit.toggleCommentAction);
         });
         check("line is a comment", () -> QuickCode.text(text.getDocument()).equals("//" + typed));
-        EventQueue.invokeLater(() -> e[0].perform(ExtKit.toggleCommentAction));
+        EventQueue.invokeLater(() -> tab.perform(ExtKit.toggleCommentAction));
         check("line is none", () -> QuickCode.text(text.getDocument()).equals(typed));
-        EventQueue.invokeLater(() -> e[0].perform(ExtKit.gotoAction));
+        EventQueue.invokeLater(() -> tab.perform(ExtKit.gotoAction));
         check("go to line", () -> {
             for (Window w : Window.getWindows()) {
                 if (w instanceof Dialog && w.isShowing()) {

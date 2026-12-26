@@ -5,8 +5,6 @@ import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import io.github.chris2011.netbeans.plugins.vscodelook.structure.Grammars;
 import java.awt.EventQueue;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
@@ -17,25 +15,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.concurrent.TimeUnit;
-import javax.swing.AbstractAction;
-import javax.swing.JEditorPane;
+import java.util.function.BiConsumer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
-import javax.swing.KeyStroke;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.UIManager;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileSystemView;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.Document;
 import org.netbeans.api.editor.completion.Completion;
-import org.netbeans.api.editor.fold.FoldHierarchy;
-import org.netbeans.editor.BaseKit;
-import org.netbeans.editor.Utilities;
 
 /**
- * A small editor for one file that opens at once, a program of its own: {@link QuickEditorSetup} puts it into "Open
- * with" of Windows. While NetBeans runs, the file goes there instead; its button starts NetBeans with the file.
+ * A small editor that opens at once, a program of its own with one window and a tab for each file: {@link QuickEditorSetup} puts it into "Open
+ * with" of Windows. While NetBeans runs and this window is not open, the file goes there instead; its button starts NetBeans with the file.
  * The editor in it is that of NetBeans, with its modules but without the IDE around it; what the IDE's languages know of a
  * file comes from tree-sitter ({@link QuickCode}).
  */
@@ -52,48 +47,46 @@ public class QuickEditor extends javax.swing.JFrame {
     /** The launcher's exit code when a running NetBeans took the file (CLIHandler.Status.CONNECTED). */
     private static final int TAKEN = -252;
 
-    private final TextFile file;
-    final JEditorPane text = new JEditorPane();
-    private boolean modified;
+    private Timer opening;
 
     public static void main(String[] args) {
         if (args.length == 0) {
             System.exit(2);
         }
-        Path path = Path.of(args[0]).toAbsolutePath();
-        if (isNetBeansRunning() && handOver(path, 0)) {
-            return;
-        }
-        QuickPlatform.setUpAddresses();
-        QuickPlatform.use(QuickPlatform.mimeType(path.getFileName().toString()));
-        EventQueue.invokeLater(() -> {
-            setUpLook(Boolean.getBoolean(DARK));
-            try {
-                show(path);
-            } catch (IOException | OutOfMemoryError ex) {
-                JOptionPane.showMessageDialog(null, "Could not open " + path + "\n" + ex, "Quick Editor", JOptionPane.ERROR_MESSAGE);
-                System.exit(1);
+        Path path = Path.of(args[0]).toAbsolutePath().normalize();
+        try {
+            if (QuickInstance.give(path) || isNetBeansRunning() && handOver(path, 0)) {
+                return;
             }
+            QuickPlatform.findFonts();
+            if (!QuickInstance.begin(path)) {
+                return;
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, "Could not open " + path + "\n" + ex.getMessage(), "Quick Editor", JOptionPane.ERROR_MESSAGE);
+            System.exit(1);
+        }
+        QuickEditor[] window = new QuickEditor[1];
+        start(path, () -> {
+            window[0] = new QuickEditor();
+            window[0].open(path);
         });
-        QuickPlatform.findFonts();
+        try {
+            QuickInstance.listen(file -> window[0].open(file));
+        } catch (IOException ex) { // each further file says that this one does not answer
+            Logger.getLogger(QuickEditor.class.getName()).log(Level.WARNING, null, ex);
+        }
         QuickPlatform.warmUp();
     }
 
-    private static void show(Path path) throws IOException {
-        QuickEditor e = new QuickEditor(TextFile.read(path));
-        e.setLocationRelativeTo(null);
-        e.setVisible(true);
-        e.text.requestFocusInWindow();
-        Completion.get().hideAll(); // it follows the editor from its first use on
-        String netbeans = System.getProperty(NETBEANS);
-        if (netbeans != null) { // after the window is there: asking Windows for the icon takes a moment
-            EventQueue.invokeLater(() -> {
-                javax.swing.Icon icon = FileSystemView.getFileSystemView().getSystemIcon(new File(netbeans), 32, 32);
-                if (icon instanceof javax.swing.ImageIcon) {
-                    e.setIconImage(((javax.swing.ImageIcon) icon).getImage());
-                }
-            });
-        }
+    /** Everything before the window, which {@code show} makes on the event thread. */
+    static void start(Path first, Runnable show) {
+        QuickPlatform.setUpAddresses();
+        QuickPlatform.use(QuickPlatform.mimeType(first.getFileName().toString()));
+        EventQueue.invokeLater(() -> {
+            setUpLook(Boolean.getBoolean(DARK));
+            show.run();
+        });
     }
 
     /** The look of the IDE: FlatLaf with the same file of settings. */
@@ -111,109 +104,122 @@ public class QuickEditor extends javax.swing.JFrame {
         UIManager.put("nb.dark.theme", dark); // what NetBeans' own look and feels say
     }
 
-    QuickEditor(TextFile file) {
-        this.file = file;
+    QuickEditor() {
         initComponents();
-        QuickKit kit = new QuickKit(file.path.getFileName().toString());
-        Document doc = kit.createDefaultDocument();
-        try {
-            doc.insertString(0, file.text, null);
-        } catch (BadLocationException ex) {
-            throw new IllegalStateException(ex);
-        }
-        text.setEditorKit(kit);
-        FoldHierarchy.get(text); // before the text is laid out: this is what teaches the editor to draw closed folds
-        text.setDocument(doc);
-        text.setCaretPosition(0);
-        editor.add(Utilities.getEditorUI(text).getExtComponent());
-        if (file.isBinary()) {
-            text.setEditable(false);
-            status.setText("Not a text file: read only");
-        }
         netbeansButton.setVisible(System.getProperty(NETBEANS) != null);
-        doc.addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                setModified(true);
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                setModified(true);
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-            }
-        });
-        key(KeyEvent.VK_S, 0, () -> save());
-        // in the IDE these are keys of its menus
-        key(KeyEvent.VK_Z, 0, () -> perform(BaseKit.undoAction));
-        Runnable redo = () -> perform(BaseKit.redoAction);
-        key(KeyEvent.VK_Y, 0, redo);
-        key(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK, redo);
-        setModified(false);
+        tabs.putClientProperty("JTabbedPane.tabClosable", true);
+        tabs.putClientProperty("JTabbedPane.tabCloseToolTipText", "Close (Ctrl+W)");
+        tabs.putClientProperty("JTabbedPane.tabCloseCallback", (BiConsumer<JTabbedPane, Integer>) (t, i) -> close(tab(i)));
     }
 
-    /** Ctrl and a key, and {@code more} modifiers. */
-    private void key(int code, int more, Runnable action) {
-        KeyStroke stroke = KeyStroke.getKeyStroke(code, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() | more);
-        text.getInputMap().put(stroke, stroke.toString());
-        text.getActionMap().put(stroke.toString(), new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                action.run();
-            }
-        });
-    }
-
-    void perform(String action) {
-        text.getActionMap().get(action).actionPerformed(new ActionEvent(text, ActionEvent.ACTION_PERFORMED, null));
-    }
-
-    private void setModified(boolean modified) {
-        this.modified = modified;
-        saveButton.setEnabled(modified);
-        setTitle((modified ? "\u25CF " : "") + file.path.getFileName() + " - " + file.path.getParent());
-    }
-
-    /** False: not saved, the user was told why or did not want to. */
-    private boolean save() {
-        if (!modified) {
-            return true;
+    /** Shows the file: in the tab it has already, or in a new one. This window comes to the front. */
+    void open(Path path) {
+        QuickTab tab = null;
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            tab = isSame(tab(i).file.path, path) ? tab(i) : tab;
         }
-        if (file.isChangedOnDisk() && !confirm("The file was changed or deleted by another program.\nOverwrite it?")) {
-            return false;
+        if (tab == null) {
+            try {
+                tab = add(TextFile.read(path));
+            } catch (IOException | OutOfMemoryError ex) {
+                JOptionPane.showMessageDialog(isVisible() ? this : null, "Could not open " + path + "\n" + ex, "Quick Editor",
+                        JOptionPane.ERROR_MESSAGE);
+                exitWithoutTabs();
+                return;
+            }
         }
-        String s = QuickCode.text(text.getDocument());
-        boolean utf8 = !file.canWrite(s);
-        if (utf8 && !confirm("The encoding of the file does not have all these characters.\nSave it in UTF-8?")) {
-            return false;
+        tabs.setSelectedComponent(tab);
+        if (isVisible()) {
+            setExtendedState(getExtendedState() & ~ICONIFIED);
+            toFront();
+        } else {
+            setLocationRelativeTo(null);
+            setVisible(true);
+            EventQueue.invokeLater(this::showIcon); // after the window is there: asking Windows for it takes a moment
         }
+        tab.text.requestFocusInWindow();
+        Completion.get().hideAll(); // it follows the editor from its first use on
+    }
+
+    QuickTab add(TextFile file) {
+        QuickTab tab = new QuickTab(file, this::update);
+        tab.key(KeyEvent.VK_W, 0, () -> close(tab));
+        tab.key(KeyEvent.VK_F4, 0, () -> close(tab));
+        for (int next : new int[] {KeyEvent.VK_TAB, KeyEvent.VK_PAGE_DOWN}) {
+            tab.key(next, 0, () -> select(1));
+        }
+        tab.key(KeyEvent.VK_TAB, InputEvent.SHIFT_DOWN_MASK, () -> select(-1));
+        tab.key(KeyEvent.VK_PAGE_UP, 0, () -> select(-1));
+        tabs.addTab(file.path.getFileName().toString(), null, tab, file.path.toString());
+        return tab;
+    }
+
+    private void showIcon() {
+        String netbeans = System.getProperty(NETBEANS);
+        Icon icon = netbeans == null ? null : FileSystemView.getFileSystemView().getSystemIcon(new File(netbeans), 32, 32);
+        if (icon instanceof ImageIcon) {
+            setIconImage(((ImageIcon) icon).getImage());
+        }
+    }
+
+    private static boolean isSame(Path a, Path b) {
         try {
-            file.write(s, utf8);
-        } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "Could not save " + file.path + "\n" + ex, "Quick Editor", JOptionPane.ERROR_MESSAGE);
+            return a.equals(b) || Files.isSameFile(a, b);
+        } catch (IOException ex) { // one of them was deleted
             return false;
         }
-        setModified(false);
-        status.setText("Saved");
-        return true;
     }
 
-    private boolean confirm(String question) {
-        return JOptionPane.showConfirmDialog(this, question, "Quick Editor", JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION;
+    private QuickTab tab(int index) {
+        return (QuickTab) tabs.getComponentAt(index);
     }
 
-    /** Asks about unsaved changes; false: stay. */
-    private boolean mayLeave() {
-        if (!modified) {
-            return true;
+    /** Null: none is open. */
+    QuickTab selected() {
+        return (QuickTab) tabs.getSelectedComponent();
+    }
+
+    private void select(int step) {
+        tabs.setSelectedIndex(Math.floorMod(tabs.getSelectedIndex() + step, tabs.getTabCount()));
+    }
+
+    /** Title and buttons for the selected tab, and the names of all. */
+    private void update() {
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            tabs.setTitleAt(i, (tab(i).modified ? "\u25CF " : "") + tab(i).file.path.getFileName());
         }
-        int answer = JOptionPane.showOptionDialog(this, "Save the changes to " + file.path.getFileName() + "?", "Quick Editor",
-                JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null, new Object[] {"Save", "Don't Save", "Cancel"}, "Save");
-        return answer == 0 ? save() : answer == 1;
+        QuickTab tab = selected();
+        if (tab != null) {
+            saveButton.setEnabled(tab.modified && !tab.goesToNetBeans);
+            netbeansButton.setEnabled(opening == null);
+            status.setText(tab.status);
+            setTitle((tab.modified ? "\u25CF " : "") + tab.file.path.getFileName() + " - " + tab.file.path.getParent());
+        }
+    }
+
+    private void close(QuickTab tab) {
+        if (!tab.goesToNetBeans && tab.mayLeave()) {
+            remove(tab);
+        }
+    }
+
+    private void remove(QuickTab tab) {
+        tabs.remove(tab);
+        exitWithoutTabs();
+    }
+
+    private void exitWithoutTabs() {
+        if (tabs.getTabCount() == 0) {
+            exit();
+        }
+    }
+
+    /** Unless another program just gave this one a file. */
+    private void exit() {
+        if (QuickInstance.end()) {
+            dispose();
+            System.exit(0);
+        }
     }
 
     // ---- NetBeans ---------------------------------------------------------------------------------------
@@ -258,43 +264,52 @@ public class QuickEditor extends javax.swing.JFrame {
         }
     }
 
-    /** Starts NetBeans with the file at the line of the cursor; this window goes when the one of NetBeans is there. */
+    /** Starts NetBeans with the selected file at the line of the cursor; its tab goes when the window of NetBeans is there. */
     private void openInNetBeans() {
-        if (!mayLeave()) {
+        QuickTab tab = selected();
+        if (tab == null || !tab.mayLeave()) {
             return;
         }
         long start = System.currentTimeMillis();
-        int line = text.getDocument().getDefaultRootElement().getElementIndex(text.getCaretPosition()) + 1;
+        Path path = tab.file.path;
+        int line = tab.line();
         Process p;
         try {
-            p = launch(file.path, line);
+            p = launch(path, line);
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(this, "Could not start NetBeans\n" + ex, "Quick Editor", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        modified = false; // saved, or not wanted
-        text.setEditable(false); // the file is NetBeans' now
-        netbeansButton.setEnabled(false);
-        saveButton.setEnabled(false);
-        status.setText("Opening in NetBeans\u2026");
+        tab.modified = false; // saved, or not wanted
+        tab.goesToNetBeans = true;
+        tab.text.setEditable(false); // the file is NetBeans' now
         File ready = new File(System.getProperty(Grammars.QUICK_DIR, ""), READY);
-        new Timer(300, e -> {
-            if (!p.isAlive() && p.exitValue() == TAKEN) {
-                System.exit(0);
-            } else if (ready.lastModified() >= start) {
+        opening = new Timer(300, e -> {
+            boolean taken = !p.isAlive() && p.exitValue() == TAKEN;
+            boolean started = !taken && ready.lastModified() >= start;
+            if (!taken && !started && p.isAlive()) {
+                return;
+            }
+            opening.stop();
+            opening = null;
+            if (started) {
                 try {
-                    launch(file.path, line); // again: the start page of NetBeans came to the front after the file
+                    launch(path, line); // again: the start page of NetBeans came to the front after the file
                 } catch (IOException ex) {
                     // the file is open, only not in front
                 }
-                System.exit(0);
-            } else if (!p.isAlive()) { // it could not start
-                ((Timer) e.getSource()).stop();
-                text.setEditable(!file.isBinary());
-                netbeansButton.setEnabled(true);
-                status.setText("NetBeans did not open the file");
             }
-        }).start();
+            if (taken || started) {
+                remove(tab);
+            } else { // it could not start
+                tab.goesToNetBeans = false;
+                tab.text.setEditable(!tab.file.isBinary());
+                tab.setStatus("NetBeans did not open the file");
+            }
+            update();
+        });
+        opening.start();
+        tab.setStatus("Opening in NetBeans\u2026");
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -305,7 +320,7 @@ public class QuickEditor extends javax.swing.JFrame {
         saveButton = new javax.swing.JButton();
         filler = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(32767, 0));
         status = new javax.swing.JLabel();
-        editor = new javax.swing.JPanel();
+        tabs = new javax.swing.JTabbedPane();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -339,17 +354,33 @@ public class QuickEditor extends javax.swing.JFrame {
 
         getContentPane().add(toolBar, java.awt.BorderLayout.NORTH);
 
-        editor.setLayout(new java.awt.BorderLayout());
-        getContentPane().add(editor, java.awt.BorderLayout.CENTER);
+        tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
+        tabs.setFocusable(false);
+        tabs.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                tabChanged(evt);
+            }
+        });
+        tabs.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                tabPressed(evt);
+            }
+        });
+        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
 
         setSize(new java.awt.Dimension(1000, 700));
     }// </editor-fold>//GEN-END:initComponents
 
     private void closing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_closing
-        if (mayLeave()) {
-            dispose(); // gone at once; the JVM may still write its class archive
-            System.exit(0);
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            if (tab(i).modified) {
+                tabs.setSelectedIndex(i);
+                if (!tab(i).mayLeave()) {
+                    return;
+                }
+            }
         }
+        exit();
     }//GEN-LAST:event_closing
 
     private void netbeansClicked(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_netbeansClicked
@@ -357,16 +388,30 @@ public class QuickEditor extends javax.swing.JFrame {
     }//GEN-LAST:event_netbeansClicked
 
     private void saveClicked(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveClicked
-        save();
-        text.requestFocusInWindow();
+        selected().save();
+        selected().text.requestFocusInWindow();
     }//GEN-LAST:event_saveClicked
 
+    private void tabChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_tabChanged
+        update();
+        if (selected() != null) {
+            selected().text.requestFocusInWindow();
+        }
+    }//GEN-LAST:event_tabChanged
+
+    private void tabPressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabPressed
+        int i = tabs.indexAtLocation(evt.getX(), evt.getY());
+        if (i >= 0 && SwingUtilities.isMiddleMouseButton(evt)) {
+            close(tab(i));
+        }
+    }//GEN-LAST:event_tabPressed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    javax.swing.JPanel editor;
     javax.swing.Box.Filler filler;
     javax.swing.JButton netbeansButton;
     javax.swing.JButton saveButton;
     javax.swing.JLabel status;
+    javax.swing.JTabbedPane tabs;
     javax.swing.JToolBar toolBar;
     // End of variables declaration//GEN-END:variables
 }
