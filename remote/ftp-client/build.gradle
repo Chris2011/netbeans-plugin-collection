@@ -1,64 +1,15 @@
-description = 'FTP Client'
+description = 'FTP/SFTP/WebDAV/SMB/Google Drive client for NetBeans'
 
 ext {
     moduleName = 'io.github.chris2011.netbeans.plugins.ftp.client'
     moduleDisplayName = 'FTP Client'
-    moduleShortDescription = 'FTP/SFTP/WebDAV/SMB/Google Drive client for NetBeans'
     moduleCategory = 'IDE'
-    moduleAuthor = 'Chris2011'
-    moduleHomepage = 'https://github.com/Chris2011/netbeans-plugin-collection'
-    moduleCodeNameDashed = moduleName.replace('.', '-')
-    moduleJarBaseName = 'ftp-client'
+    baseVersion = '1.1.0'
     // Oldest supported platform: NetBeans 12.5 (first release running on JDK 17, which the code needs).
     // Spec versions in src/main/nbm/manifest.mf must match this release. Override with -PnbApiVersion=...
     moduleNetbeansVersion = project.findProperty('nbApiVersion') ?: 'RELEASE125'
-
-    baseVersion = '1.0'
-    buildTimestamp = new Date().format('yyyyMMdd.HHmm')
-    specVersion = "${baseVersion}.${buildTimestamp}"
-    buildDate = new Date().format('yyyyMMdd')
 }
-
-version = specVersion
-
-// Set nbm metadata immediately so the root build.gradle's afterEvaluate picks up the correct values
-nbm {
-    moduleAuthor = 'Chris2011'
-    moduleName = 'FTP Client'
-    codeNameBase = 'io.github.chris2011.netbeans.plugins.ftp.client'
-    homepageUrl = 'https://github.com/Chris2011/netbeans-plugin-collection'
-    publicPackages = [
-        'io.github.chris2011.netbeans.plugins.ftp.client'
-    ]
-}
-
-// Process nbm template files: replace ${...} placeholders with values from ext block
-task processNbmTemplates(type: Copy) {
-    // expand() values are not tracked by Gradle - without this the timestamped version stays stale
-    inputs.property('specVersion', specVersion)
-    inputs.property('buildDate', buildDate)
-    from 'src/main/nbm'
-    into "${buildDir}/nbm-processed"
-    expand(
-        moduleName: moduleName,
-        version: specVersion,
-        baseVersion: baseVersion,
-        specVersion: specVersion,
-        moduleDisplayName: moduleDisplayName,
-        moduleShortDescription: moduleShortDescription,
-        moduleCategory: moduleCategory,
-        moduleAuthor: moduleAuthor,
-        moduleHomepage: moduleHomepage,
-        moduleCodeNameDashed: moduleCodeNameDashed,
-        moduleJarBaseName: moduleJarBaseName,
-        buildDate: buildDate
-    )
-}
-
-// Disable root's generateNbmInfo - we use our own values
-tasks.named('generateNbmInfo').configure {
-    enabled = false
-}
+apply from: rootProject.file('gradle/nbm-module.gradle')
 
 // Third-party libraries that are bundled into the module JAR. NetBeans APIs must NOT be bundled:
 // copies of org.openide.* / org.netbeans.* (incl. their META-INF/services registrations) would replace
@@ -69,7 +20,6 @@ configurations {
 }
 
 tasks.named('jar').configure {
-    dependsOn processNbmTemplates
     from {
         configurations.embed.findAll { it.name.endsWith('.jar') }.collect { zipTree(it) }
     } {
@@ -77,31 +27,6 @@ tasks.named('jar').configure {
         exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
         exclude 'META-INF/MANIFEST.MF', 'META-INF/INDEX.LIST'
         exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
-    }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-afterEvaluate {
-    jar {
-        archiveBaseName = moduleCodeNameDashed
-        manifest {
-            from("${buildDir}/nbm-processed/manifest.mf")
-        }
-    }
-}
-
-// Override packageNbm: use processed templates
-tasks.named('packageNbm').configure {
-    dependsOn processNbmTemplates
-    eachFile { details ->
-        def srcNbmPath = file('src/main/nbm').absolutePath
-        if (details.file.absolutePath.startsWith(srcNbmPath)) {
-            details.exclude()
-        }
-    }
-    from("${buildDir}/nbm-processed") {
-        include '**/*'
-        exclude 'manifest.mf'
     }
 }
 
@@ -124,37 +49,6 @@ def generateGoogleOAuth = tasks.register('generateGoogleOAuth') {
     }
 }
 sourceSets.main.resources.srcDir(files(googleOAuthDir).builtBy(generateGoogleOAuth))
-
-// After compilation, merge Bundle.properties with annotation-processor generated keys
-tasks.named('classes').configure {
-    doLast {
-        def base = 'src/main/resources/io/github/chris2011/netbeans/plugins/ftp/client'
-        def target = "${buildDir}/classes/java/main/io/github/chris2011/netbeans/plugins/ftp/client"
-
-        def sourceBundle = file("${base}/Bundle.properties")
-        def targetBundle = file("${target}/Bundle.properties")
-        if (sourceBundle.exists() && targetBundle.exists()) {
-            def generatedContent = targetBundle.text
-            def sourceContent = sourceBundle.text
-            def generatedKeys = generatedContent.readLines()
-                .findAll { it.contains('=') && !it.startsWith('#') }
-                .collect { it.split('=', 2)[0].trim() }
-                .toSet()
-            def extraLines = sourceContent.readLines()
-                .findAll { line ->
-                    if (line.startsWith('#') || line.trim().isEmpty()) return true
-                    def key = line.split('=', 2)[0].trim()
-                    return !generatedKeys.contains(key)
-                }
-            if (extraLines) {
-                targetBundle.text = generatedContent + '\n' + extraLines.join('\n') + '\n'
-            }
-        } else if (sourceBundle.exists()) {
-            targetBundle.parentFile.mkdirs()
-            targetBundle.text = sourceBundle.text
-        }
-    }
-}
 
 dependencies {
     // FTP, SFTP, WebDAV, SMB support

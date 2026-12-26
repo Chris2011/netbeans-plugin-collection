@@ -159,7 +159,7 @@ confidential).
 
 ### From NBM File
 
-1. Download the latest `.nbm` file from [Releases](../../releases)
+1. Download the latest `.nbm` file from [Releases](https://github.com/Chris2011/netbeans-plugin-collection/releases?q=ftp-client)
 2. In NetBeans: `Tools` > `Plugins` > `Downloaded` > `Add Plugins...`
 3. Select the downloaded `.nbm` file
 4. Click `Install` and follow the wizard
@@ -167,14 +167,10 @@ confidential).
 ### Build from Source
 
 ```bash
-# Clone the repository
-git clone https://github.com/Chris2011/netbeans-ftp-client.git
-cd netbeans-ftp-client
-
-# Build with Maven
-mvn clean package
-
-# The NBM file will be in target/
+git clone https://github.com/Chris2011/netbeans-plugin-collection.git
+cd netbeans-plugin-collection
+./gradlew :ftp-client:build
+# the NBM file is in remote/ftp-client/build/nbm
 ```
 
 ### End-to-End Tests

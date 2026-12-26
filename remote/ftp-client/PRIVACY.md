@@ -30,7 +30,7 @@ stored in plain text. Data is exchanged only between your computer and the serve
 
 ## Contact
 
-Questions: open an issue at <https://github.com/Chris2011/netbeans-ftp-client/issues>.
+Questions: open an issue at <https://github.com/Chris2011/netbeans-plugin-collection/issues>.
 
 ---
 
