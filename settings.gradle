@@ -1,0 +1,9 @@
+rootProject.name = 'netbeans-plugin-collection'
+
+// Every <category>/<plugin>/ with a build.gradle is a module, named after its folder. A new plugin needs no entry here.
+rootDir.listFiles().findAll { it.directory && !it.name.startsWith('.') && !(it.name in ['build', 'gradle']) }.sort().each { category ->
+    category.listFiles().findAll { new File(it, 'build.gradle').file }.sort().each { module ->
+        include module.name
+        project(":${module.name}").projectDir = module
+    }
+}

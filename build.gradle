@@ -1,0 +1,6 @@
+// One time for all modules of a build, in UTC: the same clock on every machine and in CI.
+def now = new Date()
+def utc = TimeZone.getTimeZone('UTC')
+ext.buildTime = now.format('yyyyMMddHHmmss', utc)
+ext.buildTimeDotted = now.format('yyyyMMdd.HHmmss', utc)
+ext.buildDay = now.format('yyyy/MM/dd', utc)

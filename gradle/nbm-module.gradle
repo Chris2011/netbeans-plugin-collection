@@ -1,0 +1,115 @@
+// What every NetBeans module of the collection shares. A module sets its data, then applies this file:
+//
+//   description = 'What it does, one line'
+//   ext {
+//       moduleName = 'io.github.chris2011.netbeans.plugins.example' // code name base, never change it after a release
+//       moduleDisplayName = 'Example'
+//       moduleCategory = 'Editor'
+//       baseVersion = '1.0.0'                                       // X.Y.Z, raised by hand
+//   }
+//   apply from: rootProject.file('gradle/nbm-module.gradle')
+//
+// Optional: moduleNeedsRestart = true
+apply plugin: 'java'
+
+if (!(baseVersion ==~ /\d+\.\d+\.\d+/)) {
+    throw new GradleException("${project.path}: baseVersion must be X.Y.Z, not '${baseVersion}'")
+}
+
+group = 'io.github.chris2011.netbeans.plugins'
+version = "${baseVersion}-${rootProject.buildTime}" // files, tags, releases
+ext {
+    // NetBeans allows only numbers and dots here, and each number must fit into an int
+    specVersion = "${baseVersion}.${rootProject.buildTimeDotted}"
+    moduleCodeNameDashed = moduleName.replace('.', '-')
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    annotationProcessor "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// the annotation processors look for resources (@StaticResource) among the classes
+def classesDir = layout.buildDirectory.dir('classes/java/main')
+tasks.register('copyResourcesToClasses', Copy) {
+    from 'src/main/resources'
+    into classesDir
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+tasks.named('compileJava') {
+    dependsOn 'copyResourcesToClasses'
+    options.annotationProcessorPath = configurations.annotationProcessor + files(classesDir)
+    // @Messages writes its own Bundle.properties over the copied one: add the keys written by hand again
+    doLast {
+        fileTree('src/main/resources').matching { include '**/Bundle.properties' }.visit { source ->
+            if (source.directory) { return }
+            def target = classesDir.get().file(source.path).asFile
+            def keyOf = { String line -> line.split('=', 2)[0].trim() }
+            def present = target.exists() ? target.readLines('UTF-8').findAll { it.contains('=') }.collect(keyOf) as Set : [] as Set
+            def missing = source.file.readLines('UTF-8').findAll { it.contains('=') && !it.startsWith('#') && !(keyOf(it) in present) }
+            if (missing) {
+                target.parentFile.mkdirs()
+                target.append('\n' + missing.join('\n') + '\n', 'UTF-8')
+            }
+        }
+    }
+}
+
+// manifest of the module plus the two files of the NBM that are the same everywhere (gradle/nbm)
+def nbmFiles = layout.buildDirectory.dir('nbm-processed')
+tasks.register('processNbmTemplates', Sync) {
+    def values = [moduleName: moduleName, moduleDisplayName: moduleDisplayName, moduleShortDescription: project.description,
+        moduleCategory: moduleCategory, moduleCodeNameDashed: moduleCodeNameDashed, moduleAuthor: 'Chris2011',
+        moduleHomepage: 'https://github.com/Chris2011/netbeans-plugin-collection',
+        needsRestart: project.hasProperty('moduleNeedsRestart') && moduleNeedsRestart,
+        version: version.toString(), specVersion: specVersion, releaseDate: rootProject.buildDay]
+    inputs.properties(values) // expand() alone is not tracked: the NBM would name an older jar
+    from 'src/main/nbm/manifest.mf'
+    from(rootProject.file('gradle/nbm/info.xml')) { into 'Info' }
+    from(rootProject.file('gradle/nbm/module.xml')) {
+        into 'netbeans/config/Modules'
+        rename { "${moduleCodeNameDashed}.xml" }
+    }
+    expand(values)
+    into nbmFiles
+}
+
+tasks.named('jar') {
+    dependsOn 'processNbmTemplates'
+    archiveBaseName = moduleCodeNameDashed
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.from(nbmFiles.map { it.file('manifest.mf') })
+    // classes of common/ go into the module, so that each plugin installs on its own
+    from {
+        configurations.runtimeClasspath.allDependencies.withType(ProjectDependency)
+            .collect { it.dependencyProject.sourceSets.main.output }
+    }
+}
+
+tasks.register('packageNbm', Zip) {
+    group = 'build'
+    description = 'Packs the module as an NBM into build/nbm'
+    dependsOn 'processNbmTemplates'
+    archiveExtension = 'nbm'
+    archiveBaseName = project.name
+    destinationDirectory = layout.buildDirectory.dir('nbm')
+    from(tasks.named('jar')) { into 'netbeans/modules' }
+    from(nbmFiles) { exclude 'manifest.mf' }
+}
+tasks.named('assemble') { dependsOn 'packageNbm' }
+
+apply from: rootProject.file('gradle/netbeans-run.gradle')

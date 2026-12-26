@@ -1,0 +1,20 @@
+# build output
+build/
+target/
+out/
+.gradle/
+.buildcache/
+*.nbm
+
+# IDEs and tools
+/.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/worktrees/
+.claude/settings.local.json
+nb-configuration.xml
+nbactions.xml
+
+# system files
+.DS_Store
+Thumbs.db

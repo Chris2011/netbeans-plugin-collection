@@ -1,0 +1,62 @@
+// run / debug: starts the local NetBeans with a userdir of its own that has only this module installed.
+//   gradlew :ftp-client:run        gradlew :ftp-client:debug [-PdebugPort=5005] [-PdebugSuspend]
+
+// Without --jdkhome the Windows launcher takes the JDK from the registry, which may be too old for etc/netbeans.conf
+// ("JVM creation failed"). Order: -PnetbeansJdkHome, netbeans_jdkhome in netbeans.conf (null: the launcher reads it),
+// the JDK that comes with NetBeans.
+def netbeansJdk = { File install ->
+    if (project.hasProperty('netbeansJdkHome')) { return file(netbeansJdkHome) }
+    def conf = new File(install, 'etc/netbeans.conf')
+    if (conf.exists() && conf.readLines().any { it.trim().startsWith('netbeans_jdkhome=') }) { return null }
+    def bundled = new File(install, 'jdk')
+    return new File(bundled, 'bin').directory ? bundled : null
+}
+
+def testUserDir = layout.buildDirectory.dir('testuserdir')
+tasks.register('prepareTestUserDir') {
+    dependsOn 'jar', 'packageNbm'
+    outputs.upToDateWhen { false }
+    doLast {
+        delete fileTree(testUserDir.get().dir('modules')) // jars of earlier builds
+        copy {
+            from(zipTree(tasks.packageNbm.archiveFile)) {
+                include 'netbeans/**'
+                eachFile { it.path = it.path.substring('netbeans/'.length()) }
+                includeEmptyDirs = false
+            }
+            into testUserDir
+        }
+    }
+}
+
+def startNetBeans = { boolean debug ->
+    def install = file(netbeansInstallDir)
+    def windows = System.getProperty('os.name').toLowerCase().contains('win')
+    def launcher = new File(install, windows ? 'bin/netbeans64.exe' : 'bin/netbeans')
+    if (!launcher.exists()) {
+        throw new GradleException("NetBeans not found: ${launcher}. Set -PnetbeansInstallDir=/path/to/netbeans")
+    }
+    def command = [launcher.path, '--userdir', testUserDir.get().asFile.path]
+    def jdk = netbeansJdk(install)
+    if (jdk) { command += ['--jdkhome', jdk.path] }
+    if (debug) {
+        def port = project.findProperty('debugPort') ?: '5005'
+        def suspend = project.hasProperty('debugSuspend') ? 'y' : 'n'
+        command << "-J-agentlib:jdwp=transport=dt_socket,server=y,suspend=${suspend},address=127.0.0.1:${port}".toString()
+        println "Debugger port: ${port}"
+    }
+    new ProcessBuilder(command).inheritIO().start()
+}
+
+tasks.register('run') {
+    group = 'netbeans'
+    description = 'Starts NetBeans with this module installed'
+    dependsOn 'prepareTestUserDir'
+    doLast { startNetBeans(false) }
+}
+tasks.register('debug') {
+    group = 'netbeans'
+    description = 'Starts NetBeans with this module installed and a debugger port (5005)'
+    dependsOn 'prepareTestUserDir'
+    doLast { startNetBeans(true) }
+}
