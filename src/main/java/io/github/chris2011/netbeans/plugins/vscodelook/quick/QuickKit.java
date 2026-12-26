@@ -88,7 +88,8 @@ final class QuickKit extends NbEditorKit {
             case "txt": case "log": case "csv":
                 return null;
             case "python": case "ruby": case "bash": case "yaml": case "toml": case "hcl": case "make": case "properties":
-            case "conf": case "ps1": case "env": case "gitignore": case "gitattributes": case "editorconfig": case "dockerfile":
+            case "powershell": case "ps1": // without a grammar for this machine
+            case "conf": case "env": case "gitignore": case "gitattributes": case "editorconfig": case "dockerfile":
                 return "#";
             case "lua": case "sql":
                 return "--";

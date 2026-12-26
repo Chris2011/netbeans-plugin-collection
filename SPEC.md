@@ -705,7 +705,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   - Vorgabe des Nutzers: sprachunabhängig, Tree-sitter statt Reflection oder Kernmodule, JDK 17, keine Bindung eines
     einzelnen Entwicklers. Daher `io.github.tree-sitter:ktreesitter-jvm` (offiziell, MIT, Java-17-Bytecode). Das offizielle
     `jtreesitter` braucht JDK 22, `tree-sitter-ng` stammt von einem Einzelnen.
-  - 29 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars`, Commits und Lizenzen in
+  - 30 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars` (PowerShell: Runde 2zs), Commits und Lizenzen in
     `grammars/grammars.txt`, gebaut mit `grammars/build.py`. HTML, Vue und Svelte zeigen auch Skript und Style darin.
   - Je Sprache nur eine Abfrage (`structure/queries/<sprache>.scm`); der Java-Code kennt keine Sprache.
   - Andere Dateitypen: NetBeans' **öffentliche** Schnittstelle `org.netbeans.spi.lsp.StructureProvider`, die u. a. PHP, JS,
@@ -1187,6 +1187,14 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [x] **Höchstens 3 Sekunden bis zum Fenster**: Ohne Klassenarchiv dauerte der erste Start 13 bis 29 Sekunden. Die IDE schreibt es jetzt selbst,
   zehn Sekunden nach ihrem Start und einmal je Version von Plugin, NetBeans und Java (`QuickEditorSetup.train`): Der Editor startet
   dafür einmal unsichtbar neben dem Bildschirm (`QuickTraining`). Gemessen danach: meist 1,5 Sekunden, unter Last bis 2,8.
+
+## 2zs. Runde: PowerShell
+
+- [x] `.ps1`, `.psm1` und `.psd1` haben Farben, Folding, Outline und Wortvorschläge, im Explorer ihre Funktionen und Klassen.
+- [x] Die Grammatik kommt von `airbus-cert/tree-sitter-powershell` (MIT), vom Nutzer erlaubt: Die beiden Organisationen haben keine,
+  und die von Microsoft ist seit 2019 unfertig.
+- Die Grammatik kennt `10mb`, aber nicht `10MB`; `Grammar.parse` gibt ihr die Einheit deshalb klein. Ein Pfad ohne Anführungszeichen
+  nach einer Variable (`Import-Module $PSScriptRoot\Utility.psm1`) ist für sie ein Fehler: Die Farben fehlen dann nur in dieser Zeile.
 
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 

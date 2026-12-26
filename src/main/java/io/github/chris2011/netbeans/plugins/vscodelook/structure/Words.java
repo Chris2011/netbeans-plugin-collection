@@ -30,7 +30,7 @@ public final class Words {
         String grammar = Grammars.of(fileName);
         Grammars.Grammar g = grammar == null ? null : Grammars.load(grammar);
         if (g != null) {
-            symbols(FileStructure.parse(text, grammar), except, out);
+            symbols(FileStructure.parse(text, grammar), pattern(fileName), except, out);
             for (String k : keywords(g.language)) {
                 out.putIfAbsent(k, new Word(k, "", "keyword"));
             }
@@ -50,19 +50,22 @@ public final class Words {
         while (i > 0 && (Character.isJavaIdentifierPart(text.charAt(i - 1)) || dash && text.charAt(i - 1) == '-')) {
             i--;
         }
+        while (i < offset && text.charAt(i) == '-') { // -Path, --main-color
+            i++;
+        }
         return i;
     }
 
     private static Pattern pattern(String fileName) {
-        return fileName.toLowerCase(Locale.ROOT).matches(".*\\.(css|scss|less|html?|xhtml|vue|svelte|xml|svg|ya?ml|toml)") ? DASHED : WORD;
+        return fileName.toLowerCase(Locale.ROOT).matches(".*\\.(css|scss|less|html?|xhtml|vue|svelte|xml|svg|ya?ml|toml|ps[md]?1)") ? DASHED : WORD;
     }
 
-    private static void symbols(List<Symbol> symbols, int except, Map<String, Word> out) {
+    private static void symbols(List<Symbol> symbols, Pattern word, int except, Map<String, Word> out) {
         for (Symbol s : symbols) {
-            if (s.offset != except && WORD.matcher(s.name).matches()) {
+            if (s.offset != except && word.matcher(s.name).matches()) {
                 out.putIfAbsent(s.name, new Word(s.name, s.detail, s.kind.name().toLowerCase(Locale.ROOT)));
             }
-            symbols(s.children, except, out);
+            symbols(s.children, word, except, out);
         }
     }
 

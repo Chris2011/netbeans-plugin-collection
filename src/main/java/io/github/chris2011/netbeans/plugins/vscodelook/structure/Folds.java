@@ -1,8 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.structure;
 
-import io.github.treesitter.ktreesitter.InputEncoding;
 import io.github.treesitter.ktreesitter.Node;
-import io.github.treesitter.ktreesitter.Parser;
 import io.github.treesitter.ktreesitter.QueryCapture;
 import io.github.treesitter.ktreesitter.QueryMatch;
 import io.github.treesitter.ktreesitter.Tree;
@@ -65,7 +63,7 @@ public final class Folds {
         if (g == null) {
             return;
         }
-        Tree tree = new Parser(g.language).parse(text, InputEncoding.UTF_16LE, null);
+        Tree tree = g.parse(text);
         walk(text, tree, BY_LINES.contains(grammar), shift, out);
         if (g.injects) {
             for (Iterator<QueryMatch> it = g.query.exec(tree.getRootNode()).matches().iterator(); it.hasNext();) {
@@ -91,9 +89,9 @@ public final class Folds {
             int lineEnd = text.indexOf('\n', start);
             boolean lines = lineEnd >= 0 && lineEnd < end;
             String type = n.getType();
-            if (!n.isNamed() && !open.isEmpty() && end - start == 1) {
-                if ("{[(".contains(type)) {
-                    open.peek()[0] = start;
+            if (!n.isNamed() && !open.isEmpty() && (end - start == 1 || type.matches("[@$][{(]"))) {
+                if (type.matches("[@$]?[{\\[(]")) { // PowerShell: @{ and $(
+                    open.peek()[0] = end - 1;
                 } else if ("}])".contains(type) && open.peek()[0] >= 0) {
                     int from = open.peek()[0];
                     if (text.substring(from, start).indexOf('\n') >= 0) {

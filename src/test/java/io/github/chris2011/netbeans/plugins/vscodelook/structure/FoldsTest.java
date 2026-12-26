@@ -33,6 +33,8 @@ public class FoldsTest {
         assertEquals("1-3/*...*/ 4-10{...} 5-9{...} 7-9{...}", folds("A.java",
                 "/*\n * a\n */\nclass A {\n  void m() { if (a) {\n    x();\n  } else {\n    y();\n  } }\n}\n"));
         assertEquals("only the outer one of a line", "1-3(...)", folds("a.js", "run(() => {\n  x();\n});\n"));
+        assertEquals("1-3... 4-9{...} 5-7{...}", folds("a.ps1",
+                "<#\n a\n#>\nfunction Get-It {\n  $a = @{\n    k = 1\n  }\n  $a\n}\n"));
         assertEquals("one line", "", folds("A.java", "class A { void m() { } }\n"));
         assertEquals("not closed", "", folds("A.java", "class A {\n  void m() {\n"));
     }
@@ -62,6 +64,10 @@ public class FoldsTest {
         assertEquals("keyword", word(all, "synchronized"));
         assertFalse("what is being typed", all.stream().anyMatch(w -> w.text().equals("ba")));
         assertEquals("a type of file nobody knows", "", word(Words.of("alpha beta", "a.xyz", 0), "beta"));
+        String shell = "function Get-It { }\nGet-Item -Path x";
+        assertEquals("function", word(Words.of(shell, "a.ps1", -1), "Get-It"));
+        assertEquals(shell.indexOf("Get-Item"), Words.start(shell, shell.indexOf(" -Path"), "a.ps1"));
+        assertEquals("not the dash of a parameter", shell.indexOf("Path"), Words.start(shell, shell.indexOf(" x"), "a.ps1"));
         assertTrue(Words.of(".main-box {}", "a.css", -1).stream().anyMatch(w -> w.text().equals("main-box")));
     }
 }
