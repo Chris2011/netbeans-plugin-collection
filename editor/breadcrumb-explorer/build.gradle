@@ -1,0 +1,32 @@
+description = 'Shows the file path as breadcrumbs in the editor'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.breadcrumbexplorer'
+    moduleDisplayName = 'Breadcrumb Explorer'
+    moduleCategory = 'Editor'
+    baseVersion = '1.6.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    // Annotation processors - needed for @EditorActionRegistration, @NbBundle.Messages, @OptionsPanelController.SubRegistration
+    annotationProcessor "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-editor-lib2:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectapi:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+}
