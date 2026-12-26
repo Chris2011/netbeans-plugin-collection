@@ -1,0 +1,276 @@
+description = 'FTP Client'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.ftp.client'
+    moduleDisplayName = 'FTP Client'
+    moduleShortDescription = 'FTP/SFTP/WebDAV/SMB/Google Drive client for NetBeans'
+    moduleCategory = 'IDE'
+    moduleAuthor = 'Chris2011'
+    moduleHomepage = 'https://github.com/Chris2011/netbeans-plugin-collection'
+    moduleCodeNameDashed = moduleName.replace('.', '-')
+    moduleJarBaseName = 'ftp-client'
+    // Oldest supported platform: NetBeans 12.5 (first release running on JDK 17, which the code needs).
+    // Spec versions in src/main/nbm/manifest.mf must match this release. Override with -PnbApiVersion=...
+    moduleNetbeansVersion = project.findProperty('nbApiVersion') ?: 'RELEASE125'
+
+    baseVersion = '1.0'
+    buildTimestamp = new Date().format('yyyyMMdd.HHmm')
+    specVersion = "${baseVersion}.${buildTimestamp}"
+    buildDate = new Date().format('yyyyMMdd')
+}
+
+version = specVersion
+
+// Set nbm metadata immediately so the root build.gradle's afterEvaluate picks up the correct values
+nbm {
+    moduleAuthor = 'Chris2011'
+    moduleName = 'FTP Client'
+    codeNameBase = 'io.github.chris2011.netbeans.plugins.ftp.client'
+    homepageUrl = 'https://github.com/Chris2011/netbeans-plugin-collection'
+    publicPackages = [
+        'io.github.chris2011.netbeans.plugins.ftp.client'
+    ]
+}
+
+// Process nbm template files: replace ${...} placeholders with values from ext block
+task processNbmTemplates(type: Copy) {
+    // expand() values are not tracked by Gradle - without this the timestamped version stays stale
+    inputs.property('specVersion', specVersion)
+    inputs.property('buildDate', buildDate)
+    from 'src/main/nbm'
+    into "${buildDir}/nbm-processed"
+    expand(
+        moduleName: moduleName,
+        version: specVersion,
+        baseVersion: baseVersion,
+        specVersion: specVersion,
+        moduleDisplayName: moduleDisplayName,
+        moduleShortDescription: moduleShortDescription,
+        moduleCategory: moduleCategory,
+        moduleAuthor: moduleAuthor,
+        moduleHomepage: moduleHomepage,
+        moduleCodeNameDashed: moduleCodeNameDashed,
+        moduleJarBaseName: moduleJarBaseName,
+        buildDate: buildDate
+    )
+}
+
+// Disable root's generateNbmInfo - we use our own values
+tasks.named('generateNbmInfo').configure {
+    enabled = false
+}
+
+// Third-party libraries that are bundled into the module JAR. NetBeans APIs must NOT be bundled:
+// copies of org.openide.* / org.netbeans.* (incl. their META-INF/services registrations) would replace
+// the IDE's own services (LifecycleManager, StatusDisplayer, DataLoaderPool, ...) and break the IDE.
+configurations {
+    embed
+    implementation.extendsFrom embed
+}
+
+tasks.named('jar').configure {
+    dependsOn processNbmTemplates
+    from {
+        configurations.embed.findAll { it.name.endsWith('.jar') }.collect { zipTree(it) }
+    } {
+        // Signatures of signed libraries (BouncyCastle) are invalid inside our JAR
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC'
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/INDEX.LIST'
+        exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+afterEvaluate {
+    jar {
+        archiveBaseName = moduleCodeNameDashed
+        manifest {
+            from("${buildDir}/nbm-processed/manifest.mf")
+        }
+    }
+}
+
+// Override packageNbm: use processed templates
+tasks.named('packageNbm').configure {
+    dependsOn processNbmTemplates
+    eachFile { details ->
+        def srcNbmPath = file('src/main/nbm').absolutePath
+        if (details.file.absolutePath.startsWith(srcNbmPath)) {
+            details.exclude()
+        }
+    }
+    from("${buildDir}/nbm-processed") {
+        include '**/*'
+        exclude 'manifest.mf'
+    }
+}
+
+// Built-in Google OAuth client (type "Desktop app") for Google Drive. It is never part of the repository: set
+// googleClientId and googleClientSecret in ~/.gradle/gradle.properties (or GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).
+// The values end up in the module JAR (unavoidable for desktop apps). Without them users enter their own client.
+def googleClientId = (project.findProperty('googleClientId') ?: System.getenv('GOOGLE_CLIENT_ID') ?: '').toString().trim()
+def googleClientSecret = (project.findProperty('googleClientSecret') ?: System.getenv('GOOGLE_CLIENT_SECRET') ?: '').toString().trim()
+def googleOAuthDir = layout.buildDirectory.dir('generated/google-oauth')
+def generateGoogleOAuth = tasks.register('generateGoogleOAuth') {
+    // only a hash as input: Gradle keeps input values in its task history
+    inputs.property('googleClientHash', java.security.MessageDigest.getInstance('SHA-256')
+        .digest("${googleClientId}\n${googleClientSecret}".getBytes('UTF-8')).encodeHex().toString())
+    outputs.dir(googleOAuthDir)
+    doLast {
+        def file = googleOAuthDir.get()
+            .file('io/github/chris2011/netbeans/plugins/ftp/client/remote/gdrive/google-oauth.properties').asFile
+        file.parentFile.mkdirs()
+        file.setText("clientId=${googleClientId}\nclientSecret=${googleClientSecret}\n", 'ISO-8859-1')
+    }
+}
+sourceSets.main.resources.srcDir(files(googleOAuthDir).builtBy(generateGoogleOAuth))
+
+// After compilation, merge Bundle.properties with annotation-processor generated keys
+tasks.named('classes').configure {
+    doLast {
+        def base = 'src/main/resources/io/github/chris2011/netbeans/plugins/ftp/client'
+        def target = "${buildDir}/classes/java/main/io/github/chris2011/netbeans/plugins/ftp/client"
+
+        def sourceBundle = file("${base}/Bundle.properties")
+        def targetBundle = file("${target}/Bundle.properties")
+        if (sourceBundle.exists() && targetBundle.exists()) {
+            def generatedContent = targetBundle.text
+            def sourceContent = sourceBundle.text
+            def generatedKeys = generatedContent.readLines()
+                .findAll { it.contains('=') && !it.startsWith('#') }
+                .collect { it.split('=', 2)[0].trim() }
+                .toSet()
+            def extraLines = sourceContent.readLines()
+                .findAll { line ->
+                    if (line.startsWith('#') || line.trim().isEmpty()) return true
+                    def key = line.split('=', 2)[0].trim()
+                    return !generatedKeys.contains(key)
+                }
+            if (extraLines) {
+                targetBundle.text = generatedContent + '\n' + extraLines.join('\n') + '\n'
+            }
+        } else if (sourceBundle.exists()) {
+            targetBundle.parentFile.mkdirs()
+            targetBundle.text = sourceBundle.text
+        }
+    }
+}
+
+dependencies {
+    // FTP, SFTP, WebDAV, SMB support
+    embed 'commons-net:commons-net:3.10.0'
+    embed 'com.github.mwiede:jsch:0.2.18'
+    embed('com.github.lookfirst:sardine:5.12') {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
+    embed 'jakarta.xml.bind:jakarta.xml.bind-api:3.0.1'
+    embed 'com.sun.xml.bind:jaxb-impl:3.0.2'
+    embed('com.hierynomus:smbj:0.11.5') {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+        exclude group: 'org.bouncycastle', module: 'bcprov-jdk15on'
+        exclude group: 'org.bouncycastle', module: 'bcpkix-jdk15on'
+    }
+    embed 'net.engio:mbassador:1.3.2'
+    embed 'com.hierynomus:asn-one:0.6.0'
+    embed 'org.bouncycastle:bcprov-jdk15on:1.70'
+    embed 'org.slf4j:slf4j-api:2.0.9'
+    embed 'org.slf4j:slf4j-simple:2.0.9'
+    embed 'commons-logging:commons-logging:1.2'
+    embed 'commons-codec:commons-codec:1.15'
+    embed 'org.json:json:20200518'
+
+    // Google Drive API
+    embed('com.google.api-client:google-api-client:2.2.0') {
+        exclude group: 'com.google.guava', module: 'guava'
+    }
+    embed 'com.google.apis:google-api-services-drive:v3-rev20230822-2.0.0'
+    embed 'com.google.oauth-client:google-oauth-client-jetty:1.34.1'
+    embed 'com.google.auth:google-auth-library-oauth2-http:1.19.0'
+    embed 'com.google.http-client:google-http-client-jackson2:1.43.3'
+    embed 'com.google.guava:guava:32.1.2-jre'
+
+    // Integration tests: embedded FTP server on localhost
+    testImplementation 'org.apache.ftpserver:ftpserver-core:1.2.0'
+
+    // NetBeans APIs
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-explorer:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-swing-outline:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress-nb:${moduleNetbeansVersion}"
+}
+
+// ---------------------------------------------------------------------------------------------
+// End-to-end tests (src/e2e): Jemmy drives the real Swing UI with synthetic events, the servers run
+// on 127.0.0.1 with throw-away credentials. Not part of 'build'/'check' (GUI, external programs).
+//   gradlew :ftp-client:e2e                    all scenarios, windows visible, short pause per action
+//   gradlew :ftp-client:e2eExplorer            only the explorer window
+//   -Pe2eHidden                                windows off screen, no pauses
+//   -Pe2ePause=1500                            slower (ms per action)
+//   -Pe2ePhp=... -Pe2eApache=... -Pe2eBash=... external programs (scenario is skipped if missing)
+// ---------------------------------------------------------------------------------------------
+sourceSets {
+    e2e {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    e2eImplementation.extendsFrom testImplementation
+    e2eRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+dependencies {
+    e2eImplementation "org.netbeans.api:org-netbeans-modules-jemmy:${moduleNetbeansVersion}"
+    e2eImplementation 'org.apache.sshd:sshd-core:2.15.0'
+    e2eImplementation 'org.apache.sshd:sshd-sftp:2.15.0'
+}
+
+def e2ePackage = 'io.github.chris2011.netbeans.plugins.ftp.client'
+def e2eScenarios = [
+    e2eExplorer  : ["${e2ePackage}.e2e.ExplorerE2E", 'Explorer window: connect, browse, drag out, upload compare, delete, tree'],
+    e2eSftp      : ["${e2ePackage}.e2e.SftpE2E", 'SFTP incl. host key dialog against an embedded SSH server'],
+    e2eSshArchive: ["${e2ePackage}.e2e.SshArchiveE2E", 'Pack/unpack via SSH commands (needs bash)'],
+    e2eWebDav    : ["${e2ePackage}.e2e.WebDavE2E", 'WebDAV against Apache httpd with mod_dav (needs Apache)'],
+    e2ePhpHelper : ["${e2ePackage}.archive.PhpHelperE2E", 'PHP pack/unpack helper (needs php)'],
+]
+def e2eProperties = gradle.startParameter.projectProperties.findAll { k, v -> k.startsWith('e2e') }
+def previousE2e = null
+e2eScenarios.each { taskName, spec ->
+    def runAfter = previousE2e // the closure below is configured lazily: capture the current value
+    def task = tasks.register(taskName, JavaExec) {
+        group = 'e2e'
+        description = spec[1]
+        classpath = sourceSets.e2e.runtimeClasspath
+        mainClass = spec[0]
+        def dir = layout.buildDirectory.dir("e2e/${taskName}").get().asFile
+        workingDir = dir
+        doFirst { dir.mkdirs() }
+        // javax.swing: TransferHandler.createTransferable for the drag-out step; java.net: NetBeans core URL handlers
+        jvmArgs '--add-opens=java.desktop/javax.swing=ALL-UNNAMED', '--add-opens=java.base/java.net=ALL-UNNAMED',
+            '-Dorg.slf4j.simpleLogger.defaultLogLevel=error'
+        e2eProperties.each { k, v -> systemProperty k, v }
+        if (runAfter != null) {
+            mustRunAfter runAfter
+        }
+    }
+    previousE2e = task
+}
+tasks.register('e2e') {
+    group = 'e2e'
+    description = 'Runs all end-to-end scenarios'
+    dependsOn e2eScenarios.keySet()
+}

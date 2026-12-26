@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.2//EN"
+                            "http://www.netbeans.org/dtds/filesystem-1_2.dtd">
+<filesystem>
+    <!-- Root node of the Services window (same registration as @ServicesTabNodeRegistration
+         generates, without depending on org.netbeans.core.ide) -->
+    <folder name="UI">
+        <folder name="Runtime">
+            <file name="io-github-chris2011-netbeans-plugins-ftp-client-services-FtpClientRootNode.instance">
+                <attr name="instanceCreate" methodvalue="org.openide.nodes.NodeOp.factory"/>
+                <attr name="original" newvalue="io.github.chris2011.netbeans.plugins.ftp.client.services.FtpClientRootNode"/>
+                <attr name="name" stringvalue="FtpClientRootNode"/>
+                <attr name="displayName" stringvalue="FTP Client"/>
+                <attr name="shortDescription" stringvalue="See all FTP Client connections"/>
+                <attr name="iconResource" stringvalue="io/github/chris2011/netbeans/plugins/ftp/client/ftp_client.svg"/>
+                <attr name="position" intvalue="2050"/>
+            </file>
+        </folder>
+    </folder>
+</filesystem>

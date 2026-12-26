@@ -1,0 +1,6 @@
+/target/
+# Gradle output - also holds the generated Google OAuth client (never commit it)
+/build/
+
+# Metals (language server) cache
+/.metals/
