@@ -1,0 +1,46 @@
+name: Labels
+
+# One label "plugin: <name>" per plugin and "common". main creates them, so a new plugin needs no entry anywhere;
+# pull requests get the labels of the plugins they change.
+on:
+  push:
+    branches: [main]
+    paths: ['*/*/build.gradle', '.github/workflows/labels.yml']
+  # not "pull_request": from a fork that could not set labels. Never check out or run code of the pull request here.
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  create:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh label create common --color ededed --description 'Shared code of all plugins' --force
+          bash .github/scripts/plugins.sh list | while read -r plugin; do
+            gh label create "plugin: ${plugin##*/}" --color 0e8a16 --description "$plugin" --force
+          done
+
+  pull-request:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          known=$(gh label list --limit 200 --json name --jq '.[].name')
+          gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[].filename' |
+            awk -F/ '$1 == "common" { print "common"; next } NF > 2 { print "plugin: " $2 }' | sort -u |
+            while read -r label; do
+              if grep -qFx -- "$label" <<< "$known"; then gh pr edit "$PR" --add-label "$label"; fi
+            done
