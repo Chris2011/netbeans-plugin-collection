@@ -13,7 +13,7 @@ import org.openide.util.Lookup;
     keywords = "#AdvancedOption_Keywords_BreadcrumbExplorer",
     keywordsCategory = "Advanced/BreadcrumbExplorer"
 )
-@org.openide.util.NbBundle.Messages({"AdvancedOption_DisplayName_BreadcrumbExplorer=Breadcrumb Explorer", "AdvancedOption_Keywords_BreadcrumbExplorer=breadcrumb-explorer"})
+@org.openide.util.NbBundle.Messages({"AdvancedOption_DisplayName_BreadcrumbExplorer=Breadcrumb Explorer", "AdvancedOption_Keywords_BreadcrumbExplorer=breadcrumb explorer path"})
 public final class BreadcrumbExplorerOptionsPanelController extends OptionsPanelController {
 
     private BreadcrumbExplorerPanel panel;
