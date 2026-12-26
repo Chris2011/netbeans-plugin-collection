@@ -45,6 +45,8 @@ public class FoldsTest {
         assertEquals("1-3... 2-3...", folds("a.yaml", "a:\n  b:\n    c: 1\nd: 2\n"));
         assertEquals("1-3... 5-7...", folds("a.html", "<div>\n  <p>a</p>\n</div>\n<b>x</b>\n<ul>\n<li>1</li>\n</ul>\n"));
         assertEquals("1-5... 3-5...", folds("a.md", "# A\n\n## B\n\ntext\n"));
+        assertEquals("1-8... 4-6... 7-8... 9-10...", folds("a.diff",
+                "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n@@ -9 +8,0 @@\n-c\ndiff --git a/y b/y\nBinary files a/y and b/y differ\n"));
         assertEquals("a script in it", "1-5... 2-4{...}", folds("a.html", "<script>\nfunction f() {\n  g();\n}\n</script>\n"));
     }
 

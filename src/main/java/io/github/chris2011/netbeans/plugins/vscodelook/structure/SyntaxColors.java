@@ -132,21 +132,22 @@ public final class SyntaxColors {
             return NAME;
         }
         if (type.matches(".*(string|char_literal|character|template_literal|heredoc|regex|quoted|attribute_value|AttValue"
-                + "|code_span|fenced_code_block|link_destination|block_scalar|system_lib).*")) {
+                + "|code_span|fenced_code_block|link_destination|block_scalar|system_lib).*|value|deletion|old_file")) { // removed lines as in VS Code
             return STRING + 1;
         }
         if (type.matches("(primitive|predefined|void|boolean|integral|floating_point|builtin)_type|this|self|super|true|false"
                 + "|null|nil|none|None|boolean|undefined|(null|boolean|nil|bool)(_literal|_scalar|_lit)?|tag_name|atx_heading"
-                + "|setext_heading|modifier|property_modifier|visibility_modifier|important|class_attribute|block_name")) {
+                + "|setext_heading|modifier|property_modifier|visibility_modifier|important|class_attribute|block_name"
+                + "|boolean_value|macro_tag|change")) {
             return KEYWORD + 1;
         }
-        if (type.matches(".*(integer|float|number|decimal|hex_|octal|binary_int|numeric|int_lit|real_lit|color_value|unit).*")) {
+        if (type.matches(".*(integer|float|number|decimal|hex_|octal|binary_int|numeric|int_lit|real_lit|color_value|unit).*|addition|new_file")) { // added lines as in VS Code
             return NUMBER + 1;
         }
-        if (type.matches("type_identifier|class_name|id_name|annotation|marker_annotation|decorator|attribute_item")) {
+        if (type.matches("type_identifier|class_name|id_name|annotation|marker_annotation|decorator|attribute_item|location")) {
             return TYPE + 1;
         }
-        if (type.matches("attribute_name|property_name|feature_name|variable")) {
+        if (type.matches("attribute_name|property_name|feature_name|variable|key|attr_name")) {
             return FIELD + 1;
         }
         if (type.matches("function_name|command_name|path_command_name")) {

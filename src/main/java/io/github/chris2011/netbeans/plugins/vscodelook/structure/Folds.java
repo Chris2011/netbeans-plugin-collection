@@ -28,11 +28,11 @@ public final class Folds {
 
     private static final String COMMENT = "/*...*/";
     private static final Set<String> BY_LINES = Set.of("python", "yaml", "ruby", "bash", "lua", "make", "markdown", "html", "xml",
-            "vue", "svelte", "toml");
+            "vue", "svelte", "toml", "diff");
     /** Nodes that only hold others: their first line is that of their first part. */
     private static final String HOLDERS = "block|body|.*_body|module|document|stream|program|source_file|chunk|fragment|content"
             + "|list|.*_list|statements|block_node|block_mapping|block_sequence|do_group|paragraph|inline|text|raw_text|CharData"
-            + "|prolog|component|makefile|pipe_table_.*|.*_content";
+            + "|prolog|component|makefile|hunks|changes|pipe_table_.*|.*_content";
 
     private Folds() {
     }
@@ -108,7 +108,8 @@ public final class Folds {
                 }
                 if (last > lineEnd && comment) {
                     out.add(new Fold(shift + start, shift + last, text.startsWith("/*", start) ? COMMENT : "..."));
-                } else if (last > lineEnd && byLines && !type.matches(HOLDERS)) {
+                } else if (last > lineEnd && byLines && (!type.matches(HOLDERS)
+                        || type.equals("block") && open.size() == 1)) { // a file in a diff
                     out.add(new Fold(shift + lineEnd, shift + last, "..."));
                 }
             }

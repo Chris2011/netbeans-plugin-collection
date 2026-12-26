@@ -705,7 +705,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   - Vorgabe des Nutzers: sprachunabhängig, Tree-sitter statt Reflection oder Kernmodule, JDK 17, keine Bindung eines
     einzelnen Entwicklers. Daher `io.github.tree-sitter:ktreesitter-jvm` (offiziell, MIT, Java-17-Bytecode). Das offizielle
     `jtreesitter` braucht JDK 22, `tree-sitter-ng` stammt von einem Einzelnen.
-  - 30 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars` (PowerShell: Runde 2zs), Commits und Lizenzen in
+  - 34 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars` (PowerShell: Runde 2zs), Commits und Lizenzen in
     `grammars/grammars.txt`, gebaut mit `grammars/build.py`. HTML, Vue und Svelte zeigen auch Skript und Style darin.
   - Je Sprache nur eine Abfrage (`structure/queries/<sprache>.scm`); der Java-Code kennt keine Sprache.
   - Andere Dateitypen: NetBeans' **öffentliche** Schnittstelle `org.netbeans.spi.lsp.StructureProvider`, die u. a. PHP, JS,
@@ -1195,6 +1195,15 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
   und die von Microsoft ist seit 2019 unfertig.
 - Die Grammatik kennt `10mb`, aber nicht `10MB`; `Grammar.parse` gibt ihr die Einheit deshalb klein. Ein Pfad ohne Anführungszeichen
   nach einer Variable (`Import-Module $PSScriptRoot\Utility.psm1`) ist für sie ein Fehler: Die Farben fehlen dann nur in dieser Zeile.
+
+## 2zt. Runde: Properties, CSV, Git-Attribute und Diffs
+
+- [x] `.properties`, `.csv`/`.tsv`, `.gitattributes` und `.diff`/`.patch` haben Farben und eine Outline: Schlüssel, Spalten der Kopfzeile,
+  Muster, Dateien mit ihren Stellen. Diffs lassen sich je Datei und Stelle falten; Hinzugefügtes und Entferntes hat die Farben von VS Code.
+- [x] Alle vier Grammatiken kommen aus `tree-sitter-grammars` (MIT). CSV und Git-Attribute vom letzten Commit: Die Fassungen von Anfang 2024
+  lesen Leerzeichen in Feldern und eine letzte Zeile ohne Umbruch nicht.
+- Die CSV-Grammatik kennt nur Kommas. `Grammar.parse` tauscht ihr Tab und Semikolon dagegen; welches Zeichen trennt, zeigt die Kopfzeile.
+  Farben haben nur Zahlen, `true` und `false`, nicht die Spalten.
 
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 

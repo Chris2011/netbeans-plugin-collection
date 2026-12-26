@@ -85,7 +85,7 @@ final class QuickKit extends NbEditorKit {
         String type = grammar != null ? grammar : fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
         switch (type) {
             case "html": case "css": case "xml": case "markdown": case "json": case "vue": case "svelte":
-            case "txt": case "log": case "csv":
+            case "txt": case "log": case "csv": case "diff":
                 return null;
             case "python": case "ruby": case "bash": case "yaml": case "toml": case "hcl": case "make": case "properties":
             case "powershell": case "ps1": // without a grammar for this machine

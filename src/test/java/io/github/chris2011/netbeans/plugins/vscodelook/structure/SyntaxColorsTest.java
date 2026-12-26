@@ -39,6 +39,11 @@ public class SyntaxColorsTest {
         check("a.ps1", "class A { static [int]$x; [void] Go() { return } }",
                 "kkkkk-t---kkkkkk--ttt-aa---tttt--ff-----kkkkkk----");
         check("a.ps1", "$a = 10MB; $b", "aa---nnnn--aa");
+        check("a.properties", "# c\na.b=x ${k}\n", "ccc-aaa-ss--a--");
+        check("a.csv", "a,b\nx y,1.5\n", "--------nnn-");
+        check("a.csv", "a;b\nx;1,5\n", "------nnn-");
+        check(".gitattributes", "*.x text my=1", "----kkkk-aa-s");
+        check("a.diff", "@@ -1 +1 @@\n a\n-b\n+c\n", "ttttttttttt----ss-nn-");
         check("a.py", "def go(a): return 'x' # y", "kkk-ff-----kkkkkk-sss-ccc");
     }
 
