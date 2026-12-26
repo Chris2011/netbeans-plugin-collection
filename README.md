@@ -97,7 +97,8 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
 - **Smooth scrolling of editor tabs** with a touchpad or wheel, when they have an option of *Document Tabs*.
 - **Quick Editor** (Windows; *Options › View › Quick Editor for Windows*): NetBeans' editor in a small program of its own for
   "Open with": it shows a file in one or two seconds while NetBeans is closed, with your colors and keys, line numbers, folding,
-  search, outline and completion from the words and symbols of the file; its button starts the IDE with the file.
+  search, outline and completion from the words and symbols of the file. There is one window with a tab for each file; its button
+  starts the IDE with the selected one.
 - **Fast Start** (*Options › Projects › Fast Start*, on): the IDE is ready before every source folder was compared with its
   index; that happens afterwards, projects with open files first. The JAR of a project that is not open is read instead of
   its sources, and TextMate languages are set up only when they changed.

@@ -1118,14 +1118,14 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   `<userdir>/vscodelook-quick` (offene Jars hielten sonst den Updater auf) und trägt ihn mit `reg import` unter
   `HKCU\Software\Classes` ein: „Öffnen mit“ je Dateityp und ein Eintrag im Kontextmenü jeder Datei. Kein Administrator nötig.
   Option aus oder Plugin deinstalliert: beides ist wieder weg. Als Standard für einen Dateityp wählt ihn der Nutzer selbst.
-- [x] **Läuft NetBeans**, geht die Datei gleich dorthin (`--open`). Erkannt an der Sperre auf `<userdir>/lock`.
+- [x] **Läuft NetBeans** und ist kein Schnell-Editor offen, geht die Datei gleich dorthin (`--open`). Erkannt an der Sperre auf `<userdir>/lock`.
 - [x] **„Open in NetBeans“** startet die IDE mit Datei und Zeile. Das Fenster bleibt, bis die IDE da ist (`ready`).
 - [x] **Syntaxfarben** (`structure.SyntaxColors`) für alle Sprachen mit Grammatik aus einem Satz Regeln, in einem eigenen Thread.
   Bis 2 Millionen Zeichen.
 - [x] Speichern erhält Kodierung, BOM und Zeilenenden; Rückfrage, wenn ein anderes Programm die Datei geändert hat oder die
   Kodierung ein Zeichen nicht kennt. Dateien mit Null-Zeichen sind nur lesbar.
 - [x] Aussehen wie die IDE: hell oder dunkel, `FlatLaf.properties`, Schrift der Editoren.
-- [ ] Nicht enthalten: mehrere Dateien in einem Fenster, Linux und macOS.
+- [ ] Nicht enthalten: Linux und macOS.
 
 ## 2zo. Runde: Schneller Start
 
@@ -1169,10 +1169,24 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
   Sprache, alle Wörter der Datei. Sucht wie die Palette, „bs“ findet `baseSize`.
 - [x] **Tippen** (`QuickTyping`): zweite Klammer und Anführungszeichen, Einrücken nach `{`, `(`, `[` und in Python und YAML nach `:`.
 - [x] **Kontextmenü** mit Bearbeiten, Suchen, Kommentar und Folding; das der IDE besteht aus Aktionen ihrer Fenster und Projekte.
-- [x] **Startzeit**: Einstellungen und Schrift laden neben dem Fenster. Der erste Start nach einer Änderung dauert einige Sekunden,
-  er schreibt das Klassenarchiv.
+- [x] **Startzeit**: Einstellungen und Schrift laden neben dem Fenster. Das Klassenarchiv dazu siehe Runde 2zr.
 - [ ] Nicht enthalten: Completion nach Typen (Methoden anderer Klassen), Fehler, Formatieren. Das wissen nur die Sprachmodule der
   IDE mit einem Projekt. Auch andere Plugins laufen dort nicht.
+
+## 2zr. Runde: Ein Schnell-Editor für alle Dateien
+
+- [x] **Nie zwei Fenster** (`QuickInstance`): Das erste Programm hält eine Sperre (`running`) und hört an einem Socket im Ordner
+  des Schnell-Editors (`open.sock`, nur für diesen Nutzer). Jedes weitere gibt seine Datei dort ab und endet. Das gilt auch, wenn
+  mehrere Dateien gleichzeitig geöffnet werden und nach einem Absturz.
+- [x] **Tabs** (`QuickTab`): Eine offene Datei kommt nur nach vorn, eine neue bekommt einen Tab; das Fenster kommt in den
+  Vordergrund, auch aus der Taskleiste. Strg+W, Strg+F4 und Mittelklick schließen, Strg+Tab und Strg+Bild wechseln. Der letzte Tab
+  schließt das Fenster. „Open in NetBeans“ gibt nur den gewählten Tab ab.
+- [x] Ist der Schnell-Editor offen, gehen Dateien auch bei laufendem NetBeans in sein Fenster.
+- [x] **Leerzeichen und Zeilenenden** blass wie in der IDE (`QuickSpaces`, Farbe `whitespace` des Themas), in jeder Sprache und
+  schon beim ersten Zeichnen.
+- [x] **Höchstens 3 Sekunden bis zum Fenster**: Ohne Klassenarchiv dauerte der erste Start 13 bis 29 Sekunden. Die IDE schreibt es jetzt selbst,
+  zehn Sekunden nach ihrem Start und einmal je Version von Plugin, NetBeans und Java (`QuickEditorSetup.train`): Der Editor startet
+  dafür einmal unsichtbar neben dem Bildschirm (`QuickTraining`). Gemessen danach: meist 1,5 Sekunden, unter Last bis 2,8.
 
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 
