@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths: ['*/*/build.gradle', '.github/workflows/labels.yml']
+  workflow_dispatch:
   # not "pull_request": from a fork that could not set labels. Never check out or run code of the pull request here.
   pull_request_target:
     types: [opened, reopened, synchronize]
@@ -21,7 +22,7 @@ env:
 
 jobs:
   create:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
