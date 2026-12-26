@@ -1,0 +1,140 @@
+name: Plugins
+
+# Builds and tests only the plugins a change touches, each in a job of its own. On main each of them gets its own
+# release: tag <plugin>-v<X.Y.Z>-<yyyyMMddHHmmss>. A plugin that fails does not hold back the others.
+# No "concurrency" here: GitHub drops waiting runs of a group, and with them the release of a plugin.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: 'Plugin to release, e.g. remote/ftp-client'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  NETBEANS_VERSION: '31' # some jars vscode-look compiles against come from an installation
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          PLUGIN: ${{ inputs.plugin }}
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.sha }}
+        run: |
+          plugins=.github/scripts/plugins.sh
+          release=
+          if [ "$EVENT" = workflow_dispatch ]; then
+            bash $plugins list | grep -Fx -- "$PLUGIN" || { echo "::error::No such plugin: $PLUGIN"; exit 1; }
+            build=$PLUGIN
+            release=$PLUGIN
+          elif ! git cat-file -e "$FROM^{commit}" 2>/dev/null; then
+            build=$(bash $plugins list) # first push: build all, release none
+          else
+            build=$(bash $plugins affected "$FROM" "$TO")
+            if [ "$EVENT" = push ]; then release=$(bash $plugins changed "$FROM" "$TO"); fi
+          fi
+          json() { jq -Rnc '[inputs | select(. != "")]' <<< "$1"; }
+          echo "build=$(json "$build")" | tee -a "$GITHUB_OUTPUT"
+          echo "release=$(json "$release")" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.plan.outputs.build) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Name of the plugin
+        run: echo "NAME=$(basename "${{ matrix.plugin }}")" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v6
+        id: netbeans
+        with:
+          path: ~/netbeans
+          key: netbeans-${{ env.NETBEANS_VERSION }}-platform-ide
+      - name: Download NetBeans
+        if: steps.netbeans.outputs.cache-hit != 'true'
+        run: |
+          zip="netbeans-$NETBEANS_VERSION-bin.zip"
+          url="https://archive.apache.org/dist/netbeans/netbeans/$NETBEANS_VERSION/$zip"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -O "$url" -O "$url.sha512"
+          sha512sum -c "$zip.sha512"
+          unzip -q "$zip" 'netbeans/platform/*' 'netbeans/ide/*' -d "$HOME"
+
+      - name: Tests and NBM
+        env:
+          # only ftp-client reads them; empty in pull requests from forks
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: xvfb-run -a ./gradlew ":$NAME:build" -PnetbeansInstallDir="$HOME/netbeans" --console=plain
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ matrix.plugin }}/build/nbm/*.nbm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ${{ env.NAME }}-test-report
+          path: ${{ matrix.plugin }}/build/reports/tests/
+          if-no-files-found: ignore
+
+  release:
+    needs: [plan, build]
+    # also when the build of another plugin failed; without its NBM a failed one stops at the download
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.release != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.plan.outputs.release) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # commits since the last release
+      - name: Name of the plugin
+        run: echo "NAME=$(basename "${{ matrix.plugin }}")" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.NAME }}
+          path: nbm
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLUGIN: ${{ matrix.plugin }}
+        run: |
+          nbm=$(ls nbm/*.nbm)
+          version=$(basename "$nbm" .nbm)
+          version=${version#"$NAME"-}
+          last=$(git describe --tags --abbrev=0 --match "$NAME-v*" 2>/dev/null || true)
+          common=
+          if grep -q "project(':nb-common" "$PLUGIN/build.gradle"; then common=common; fi
+          git log --no-merges --format='- %s (%h)' ${last:+"$last..HEAD"} -- "$PLUGIN" $common > notes.md
+          gh release create "$NAME-v$version" "$nbm" --target "$GITHUB_SHA" --title "$NAME $version" --notes-file notes.md --latest=false
