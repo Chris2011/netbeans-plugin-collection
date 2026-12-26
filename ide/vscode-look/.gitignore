@@ -1,0 +1,4 @@
+/build/
+/.gradle/
+/standalone/build/
+/standalone/.gradle/
