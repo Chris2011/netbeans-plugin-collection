@@ -61,6 +61,8 @@ public final class QuickEditorSetup {
     /** Below HKEY_CURRENT_USER: needs no administrator. The property is for tests. */
     private static final String CLASSES = System.getProperty("vscodelook.quick.classes", "HKEY_CURRENT_USER\\Software\\Classes");
     private static final String ARGS = "editor.args";
+    /** In the folder of the version: the classes of the editor, ready to use. */
+    private static final String ARCHIVE = "classes.jsa";
     private static final String REG = "register.reg";
     /** The modules of NetBeans' editor and what this plugin's part of it uses; those they need come with them. */
     private static final List<String> MODULES = List.of("org.netbeans.modules.defaults", "org.netbeans.swing.laf.flatlaf",
@@ -76,6 +78,7 @@ public final class QuickEditorSetup {
 
     private static final PreferenceChangeListener OPTION = e -> {
         if (KEY.equals(e.getKey())) {
+            stopTraining(); // it has the files open
             RP.post(QuickEditorSetup::update);
         }
     };
@@ -106,6 +109,7 @@ public final class QuickEditorSetup {
         Settings.prefs().removePreferenceChangeListener(OPTION);
         UIManager.removePropertyChangeListener(LOOK);
         if (BaseUtilities.isWindows()) {
+            stopTraining();
             RP.post(() -> remove(dir(), CLASSES)).waitFinished();
         }
     }
@@ -129,6 +133,7 @@ public final class QuickEditorSetup {
             try {
                 List<String> command = prepare(dir());
                 register(dir(), CLASSES, command);
+                RP.post(() -> train(dir()), 10_000); // the IDE has better things to do right after its start
             } catch (IOException | RuntimeException ex) {
                 LOG.log(Level.WARNING, "The Quick Editor could not be set up", ex);
             }
@@ -158,6 +163,7 @@ public final class QuickEditorSetup {
         all.addAll(libraries);
         List<File> modules = modules();
         CRC32 crc = new CRC32();
+        crc.update((System.getProperty("java.home") + "|" + System.getProperty("java.vm.version") + "\n").getBytes(StandardCharsets.UTF_8));
         for (List<File> files : List.of(all, modules)) { // the class archive is made for these modules, too
             for (File f : files) {
                 crc.update((f + "|" + f.length() + "|" + f.lastModified() + "\n").getBytes(StandardCharsets.UTF_8));
@@ -191,10 +197,11 @@ public final class QuickEditorSetup {
         }
         File bin = new File(new File(System.getProperty("netbeans.home")).getParentFile(), "bin");
         String[] args = {
-            // a quick start: classes from an archive the first run writes (JDK 19), light compiler
-            "-XX:+IgnoreUnrecognizedVMOptions", "-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=" + version.resolve("classes.jsa"),
-            "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "--enable-native-access=ALL-UNNAMED",
-            "--add-opens=java.desktop/javax.swing.text=ALL-UNNAMED", // as netbeans.conf: the views of NetBeans' editor
+            // a quick start: classes from the archive of train(), light compiler, no garbage collection
+            ARCHIVE_OPTION + version.resolve(ARCHIVE),
+            "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Xms128m", "-XX:NewSize=64m", "--enable-native-access=ALL-UNNAMED",
+            // as netbeans.conf: the views of NetBeans' editor, and its settings when a second language comes
+            "--add-opens=java.desktop/javax.swing.text=ALL-UNNAMED", "--add-opens=java.prefs/java.util.prefs=ALL-UNNAMED",
             "-Djava.library.path=" + version, "-Djna.boot.library.path=" + version, "-Djna.boot.library.name=jnidispatch-nb",
             "-Djna.nounpack=true", "-Dflatlaf.nativeLibraryPath=" + version,
             "-D" + Grammars.QUICK_DIR + "=" + dir, "-D" + QuickEditor.USERDIR + "=" + Places.getUserDirectory(),
@@ -208,6 +215,62 @@ public final class QuickEditorSetup {
         // the launcher reads it in the encoding of the system
         writeIfChanged(dir.resolve(ARGS), text.toString(), Charset.forName(System.getProperty("native.encoding", Charset.defaultCharset().name())));
         return List.of(new File(System.getProperty("java.home"), "bin\\javaw.exe").getPath(), "@" + dir.resolve(ARGS));
+    }
+
+    private static final String ARCHIVE_OPTION = "-XX:SharedArchiveFile=";
+    private static volatile Process training;
+
+    /**
+     * Writes the archive of classes the editor starts with, once for each version of the plugin, NetBeans and Java: without
+     * it the first start took many seconds. True: it is there.
+     */
+    public static boolean train(Path dir) {
+        if (!Files.exists(dir.resolve(ARGS))) {
+            return false; // the option was switched off meanwhile
+        }
+        Charset charset = Charset.forName(System.getProperty("native.encoding", Charset.defaultCharset().name()));
+        try {
+            String args = Files.readString(dir.resolve(ARGS), charset);
+            int at = args.indexOf(ARCHIVE_OPTION) + ARCHIVE_OPTION.length();
+            Path archive = Path.of(args.substring(at, args.indexOf('"', at)).replace("\\\\", "\\"));
+            if (isComplete(archive)) {
+                return true;
+            }
+            Path file = archive.resolveSibling("training.args");
+            Files.writeString(file, args.replace(ARCHIVE_OPTION, "-XX:ArchiveClassesAtExit=")
+                    .replace(QuickEditor.class.getName() + "\"", QuickTraining.class.getName() + "\""), charset);
+            // goes on by itself when the IDE ends meanwhile
+            training = new ProcessBuilder(new File(System.getProperty("java.home"), "bin\\javaw.exe").getPath(), "@" + file,
+                    archive.resolveSibling("Training.java").toString())
+                    .redirectErrorStream(true).redirectOutput(archive.resolveSibling("training.log").toFile()).start();
+            if (training.waitFor(3, TimeUnit.MINUTES) && training.exitValue() == 0 && isComplete(archive)) {
+                return true;
+            }
+            training.destroy();
+            LOG.log(Level.INFO, "The Quick Editor will start slowly: {0}", archive.resolveSibling("training.log"));
+        } catch (IOException | RuntimeException ex) {
+            LOG.log(Level.INFO, "The Quick Editor will start slowly", ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+        return false;
+    }
+
+    /** Java writes the start of the file last. */
+    private static boolean isComplete(Path archive) throws IOException {
+        if (!Files.exists(archive)) {
+            return false;
+        }
+        try (InputStream in = Files.newInputStream(archive)) {
+            return in.read() > 0;
+        }
+    }
+
+    private static void stopTraining() {
+        Process p = training;
+        if (p != null) {
+            p.destroy();
+        }
     }
 
     private static File jarOf(Class<?> c) {

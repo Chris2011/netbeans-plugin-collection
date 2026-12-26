@@ -53,12 +53,16 @@ final class QuickEditorSteps extends E2ESupport {
         Charset charset = Charset.forName(System.getProperty("native.encoding"));
         String text = Files.readString(args, charset)
                 .replaceFirst("(-Dvscodelook\\.quick\\.userdir=)[^\"]*", Matcher.quoteReplacement("-Dvscodelook.quick.userdir="
-                        + out.resolve("userdir").toString().replace("\\", "\\\\")))
-                .replace(".QuickEditor\"", ".QuickEditorProbe\"");
-        Files.writeString(out.resolve("probe.args"), text, charset);
-        for (int i = 0; i < 2; i++) { // the first start writes the archive of classes the second one uses
+                        + out.resolve("userdir").toString().replace("\\", "\\\\")));
+        Files.writeString(args, text, charset);
+        Files.writeString(out.resolve("probe.args"), text.replace(".QuickEditor\"", ".QuickEditorProbe\""), charset);
+        if (!QuickEditorSetup.train(out)) {
+            throw new AssertionError("no archive of classes: " + out);
+        }
+        for (int i = 0; i < 2; i++) {
             Path file = Files.writeString(out.resolve("Probe.java"), PROBE);
-            Process p = new ProcessBuilder(command.get(0), "@" + out.resolve("probe.args"), file.toString(), out.toString())
+            Process p = new ProcessBuilder(command.get(0), "@" + out.resolve("probe.args"), file.toString(), out.toString(),
+                    args.toString())
                     .redirectErrorStream(true).redirectOutput(out.resolve("program.log").toFile()).start();
             boolean ended = p.waitFor(90, TimeUnit.SECONDS);
             p.destroy();

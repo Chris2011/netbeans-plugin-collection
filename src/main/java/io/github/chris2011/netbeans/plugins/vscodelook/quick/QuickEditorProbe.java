@@ -22,7 +22,8 @@ import org.netbeans.editor.ext.ExtKit;
 
 /**
  * Looks at the Quick Editor from inside its own program, for the E2E step: the arguments are the file, a Java class that
- * step writes, and a folder for the report and the pictures. Ends with 0 when all is as expected.
+ * step writes, a folder for the report and the pictures, and the
+ * arguments for Java that start the editor. Ends with 0 when all is as expected.
  */
 public final class QuickEditorProbe {
 
@@ -125,12 +126,39 @@ public final class QuickEditorProbe {
             press(text, KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK, 'z');
             return QuickCode.text(text.getDocument()).equals(before);
         });
+
+        Path other = Files.writeString(dir.toPath().resolve("other.py"), "# a comment\nclass Box:\n    size = 12\n");
+        Path third = Files.writeString(dir.toPath().resolve("third.txt"), "text  only\n");
+        long given = System.currentTimeMillis();
+        Process[] programs = {program(args[2], other), program(args[2], third)};
+        check("files of two other programs", () -> e[0].tabs.getTabCount() == 3);
+        report.println("given after " + (System.currentTimeMillis() - given) + " ms");
+        check("they end", () -> !programs[0].isAlive() && !programs[1].isAlive());
+        program(args[2], other);
+        check("tab of the file again", () -> e[0].selected().file.path.equals(other));
+        check("colors of the other language", () -> QuickCode.of(e[0].selected().text.getDocument()).isText(3));
+        picture(e[0], new File(dir, "tabs.png"));
+        press(e[0].selected().text, KeyEvent.VK_W, InputEvent.CTRL_DOWN_MASK, 'w');
+        check("still three tabs, one closed", () -> e[0].tabs.getTabCount() == 2);
+        EventQueue.invokeLater(() -> e[0].open(Path.of(args[0])));
+        check("first file again", () -> e[0].selected() == tab && e[0].tabs.getTabCount() == 2);
+        press(text, KeyEvent.VK_TAB, InputEvent.CTRL_DOWN_MASK, '\t');
+        check("next tab", () -> e[0].selected() != tab);
+        press(e[0].selected().text, KeyEvent.VK_TAB, InputEvent.CTRL_DOWN_MASK, '\t');
+        check("and back", () -> e[0].selected() == tab);
+
         press(text, KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK, 'f');
         check("find bar", () -> find(e[0], "SearchBar") != null && find(e[0], "SearchBar").isShowing());
         picture(e[0], new File(dir, "find.png"));
         report.println(failed + " failed");
         report.close();
         System.exit(failed == 0 ? 0 : 1);
+    }
+
+    /** The Quick Editor as Windows starts it. */
+    private static Process program(String args, Path file) throws java.io.IOException {
+        return new ProcessBuilder(System.getProperty("java.home") + "\\bin\\javaw", "@" + args, file.toString())
+                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
     }
 
     /** The first fold in the one of the class. */
