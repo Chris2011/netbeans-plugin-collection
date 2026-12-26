@@ -67,6 +67,10 @@ public final class Grammars {
         files("xml", "xml", "xsd", "xsl", "xslt", "wsdl", "svg", "fxml");
         files("markdown", "md", "markdown");
         files("make", "mk", "makefile", "gnumakefile");
+        files("properties", "properties");
+        files("csv", "csv", "tsv");
+        files("gitattributes", "gitattributes");
+        files("diff", "diff", "patch");
         files("vue", "vue");
         files("svelte", "svelte");
     }
@@ -107,6 +111,10 @@ public final class Grammars {
         Tree parse(String text) {
             if (name.equals("powershell")) { // knows 10mb, but not 10MB: a whole line would be lost
                 text = SIZE.matcher(text).replaceAll(m -> m.group().toLowerCase(Locale.ROOT));
+            } else if (name.equals("csv")) { // knows only commas; in the others a comma may be that of a number
+                String header = text.lines().findFirst().orElse("");
+                char separator = header.indexOf('\t') >= 0 ? '\t' : header.indexOf(';') >= 0 ? ';' : ',';
+                text = separator == ',' ? text : text.replace(',', '.').replace(separator, ',');
             }
             return new Parser(language).parse(text, InputEncoding.UTF_16LE, null);
         }
