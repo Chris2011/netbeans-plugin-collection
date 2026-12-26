@@ -6,6 +6,8 @@ import io.github.chris2011.netbeans.plugins.vscodelook.common.Windows;
 import io.github.chris2011.netbeans.plugins.vscodelook.activitybar.ActivityBar;
 import io.github.chris2011.netbeans.plugins.vscodelook.settings.Settings;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.SideBar;
+import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.SideBarWindows;
+import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.sections.SectionHeader;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.sections.SectionLayout;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.sections.Sections;
 
@@ -43,6 +45,27 @@ public final class ActivityBarAccess {
 
     public static TopComponent newSideBar() {
         return new SideBar();
+    }
+
+    /** Docks {@code tc} into the side bar column, which the tests' window manager does not have by itself. */
+    @SuppressWarnings("deprecation") // the only way to make a mode without the window system
+    public static void dockIntoColumn(TopComponent tc) {
+        org.openide.windows.WindowManager wm = org.openide.windows.WindowManager.getDefault();
+        org.openide.windows.Mode column = wm.findMode(SideBarWindows.MODE);
+        if (column == null) {
+            column = wm.getCurrentWorkspace().createMode(SideBarWindows.MODE, SideBarWindows.MODE, null);
+        }
+        column.dockInto(tc);
+    }
+
+    /** The header of a section: what a click opens and closes. */
+    public static JComponent header(JComponent sections, int index) {
+        for (java.awt.Component c : ((java.awt.Container) sections.getComponent(index)).getComponents()) {
+            if (c instanceof SectionHeader header) {
+                return header;
+            }
+        }
+        throw new AssertionError("section " + index + " has no header");
     }
 
     public static String sideBarId() {

@@ -10,7 +10,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.MouseEvent;
 import java.util.List;
@@ -77,6 +76,10 @@ public class SideBarE2ETest {
         String debugId = edt(() -> org.openide.windows.WindowManager.getDefault().findTopComponentID(debugging));
         String barId = ActivityBarAccess.sideBarId();
         ActivityBarAccess.findWindowsWith(w -> barId.equals(w) ? sideBar : debugId.equals(w) ? debugging : null);
+        edt(() -> {
+            ActivityBarAccess.dockIntoColumn(sideBar);
+            return null;
+        });
         JComponent explorer = edt(() -> ActivityBarAccess.viewTab("Explorer", "explorer"));
         JComponent debug = edt(() -> ActivityBarAccess.sideBarWindowTab("Debugging", debugId));
         try {
@@ -119,7 +122,7 @@ public class SideBarE2ETest {
     @Test
     public void sectionsCollapseAndRememberIt() throws Exception {
         JComponent sections = edt(() -> ActivityBarAccess.sections("t.projects", "Projects", "t.files", "Files"));
-        JComponent files = edt(() -> (JComponent) ((Container) sections.getComponent(1)).getComponent(0));
+        JComponent files = edt(() -> ActivityBarAccess.header(sections, 1));
 
         assertTrue(ActivityBarAccess.expanded("t.files"));
         click(files);
