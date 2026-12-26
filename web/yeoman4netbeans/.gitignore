@@ -1,0 +1,7 @@
+/target/
+/nbproject/
+/node_modules/
+/package.json
+/package-lock.json
+/nbactions.xml
+/build/
