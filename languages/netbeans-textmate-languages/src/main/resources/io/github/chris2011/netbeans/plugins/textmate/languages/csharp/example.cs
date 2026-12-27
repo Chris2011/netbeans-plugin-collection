@@ -35,8 +35,8 @@ namespace My
 
         private const int global = int.MinValue - 1;
 
-        static A() 
-        { 
+        static A()
+        {
         }
 
         [method: Obsolete]
@@ -94,7 +94,6 @@ namespace My
             uint @uint;
             ulong @ulong;
             ushort @ushort;
-            
             dynamic dynamic = local5;
             var add = 0;
             var alias = 0;
