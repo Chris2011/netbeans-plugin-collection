@@ -172,6 +172,7 @@ public final class DemoScenario extends E2ESupport {
         only("menus", more::menus);
         only("viewModes", more::viewModes);
         only("pluginPage", more::pluginPage);
+        only("quickEditor", more::quickEditor);
         only("workspaceColors", this::workspaceColors);
         only("themeSwitch", this::themeSwitch);
         only("colorThemes", this::colorThemes);

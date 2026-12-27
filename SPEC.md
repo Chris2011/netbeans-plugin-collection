@@ -440,7 +440,8 @@ Die Liste erscheint ab zwei Repositories (wie VS Code).
   dunkel, hell) und einem Demo-Projekt (Kopie der Quellen als Maven-Projekt mit eigenem Git-Repo und Änderungen).
   `DemoScenario` malt die Fenster offscreen (die IDE darf hinter anderen Fenstern liegen) nach `docs/media`:
   PNGs und langsame GIFs (Bildfolge mit Haltezeiten). Ein Video (MP4) bräuchte einen Encoder wie ffmpeg; nicht
-  eingebaut.
+  eingebaut. `DemoFeatures` nimmt die übrigen Funktionen auf, der Quick Editor sich selbst (`QuickEditorDemo`). Einzelne
+  Aufnahmen: `-PdemoStages=install,features -PdemoOnly=terminal,menus`.
 
 ## 2m. Runde: Explorer wie NetBeans, getrennte Fenster, Options überall
 

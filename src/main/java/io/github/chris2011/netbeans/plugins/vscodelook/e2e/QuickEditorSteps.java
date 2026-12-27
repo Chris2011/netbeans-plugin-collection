@@ -42,8 +42,26 @@ final class QuickEditorSteps extends E2ESupport {
         if (!org.openide.util.BaseUtilities.isWindows()) {
             return null;
         }
+        Path out = Places.getUserDirectory().toPath().resolveSibling("quick-probe");
+        List<String> command = byItself(out, ".QuickEditorProbe\"");
+        for (int i = 0; i < 2; i++) {
+            Path file = Files.writeString(out.resolve("Probe.java"), PROBE);
+            Process p = new ProcessBuilder(command.get(0), command.get(1), file.toString(), out.toString(), command.get(2))
+                    .redirectErrorStream(true).redirectOutput(out.resolve("program.log").toFile()).start();
+            boolean ended = p.waitFor(90, TimeUnit.SECONDS);
+            p.destroy();
+            String report = Files.exists(out.resolve("probe.txt")) ? Files.readString(out.resolve("probe.txt")) : "no report";
+            java.util.logging.Logger.getLogger(QuickEditorSteps.class.getName()).info("Quick Editor by itself:\n" + report);
+            if (!ended || p.exitValue() != 0) {
+                throw new AssertionError("start " + (i + 1) + ", ended=" + ended + "\n" + report);
+            }
+        }
+        return true;
+    }
+
+    /** Java and its arguments for {@code main} in the Quick Editor's program, set up in {@code out}; then those of the editor itself. */
+    static List<String> byItself(Path out, String main) throws Exception {
         Path userdir = Places.getUserDirectory().toPath();
-        Path out = userdir.resolveSibling("quick-probe");
         Path settings = Files.createDirectories(out.resolve("userdir/config"));
         for (String name : new String[] {".nbattrs", "Editors", "LookAndFeel", "VSCodeLook"}) {
             copy(userdir.resolve("config").resolve(name), settings.resolve(name));
@@ -55,24 +73,11 @@ final class QuickEditorSteps extends E2ESupport {
                 .replaceFirst("(-Dvscodelook\\.quick\\.userdir=)[^\"]*", Matcher.quoteReplacement("-Dvscodelook.quick.userdir="
                         + out.resolve("userdir").toString().replace("\\", "\\\\")));
         Files.writeString(args, text, charset);
-        Files.writeString(out.resolve("probe.args"), text.replace(".QuickEditor\"", ".QuickEditorProbe\""), charset);
+        Path own = Files.writeString(out.resolve("probe.args"), text.replace(".QuickEditor\"", main), charset);
         if (!QuickEditorSetup.train(out)) {
             throw new AssertionError("no archive of classes: " + out);
         }
-        for (int i = 0; i < 2; i++) {
-            Path file = Files.writeString(out.resolve("Probe.java"), PROBE);
-            Process p = new ProcessBuilder(command.get(0), "@" + out.resolve("probe.args"), file.toString(), out.toString(),
-                    args.toString())
-                    .redirectErrorStream(true).redirectOutput(out.resolve("program.log").toFile()).start();
-            boolean ended = p.waitFor(90, TimeUnit.SECONDS);
-            p.destroy();
-            String report = Files.exists(out.resolve("probe.txt")) ? Files.readString(out.resolve("probe.txt")) : "no report";
-            java.util.logging.Logger.getLogger(QuickEditorSteps.class.getName()).info("Quick Editor by itself:\n" + report);
-            if (!ended || p.exitValue() != 0) {
-                throw new AssertionError("start " + (i + 1) + ", ended=" + ended + "\n" + report);
-            }
-        }
-        return true;
+        return List.of(command.get(0), "@" + own, args.toString());
     }
 
     private static final String PROBE = "import java.util.List;\n\n/**\n * A box.\n */\npublic class Probe {\n    int baseSize = 12;\n"

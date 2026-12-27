@@ -32,9 +32,11 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import javax.swing.JPopupMenu;
@@ -49,8 +51,10 @@ import org.openide.awt.Notification;
 import org.openide.awt.NotificationDisplayer;
 import org.openide.awt.NotificationDisplayer.Category;
 import org.openide.awt.NotificationDisplayer.Priority;
+import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
 import org.openide.loaders.DataObject;
+import org.openide.modules.Places;
 import org.openide.nodes.Node;
 import org.openide.windows.TopComponent;
 import org.openide.windows.WindowManager;
@@ -413,5 +417,41 @@ final class DemoFeatures extends E2ESupport {
                 SideBar.show("explorer", false);
             });
         }
+    }
+
+    /** Its own program makes the pictures. */
+    void quickEditor() throws Exception {
+        Path script = Files.writeString(new File(PROJECT, "scripts/install.ps1").toPath(), """
+                # Installs the plugin into the user directory of NetBeans.
+                param(
+                    [string] $Version = "31",
+                    [switch] $Restart
+                )
+
+                $target = Join-Path $env:APPDATA "NetBeans\\$Version\\modules"
+
+                function Install-Module([string] $File) {
+                    if (-not (Test-Path $File)) {
+                        throw "No file $File"
+                    }
+                    Copy-Item $File -Destination $target -Force
+                }
+
+                Get-ChildItem build -Filter *.jar | ForEach-Object {
+                    Write-Host "Install $($_.Name) for version $Version"
+                    Install-Module $_.FullName
+                }
+                """);
+        Path out = Places.getUserDirectory().toPath().resolveSibling("quick-demo");
+        List<String> command = QuickEditorSteps.byItself(out, ".QuickEditorDemo\"");
+        FileObject code = DemoScenario.demoFile(FUZZY);
+        Process p = new ProcessBuilder(command.get(0), command.get(1), new File(System.getProperty(DemoScenario.PROP), "quick-editor.gif").getPath(),
+                FileUtil.toFile(code).getPath(), new File(PROJECT, "scripts/release.go").getPath(), script.toString())
+                .redirectErrorStream(true).redirectOutput(out.resolve("program.log").toFile()).start();
+        if (!p.waitFor(90, TimeUnit.SECONDS) || p.exitValue() != 0) {
+            p.destroy();
+            throw new AssertionError(Files.readString(out.resolve("program.log")));
+        }
+        Files.delete(script);
     }
 }
