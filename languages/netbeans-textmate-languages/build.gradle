@@ -1,0 +1,21 @@
+description = 'Adds syntax highlighting for 95+ languages via TextMate grammars'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.textmate.languages'
+    moduleDisplayName = 'TextMate Language Support'
+    moduleCategory = 'Languages'
+    baseVersion = '1.0.0'
+    moduleNeedsRestart = true
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+processResources {
+    exclude '**/.antlr/**'
+}
+
+dependencies {
+    compileOnly "org.netbeans.api:org-openide-modules:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+}
