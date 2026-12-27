@@ -3,7 +3,8 @@
 #
 #   plugins.sh list                     all plugins, one path per line
 #   plugins.sh changed <from> <to>      plugins with changes of their own or in common/ that they contain
-#   plugins.sh releases <from> <to>     plugins to release: the same, without those that are new
+#   plugins.sh releases <from> <to>     plugins to release: the same, without those that are new;
+#                                       none when the message of <to> contains [skip release]
 #   plugins.sh affected <from> <to>     plugins to build: the same, or all when the shared build changed
 set -euo pipefail
 
@@ -31,6 +32,7 @@ changed() {
 # a push that adds a plugin does not release it: its first release is started by hand or comes with its next change
 releases() {
   local plugin
+  if [[ "$(git log -1 --format=%B "$2")" == *'[skip release]'* ]]; then return; fi
   while read -r plugin; do
     if git cat-file -e "$1:$plugin/build.gradle" 2>/dev/null; then echo "$plugin"; fi
   done < <(changed "$1" "$2")

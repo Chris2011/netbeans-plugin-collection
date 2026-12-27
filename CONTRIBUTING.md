@@ -32,7 +32,8 @@ A plugin sets its version `X.Y.Z` as `baseVersion` in its `build.gradle`; the bu
 Every push to `main` releases the plugins it changed, and those that contain a changed `common/` module, with the tag
 `<plugin>-v<version>`. The push that adds a plugin does
 not release it. To release one by hand: *Actions › Plugins › Run workflow*. A change of the shared build tests all
-plugins and releases none.
+plugins and releases none. With `[skip release]` in its last commit message a push releases nothing; the changes go out
+with the next release of the plugin.
 
 ## Add a plugin
 
