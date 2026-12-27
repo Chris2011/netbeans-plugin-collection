@@ -1,0 +1,30 @@
+description = 'Show MIME type of the current file in the editor'
+
+ext {
+    moduleName = 'org.chrizzly.nbshowmimetype'
+    moduleDisplayName = 'NBShowMimeType'
+    moduleCategory = 'Editor'
+    baseVersion = '0.1.0'
+    moduleNetbeansVersion = 'RELEASE90' // NetBeans APIs to compile against
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-csl-api:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-java-source-base:RELEASE113"
+    implementation "org.netbeans.api:org-netbeans-modules-lexer:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-java-lexer:RELEASE113"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${moduleNetbeansVersion}"
+}
