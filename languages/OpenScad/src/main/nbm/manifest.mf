@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+OpenIDE-Module-Localizing-Bundle: io/github/chris2011/netbeans/plugins/openscad/Bundle.properties
+OpenIDE-Module-Requires: org.openide.modules.ModuleFormat1
+AutoUpdate-Show-In-Client: true
+AutoUpdate-Essential-Module: false
+
