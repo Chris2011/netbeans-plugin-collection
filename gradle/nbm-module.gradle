@@ -9,7 +9,9 @@
 //   }
 //   apply from: rootProject.file('gradle/nbm-module.gradle')
 //
-// Optional: moduleNeedsRestart = true
+// Optional: moduleNeedsRestart = true, moduleAuthor = 'Name' (default Chris2011)
+//
+// Libraries that go into the module: embed 'group:name:version'. Never NetBeans APIs, copies of them break the IDE.
 apply plugin: 'java'
 
 if (!(baseVersion ==~ /\d+\.\d+\.\d+/)) {
@@ -33,12 +35,19 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+configurations {
+    embed
+    implementation.extendsFrom embed
+}
+
 dependencies {
     annotationProcessor "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
     annotationProcessor "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
     annotationProcessor "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
     testImplementation 'junit:junit:4.13.2'
 }
+// the jar task below reads the source sets of common/, so those projects have to be configured first
+configurations.implementation.dependencies.withType(ProjectDependency).all { evaluationDependsOn(it.dependencyProject.path) }
 
 // the annotation processors look for resources (@StaticResource) among the classes
 def classesDir = layout.buildDirectory.dir('classes/java/main')
@@ -73,7 +82,7 @@ tasks.named('compileJava') {
 def nbmFiles = layout.buildDirectory.dir('nbm-processed')
 tasks.register('processNbmTemplates', Sync) {
     def values = [moduleName: moduleName, moduleDisplayName: moduleDisplayName, moduleShortDescription: project.description,
-        moduleCategory: moduleCategory, moduleCodeNameDashed: moduleCodeNameDashed, moduleAuthor: 'Chris2011',
+        moduleCategory: moduleCategory, moduleCodeNameDashed: moduleCodeNameDashed, moduleAuthor: project.hasProperty('moduleAuthor') ? moduleAuthor : 'Chris2011',
         moduleHomepage: 'https://github.com/Chris2011/netbeans-plugin-collection',
         needsRestart: project.hasProperty('moduleNeedsRestart') && moduleNeedsRestart,
         version: version.toString(), specVersion: specVersion, releaseDate: rootProject.buildDay]
@@ -97,6 +106,11 @@ tasks.named('jar') {
     from {
         configurations.runtimeClasspath.allDependencies.withType(ProjectDependency)
             .collect { it.dependencyProject.sourceSets.main.output }
+    }
+    from({ configurations.embed.findAll { it.name.endsWith('.jar') }.collect { zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC' // signatures of the original jar
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/INDEX.LIST'
+        exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
     }
 }
 

@@ -24,6 +24,7 @@ updated: 2026-12-26
 ## Build files
 
 - A plugin's `build.gradle` holds its data, its dependencies and what only it needs. Anything a second plugin would copy goes to `gradle/nbm-module.gradle`.
+- Libraries that a plugin brings along are `embed`, NetBeans APIs `implementation`.
 - Never repeat the metadata in the manifest: `src/main/nbm/manifest.mf` uses the placeholders.
 - `moduleName` is the identity of the plugin. Changed after a release, NetBeans treats it as another plugin.
 
