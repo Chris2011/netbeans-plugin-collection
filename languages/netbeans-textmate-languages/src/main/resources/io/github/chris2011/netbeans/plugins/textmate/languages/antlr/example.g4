@@ -33,7 +33,7 @@
  *	-- generalized for inclusion into the ANTLRv4 grammar distribution
  * 
  */
-lexer grammar LexBasic;
+lexer grammar example;
 // ======================================================
 // Lexer fragments
 //
