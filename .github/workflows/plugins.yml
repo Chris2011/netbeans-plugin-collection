@@ -58,6 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 6 # Maven Central refuses more at once (429 Too Many Requests)
       matrix:
         plugin: ${{ fromJSON(needs.plan.outputs.build) }}
     steps:
