@@ -40,6 +40,33 @@ public final class FileIcons {
         return icon == NONE ? null : icon;
     }
 
+    /**
+     * NetBeans' icon for files of a MIME type, or null if they have the one of unknown files: the icon of a file with an
+     * extension of the type, else the icon registered for the type. Asks all types of files: not on the EDT.
+     */
+    public static Icon of(String mime) {
+        Image unknown = image(of(new File("x.vscodelook-unknown")));
+        for (String ext : FileUtil.getMIMETypeExtensions(mime)) {
+            Icon icon = of(new File("x." + ext));
+            if (icon != null && image(icon) != unknown) {
+                return icon;
+            }
+        }
+        FileObject factories = FileUtil.getConfigFile("Loaders/" + mime + "/Factories");
+        for (FileObject f : factories == null ? new FileObject[0] : factories.getChildren()) {
+            Object base = f.getAttribute("iconBase"); // of @DataObject.Registration
+            Icon icon = base instanceof String ? ImageUtilities.loadImageIcon((String) base, false) : null;
+            if (icon != null) {
+                return icon;
+            }
+        }
+        return null;
+    }
+
+    private static Image image(Icon icon) {
+        return icon == null ? null : ImageUtilities.icon2Image(icon);
+    }
+
     /** NetBeans' folder icon, open or closed. */
     public static synchronized Icon folder(boolean open) {
         if (folder == null) {

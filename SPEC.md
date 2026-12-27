@@ -802,6 +802,9 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   Grenzen: Beim erneuten Öffnen gilt wieder der Typ der Datei. Fenster, die NetBeans für den Dateityp hat (Navigator,
   Vorschau von Markdown), bleiben die des Dateityps.
   Die Statusleiste zeigt Name und Typ, z. B. „Java (text/x-java)“.
+  Vor jedem Namen steht das Icon, das Dateien des Typs haben (`FileIcons.of(String)`): über eine Endung des Typs
+  (`FileUtil.getMIMETypeExtensions`), sonst das beim Typ angemeldete (`Loaders/<Typ>/Factories`, `iconBase`). Typen ohne
+  eigenes Icon bleiben leer. Die Icons kommen im Hintergrund, nur für die sichtbaren Zeilen.
   Behoben: Wechsel mit dem Cursor weit hinten (z. B. Java → C++) warf `BadLocationException` in NetBeans'
   Zeilen-Highlighting: für einen Augenblick hat der Editor ein leeres Dokument. Der Cursor steht dabei jetzt auf 0 und kommt
   danach zurück. Ein Typ ohne eigenes Kit (C++ ohne sein Modul) bekommt NetBeans' Plain-Kit

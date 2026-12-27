@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.language;
 
+import io.github.chris2011.netbeans.plugins.vscodelook.common.FileIcons;
 import io.github.chris2011.netbeans.plugins.vscodelook.theme.Zoom;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -11,12 +12,17 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPopupMenu;
@@ -30,6 +36,7 @@ import javax.swing.event.DocumentListener;
 import javax.swing.text.JTextComponent;
 import org.netbeans.api.editor.EditorRegistry;
 import org.openide.awt.StatusLineElementProvider;
+import org.openide.util.RequestProcessor;
 import org.openide.util.lookup.ServiceProvider;
 import org.openide.windows.WindowManager;
 
@@ -42,6 +49,11 @@ public final class LanguagePicker {
 
     /** The list shown last (tests, E2E). */
     static JPopupMenu shown;
+    private static final RequestProcessor RP = new RequestProcessor(LanguagePicker.class);
+    /** By MIME type; {@link #NO_ICON} until it was found, and for a type without one. */
+    private static final Map<String, Icon> ICONS = new ConcurrentHashMap<>();
+    /** Keeps the names below each other. */
+    private static final Icon NO_ICON = new ImageIcon(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
 
     private LanguagePicker() {
     }
@@ -57,6 +69,21 @@ public final class LanguagePicker {
                 }
             }
         };
+    }
+
+    /** The icon of the files of a type; found in the background, {@code list} shows it then. */
+    private static Icon icon(String mime, JList<?> list) {
+        Icon known = ICONS.putIfAbsent(mime, NO_ICON);
+        if (known == null) {
+            RP.post(() -> {
+                Icon found = FileIcons.of(mime);
+                if (found != null) {
+                    ICONS.put(mime, found);
+                    list.repaint();
+                }
+            });
+        }
+        return known == null ? NO_ICON : known;
     }
 
     /** Opens the list over {@code anchor} (the status bar entry), else at the top of the editor. */
@@ -77,13 +104,18 @@ public final class LanguagePicker {
         list.setName("language.list");
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.setVisibleRowCount(14);
+        // else it asks for the size, and with it the icon, of over a thousand rows
+        list.setFixedCellWidth(Zoom.scale(400));
+        list.setFixedCellHeight(Math.max(Zoom.scale(22), 18));
         list.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> l, Object value, int index, boolean sel, boolean focus) {
                 LanguageMode.Lang lang = (LanguageMode.Lang) value;
                 String text = lang.name() + "  (" + lang.mime() + ")" + (lang.mime().equals(own) ? " — the file's own" : "")
                         + (lang.mime().equals(current) ? "  ✓" : "");
-                return super.getListCellRendererComponent(l, text, index, sel, false);
+                super.getListCellRendererComponent(l, text, index, sel, false);
+                setIcon(icon(lang.mime(), l));
+                return this;
             }
         });
         Runnable fill = () -> {

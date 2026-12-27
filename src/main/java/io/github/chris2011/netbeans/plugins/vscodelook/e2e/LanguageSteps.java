@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.e2e;
 
+import io.github.chris2011.netbeans.plugins.vscodelook.common.FileIcons;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageMode;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguagePicker;
 import java.awt.Component;
@@ -112,6 +113,12 @@ final class LanguageSteps extends E2ESupport {
         return onEdt(EditorRegistry::lastFocusedComponent);
     }
 
+    /** The icon of the first row. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static javax.swing.Icon icon(JList list) {
+        return ((javax.swing.JLabel) list.getCellRenderer().getListCellRendererComponent(list, list.getModel().getElementAt(0), 0, false, false)).getIcon();
+    }
+
     private static String phase = "";
 
     /** Our frames and the editor's of a failure. */
@@ -197,8 +204,12 @@ final class LanguageSteps extends E2ESupport {
             Object v = ((JList<?>) ToastSteps.named(popup, "language.list")).getSelectedValue();
             return v == null ? "none" : ((LanguageMode.Lang) v).mime();
         });
-        Thread.sleep(300);
+        JList<?> languages = (JList<?>) ToastSteps.named(popup, "language.list");
+        boolean icon = waitFor(() -> icon(languages) != null && icon(languages) == FileIcons.of(new File("x.html")));
         snapshot(main, "language-picker.png");
+        if (!icon) {
+            throw new AssertionError("not the icon of HTML files: " + onEdt(() -> icon(languages)));
+        }
         phase = "enter";
         onEdt(() -> {
             JTextField f = (JTextField) ToastSteps.named(popup, "language.filter");
