@@ -13,6 +13,7 @@ dependencies {
     implementation project(':nb-common-utils')
 
     // NetBeans APIs
+    implementation "org.netbeans.api:org-openide-modules:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-extexecution:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-options-api:${moduleNetbeansVersion}"
