@@ -86,7 +86,8 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
   name, is on; with NetBeans' plain tabs it scrolls along.
 - **Go to Symbol in Editor** (Ctrl+Alt+F12 or Ctrl+Shift+F12): the members of the file in the middle of the window. Typing filters by
   letters in their order (`bs` finds `baseSize`) and marks them, Enter goes there and closes the list, Escape only closes it.
-- **Navigator** as a view of the side bar like the others: it follows the editor, has the same search in a field,
+- **Navigator** as a view of the side bar like the others: it follows the editor, has the same search in a field with Enter and
+  arrow keys,
   and its section can be dragged into another view.
 - **Project groups**: a section of the Explorer with every group and its projects. A project can be in several groups;
   a group can be empty, have projects that are not open, and be duplicated. *Workspace*, always there, has all open projects of

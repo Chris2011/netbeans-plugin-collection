@@ -1157,6 +1157,9 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [x] **Navigator und „Go to Symbol in Editor“** finden wie die Palette (`Fuzzy`): Die Buchstaben müssen in ihrer Reihenfolge
   vorkommen, „bs“ findet `baseSize`. Die Reihenfolge der Knoten bleibt; ausgewählt ist der beste Treffer, der Text am Stück zählt
   mehr als verstreute Buchstaben.
+- [x] **Immer ist eine Zeile ausgewählt**, wie in der Palette: ohne Text die erste, auch in NetBeans' eigenem Panel, sobald das Feld den
+  Fokus hat (oder das Element am Cursor, wenn NetBeans es dort gewählt hat); mit Text der beste Treffer, auch in inneren Klassen. Enter
+  springt hin, Pfeile und Bild auf/ab wandern von dort weiter. Die Zeile hat dabei die Farbe der Auswahl in der Palette.
 - [x] **Getroffene Buchstaben** sind fett und in der Farbe der Palette (`FilteredNode.mark`), nur im Namen, nicht im Typ dahinter.
   Durchgestrichenes und Farben von NetBeans bleiben.
 
