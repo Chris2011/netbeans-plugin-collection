@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.2//EN" "http://www.netbeans.org/dtds/filesystem-1_2.dtd">
+<filesystem>
+  <!--
+    WICHTIG: Wir registrieren NICHTS in layer.xml für die Completion Provider!
+    Die @MimeRegistration Annotations in den Java-Klassen übernehmen das automatisch.
+    layer.xml sollte nur verwendet werden, wenn wir spezielle Konfigurationen brauchen.
+
+    Das Entfernen des JS-Scanners könnte auch Probleme verursachen, daher entfernen wir das auch.
+  -->
+</filesystem>
