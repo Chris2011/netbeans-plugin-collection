@@ -1,0 +1,29 @@
+description = 'Groups window for organizing NetBeans projects into named groups'
+
+ext {
+    moduleName = 'org.netbeans.modules.project.groups'
+    moduleDisplayName = 'NetBeans Groups'
+    moduleCategory = 'IDE'
+    baseVersion = '1.0.0'
+    moduleNetbeansVersion = 'RELEASE240' // NetBeans APIs to compile against
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    compileOnly "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-explorer:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectapi:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectuiapi:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems-nb:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${moduleNetbeansVersion}"
+}
