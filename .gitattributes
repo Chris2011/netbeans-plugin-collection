@@ -9,6 +9,7 @@ mvnw.cmd text eol=crlf
 gradlew.bat text eol=crlf
 # shell scripts run on Linux (GitHub Actions)
 *.sh text eol=lf
+.githooks/* text eol=lf
 *.jar binary
 *.dll binary
 *.so binary

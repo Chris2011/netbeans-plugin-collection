@@ -1,0 +1,44 @@
+#!/bin/sh
+# Subject of a commit: "type(project): text", with every project whose files change, as in "fix(ftp-client,nb-common-ui): ...".
+# A project is a folder <category>/<project>/ with a build.gradle. Everything outside of them is "collection".
+# Turn it on once per clone: git config core.hooksPath .githooks
+
+types='feat|fix|refactor|test|docs|build|ci|chore|perf|style|revert'
+subject=$(grep -v '^#' "$1" | grep -m1 .)
+
+# written by git itself
+[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] && exit 0
+case $subject in 'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;; esac
+
+# "category/project" of all projects, "|" around each
+projects="|$(git ls-files ':(glob)*/*/build.gradle' | sed 's|/build\.gradle$||' | tr '\n' '|')"
+
+refuse() {
+  {
+    echo "Commit refused: $1"
+    echo "  your subject: $subject"
+    echo "  expected:     type(project): text, as in: fix(${changed:-vscode-look}): keep the line numbers"
+    echo "  types:        $(echo "$types" | tr '|' ' ')"
+    echo "  projects:     collection$(echo "$projects" | sed 's/|[^/|]*\//|/g; s/|/ /g')"
+  } >&2
+  exit 1
+}
+
+# the projects of the staged files, with commas between them
+changed=$(git -c core.quotepath=off diff --cached --name-only --no-renames | awk -F/ -v projects="$projects" '
+  { name = NF > 2 && index(projects, "|" $1 "/" $2 "|") ? $2 : "collection" }
+  !seen[name]++ { printf "%s%s", comma, name; comma = "," }')
+
+echo "$subject" | grep -qE "^($types)\([^()]+\)!?: [^ ]" || refuse 'the subject does not have the form "type(project): text".'
+named=",$(echo "$subject" | sed 's/^[a-z]*(\([^)]*\)).*/\1/; s/ //g'),"
+
+set -f # no file names for a "*"
+IFS=,
+for name in $named; do
+  [ -z "$name" ] && continue
+  case "$projects" in *"/$name|"*) ;; *) [ "$name" = collection ] || refuse "there is no project \"$name\"." ;; esac
+done
+for name in $changed; do
+  case "$named" in *",$name,"*) ;; *) refuse "files of \"$name\" change, but the subject does not name it." ;; esac
+done
+exit 0

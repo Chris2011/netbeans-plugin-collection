@@ -13,7 +13,7 @@ Code rules: **[docs/llm-wiki/](docs/llm-wiki/README.md)** – read the pages the
 - Small files: about 300 lines, a new class never above 400. A larger existing class must not grow; split it by job when you change it.
 - Nothing slow on the event thread, nothing Swing off it.
 - A plugin never depends on another plugin. Code that several plugins need goes to `common/`.
-- One plugin per commit where possible; subject in Conventional Commits with the plugin as scope: `fix(ftp-client): …`.
+- One plugin per commit where possible; subject always `type(project): text`, with the folder name of every project it changes: `fix(ftp-client): …`, `collection` for files outside of them. `.githooks/commit-msg` refuses anything else.
 - Everything in the repository is English. User texts live in `Bundle.properties`.
 - Every plugin has its own `README.md`, for users.
 

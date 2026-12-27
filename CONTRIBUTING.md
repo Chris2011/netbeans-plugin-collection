@@ -20,6 +20,16 @@ closed automatically. Split the work into parts that each build. To count:
 git diff --shortstat origin/main...HEAD
 ```
 
+## Subject of a commit
+
+`type(project): text`, as in `fix(ftp-client): keep the port`. The project is the name of the folder whose files change, with
+several: `fix(ftp-client,nb-common-ui): …`. Files outside of a project (`gradle/`, `docs/`, `.github/`, …) are `collection`.
+A hook refuses anything else and lists the names. Turn it on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
 ## Versions and releases
 
 A plugin sets its version `X.Y.Z` as `baseVersion` in its `build.gradle`; the build adds the time in UTC:
