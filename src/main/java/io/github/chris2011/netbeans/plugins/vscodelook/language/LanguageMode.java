@@ -1,5 +1,8 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.language;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +12,10 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JComponent;
 import javax.swing.JEditorPane;
+import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeListener;
 import javax.swing.text.Document;
 import javax.swing.text.EditorKit;
@@ -38,6 +44,8 @@ public final class LanguageMode {
     static final String MIME = "mimeType";
     /** The document's own MIME type, kept while it has another one. */
     static final String OWN = "vscodelook.ownMimeType";
+    /** Marks the frame of an editor that got a new one inside. */
+    private static final String FRAME = "vscodelook.editorFrame";
     private static final Logger LOG = Logger.getLogger(LanguageMode.class.getName());
     private static final ChangeSupport CHANGES = new ChangeSupport(LanguageMode.class);
     private static List<Lang> languages;
@@ -97,6 +105,7 @@ public final class LanguageMode {
                 }
             }
         }
+        frame(pane, doc);
         try {
             int len = doc.getLength();
             pane.getCaret().setDot(Math.min(mark, len));
@@ -104,6 +113,37 @@ public final class LanguageMode {
             pane.scrollRectToVisible(seen);
         } catch (RuntimeException e) {
             LOG.log(Level.FINE, "caret after the switch", e); // the same, while the caret moves
+        }
+    }
+
+    /**
+     * Line numbers, folds and the outline beside the text belong to the kit before and stay empty: NetBeans makes new ones, as
+     * when it opens the file. They go into the old frame, which the window of the editor knows and asks for the focus.
+     */
+    private static void frame(JTextComponent pane, Document doc) {
+        Container scroll = SwingUtilities.getAncestorOfClass(JScrollPane.class, pane);
+        if (!(doc instanceof NbDocument.CustomEditor) || scroll == null || !(scroll.getParent() instanceof JComponent)
+                || ((JComponent) scroll.getParent()).getClientProperty(JTextComponent.class) != pane) {
+            return; // not in the frame of an editor window
+        }
+        Container old = scroll.getParent();
+        if (old.getParent() instanceof JComponent && ((JComponent) old.getParent()).getClientProperty(FRAME) != null) {
+            old = old.getParent(); // switched before
+        }
+        boolean focused = pane.isFocusOwner();
+        try {
+            Component made = ((NbDocument.CustomEditor) doc).createEditor((JEditorPane) pane);
+            old.removeAll();
+            old.add(made, BorderLayout.CENTER);
+            ((JComponent) old).putClientProperty(FRAME, true);
+            old.revalidate();
+            old.validate(); // now: the caret and the scroll position come next
+        } catch (RuntimeException e) {
+            LOG.log(Level.FINE, "a kit without line numbers, or a failing lexer as above", e);
+        }
+        old.repaint();
+        if (focused) {
+            pane.requestFocusInWindow();
         }
     }
 

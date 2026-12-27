@@ -73,6 +73,22 @@ final class LanguageSteps extends E2ESupport {
         return out;
     }
 
+    /** Colors beside the first lines: only some of the background if there are no numbers. */
+    static int lineNumbers(JTextComponent editor) throws Exception {
+        return onEdt(() -> {
+            javax.swing.JViewport beside = ((javax.swing.JScrollPane) javax.swing.SwingUtilities.getAncestorOfClass(
+                    javax.swing.JScrollPane.class, editor)).getRowHeader();
+            if (beside == null) {
+                return 0;
+            }
+            BufferedImage i = new BufferedImage(Math.max(1, beside.getWidth()), 40, BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = i.createGraphics();
+            beside.paint(g);
+            g.dispose();
+            return (int) java.util.Arrays.stream(i.getRGB(0, 0, i.getWidth(), 40, null, 0, i.getWidth())).distinct().count();
+        });
+    }
+
     /** What the shown completion offers. */
     private static String completion() {
         Set<String> out = new TreeSet<>();
@@ -223,6 +239,10 @@ final class LanguageSteps extends E2ESupport {
         Set<Integer> htmlColors = onEdt(() -> colors(editor));
         int htmlFailed = failedPaints - mdFailed;
         snapshot(main, "language-html.png");
+        int numbers = lineNumbers(editor);
+        if (numbers < 4) {
+            throw new AssertionError("no line numbers after the switch, colors beside the text: " + numbers);
+        }
         boolean sameFile = onEdt(() -> editor.isShowing() && editor.getDocument() == doc);
         String kit = onEdt(() -> ((javax.swing.JEditorPane) editor).getEditorKit().getContentType());
 
