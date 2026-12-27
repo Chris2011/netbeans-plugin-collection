@@ -1,4 +1,11 @@
 Manifest-Version: 1.0
+OpenIDE-Module: ${moduleName}
+OpenIDE-Module-Specification-Version: ${specVersion}
+OpenIDE-Module-Implementation-Version: ${version}
+OpenIDE-Module-Name: ${moduleDisplayName}
+OpenIDE-Module-Short-Description: ${moduleShortDescription}
+OpenIDE-Module-Long-Description: ${moduleShortDescription}
+OpenIDE-Module-Display-Category: ${moduleCategory}
 OpenIDE-Module-Localizing-Bundle: io/github/chris2011/netbeans/plugins/openscad/Bundle.properties
 OpenIDE-Module-Requires: org.openide.modules.ModuleFormat1
 AutoUpdate-Show-In-Client: true
