@@ -15,4 +15,9 @@ dependencies {
     implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
     implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
     implementation "org.netbeans.api:org-openide-dialogs:${netbeansPlatformVersion}"
+    // ExternalExecutable: runs a program, output in the Output window
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution-base:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-io:${netbeansPlatformVersion}"
 }
