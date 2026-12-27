@@ -2,6 +2,7 @@ package io.github.chris2011.netbeans.plugins.vscodelook.language;
 
 import io.github.chris2011.netbeans.plugins.vscodelook.common.FileIcons;
 import io.github.chris2011.netbeans.plugins.vscodelook.theme.Zoom;
+import io.github.chris2011.netbeans.plugins.vscodelook.untitled.UntitledFile;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -138,6 +139,7 @@ public final class LanguagePicker {
             LanguageMode.Lang lang = list.getSelectedValue();
             popup.setVisible(false);
             if (lang != null) {
+                UntitledFile.languageChosen(pane.getDocument(), lang.mime());
                 LanguageMode.set(pane, lang.mime());
                 pane.repaint();
             }

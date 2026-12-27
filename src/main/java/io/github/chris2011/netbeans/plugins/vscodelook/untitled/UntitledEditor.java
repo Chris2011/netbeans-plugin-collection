@@ -3,26 +3,38 @@ package io.github.chris2011.netbeans.plugins.vscodelook.untitled;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageGuess;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageMode;
 import java.awt.EventQueue;
+import java.io.File;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.JEditorPane;
+import javax.swing.JFileChooser;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
+import org.netbeans.api.queries.FileEncodingQuery;
+import org.openide.DialogDisplayer;
+import org.openide.NotifyDescriptor;
 import org.openide.cookies.CloseCookie;
 import org.openide.cookies.EditCookie;
 import org.openide.cookies.EditorCookie;
 import org.openide.cookies.LineCookie;
 import org.openide.cookies.OpenCookie;
 import org.openide.cookies.PrintCookie;
+import org.openide.filesystems.FileChooserBuilder;
 import org.openide.filesystems.FileLock;
 import org.openide.filesystems.FileObject;
+import org.openide.filesystems.FileUtil;
+import org.openide.loaders.DataObject;
+import org.openide.loaders.SaveAsCapable;
 import org.openide.text.DataEditorSupport;
 import org.openide.util.Exceptions;
 import org.openide.util.RequestProcessor;
 import org.openide.util.UserQuestionException;
 import org.openide.windows.CloneableOpenSupport;
+import org.openide.windows.WindowManager;
 
 /**
  * The editor of an {@link UntitledFile}. Its text goes to the disk by itself shortly after each change, so the file never
@@ -30,12 +42,14 @@ import org.openide.windows.CloneableOpenSupport;
  * file, closing asks whether to save.
  */
 final class UntitledEditor extends DataEditorSupport implements OpenCookie, EditCookie, EditorCookie.Observable, CloseCookie,
-        PrintCookie, LineCookie {
+        PrintCookie, LineCookie, SaveAsCapable {
 
     private static final int DELAY = 500;
     private static final int RETRY = 10_000;
     /** More than anyone types within {@link #DELAY}. */
     private static final int PASTED = 20;
+    private static final String SAVE = "Save...";
+    private static final String DISCARD = "Don't Save";
     /** Their text is not on the disk yet. */
     private static final Set<UntitledEditor> CHANGED = ConcurrentHashMap.newKeySet();
 
@@ -146,6 +160,83 @@ final class UntitledEditor extends DataEditorSupport implements OpenCookie, Edit
     @Override
     protected String messageHtmlName() {
         return null; // never bold: it would be for a moment after each change
+    }
+
+    // ---- into a real file ----------------------------------------------------------------------------------
+
+    /** Save: asks for the file. */
+    void save() throws IOException {
+        if (saveIntoChosen()) {
+            close(false);
+        }
+    }
+
+    @Override
+    public void saveAs(FileObject folder, String name) throws IOException {
+        write(FileUtil.createData(folder, name));
+        close(false);
+    }
+
+    /** False: the user has cancelled it. */
+    private boolean saveIntoChosen() throws IOException {
+        JFileChooser chooser = new FileChooserBuilder(UntitledFile.class).setTitle("Save As").setFilesOnly(true)
+                .setDefaultWorkingDirectory(new File(System.getProperty("user.home"))).createFileChooser();
+        String name = file().getPrimaryFile().getName();
+        String ending = file().language() == null ? "txt" : FileUtil.getMIMETypeExtensions(file().language()).stream().findFirst().orElse("txt");
+        chooser.setSelectedFile(new File(chooser.getCurrentDirectory(), name + "." + ending));
+        while (chooser.showSaveDialog(WindowManager.getDefault().getMainWindow()) == JFileChooser.APPROVE_OPTION) {
+            File to = FileUtil.normalizeFile(chooser.getSelectedFile());
+            if (!to.exists() || NotifyDescriptor.YES_OPTION.equals(DialogDisplayer.getDefault().notify(
+                    new NotifyDescriptor.Confirmation(to.getName() + " already exists. Replace it?", "Save As", NotifyDescriptor.YES_NO_OPTION)))) {
+                write(FileUtil.createData(to));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void write(FileObject to) throws IOException {
+        try (Writer out = new OutputStreamWriter(to.getOutputStream(), FileEncodingQuery.getEncoding(to))) {
+            out.write(text().replace("\n", System.lineSeparator()));
+        }
+        done = true;
+        DataObject.find(to).getLookup().lookup(OpenCookie.class).open();
+    }
+
+    // ---- closing -------------------------------------------------------------------------------------------
+
+    @Override
+    protected boolean canClose() {
+        if (done || text().isBlank()) {
+            done = true;
+            return true;
+        }
+        Object answer = DialogDisplayer.getDefault().notify(new NotifyDescriptor(
+                "Do you want to save the text of " + messageName() + " in a file?\nIt is lost if you don't.", "Save",
+                NotifyDescriptor.DEFAULT_OPTION, NotifyDescriptor.WARNING_MESSAGE,
+                new Object[] {SAVE, DISCARD, NotifyDescriptor.CANCEL_OPTION}, SAVE));
+        try {
+            done = DISCARD.equals(answer) || SAVE.equals(answer) && saveIntoChosen();
+        } catch (IOException ex) {
+            Exceptions.printStackTrace(ex);
+        }
+        return done;
+    }
+
+    @Override
+    protected void notifyClosed() {
+        super.notifyClosed();
+        if (done) {
+            UntitledFile.RP.post(() -> {
+                try {
+                    if (file().isValid()) { // NetBeans says it again when the file goes
+                        file().delete();
+                    }
+                } catch (IOException ex) {
+                    Exceptions.printStackTrace(ex);
+                }
+            });
+        }
     }
 
     /** Knows by itself whether the text was changed: the file is not to look so. */

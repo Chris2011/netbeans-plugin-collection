@@ -9,6 +9,7 @@ import io.github.chris2011.netbeans.plugins.vscodelook.palette.Palette;
 import io.github.chris2011.netbeans.plugins.vscodelook.palette.PaletteItem;
 import io.github.chris2011.netbeans.plugins.vscodelook.palette.RecentFiles;
 import io.github.chris2011.netbeans.plugins.vscodelook.project.ProjectScope;
+import io.github.chris2011.netbeans.plugins.vscodelook.untitled.UntitledFile;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -117,7 +118,8 @@ public final class FileProvider implements PaletteItem.Provider {
     }
 
     private static Hit hit(File f) {
-        return new Hit(f, f.getName(), f.getPath().replace('\\', '/'));
+        String name = UntitledFile.name(f);
+        return new Hit(f, name, name.equals(f.getName()) ? f.getPath().replace('\\', '/') : name); // where an untitled one lies tells nothing
     }
 
     /** The files that match by section, in the order shown. {@code q} is lower case with slashes. Empty when cancelled. */

@@ -396,6 +396,7 @@ tasks.register('e2e') {
                 exclude 'var/cache/**', 'var/log/**', 'lock', 'config/Preferences/org/netbeans/modules/projectui.properties'
                 exclude 'config/Preferences/io/github/chris2011/netbeans/plugins/vscodelook.properties', 'config/VSCodeLook/**'
                 exclude 'modules/io-github-chris2011-netbeans-plugins-vscodelook-*.jar'
+                exclude 'untitled/**' // texts of the user
                 exclude 'update/**' // plugins downloaded there replace this module at the start, and the updater restarts the IDE
                 // modules that would stop the unattended run (exit confirmation dialog)
                 exclude 'config/Modules/org-netbeans-module-confirmexit.xml'

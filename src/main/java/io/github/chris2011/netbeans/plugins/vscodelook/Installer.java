@@ -56,6 +56,7 @@ public final class Installer extends ModuleInstall {
             step("quick editor", io.github.chris2011.netbeans.plugins.vscodelook.quick.QuickEditorSetup::install, new StringBuilder());
             // build the palette indexes in the background, so the first Ctrl+P / Shift Shift is fast
             org.openide.util.RequestProcessor.getDefault().post(CommandIndex::warmUp, 5000, Thread.MIN_PRIORITY);
+            step("untitled files", io.github.chris2011.netbeans.plugins.vscodelook.untitled.NewUntitledFile::restore, new StringBuilder());
             step("fast start", () -> io.github.chris2011.netbeans.plugins.vscodelook.startup.FastStart.uiReady(FileIndex.INSTANCE::get),
                     new StringBuilder());
             step("e2e", E2EScenario::runIfRequested, new StringBuilder());
@@ -126,6 +127,7 @@ public final class Installer extends ModuleInstall {
     @Override
     public void close() { // IDE exit: keep the terminals for the next start, end their shells
         TerminalStore.end();
+        io.github.chris2011.netbeans.plugins.vscodelook.untitled.NewUntitledFile.keepAll();
         io.github.chris2011.netbeans.plugins.vscodelook.settings.JsonPreferences.get().flush();
         io.github.chris2011.netbeans.plugins.vscodelook.plugins.PendingPlugins.applyOnRestart(
                 org.openide.modules.Places.getUserDirectory());

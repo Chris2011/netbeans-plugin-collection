@@ -8,6 +8,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.Icon;
 import javax.swing.text.Document;
+import org.openide.cookies.SaveCookie;
 import org.openide.filesystems.FileObject;
 import org.openide.filesystems.FileUtil;
 import org.openide.filesystems.MIMEResolver;
@@ -16,6 +17,7 @@ import org.openide.loaders.DataObject;
 import org.openide.loaders.DataObjectExistsException;
 import org.openide.loaders.MultiDataObject;
 import org.openide.loaders.MultiFileLoader;
+import org.openide.loaders.SaveAsCapable;
 import org.openide.modules.Places;
 import org.openide.nodes.Children;
 import org.openide.nodes.Node;
@@ -46,6 +48,8 @@ public final class UntitledFile extends MultiDataObject {
         super(file, loader);
         UntitledEditor editor = new UntitledEditor(this);
         getCookieSet().add(editor);
+        getCookieSet().add((SaveCookie) editor::save); // always: Save asks for a name, though the text is safe already
+        getCookieSet().assign(SaveAsCapable.class, editor);
     }
 
     static File folder() {
