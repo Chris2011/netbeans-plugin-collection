@@ -18,7 +18,7 @@ package de.markiewb.netbeans.plugins.debuggerutils;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.Action;
-import org.netbeans.api.annotations.common.StaticResource;
+// import org.netbeans.api.annotations.common.StaticResource; // Removed - causes issues with Gradle annotation processing
 import org.netbeans.api.debugger.ActiveBreakpoints;
 import org.netbeans.api.debugger.DebuggerEngine;
 import org.netbeans.api.debugger.DebuggerManager;
@@ -50,7 +50,7 @@ import org.openide.util.actions.BooleanStateAction;
  */
 public final class SkipAllBreakpoints extends BooleanStateAction implements PropertyChangeListener {
 
-    @StaticResource
+    // @StaticResource removed - causes issues with Gradle annotation processing
     private static final String iconpath_muted = "de/markiewb/netbeans/plugins/debuggerutils/Breakpoint_stroke.png";
 
     public SkipAllBreakpoints() {
