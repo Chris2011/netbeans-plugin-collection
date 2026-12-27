@@ -4,9 +4,23 @@ Plugins for [Apache NetBeans](https://netbeans.apache.org). Each one installs on
 
 | Plugin | What it does |
 | --- | --- |
+| [BPMN Modeler](ide/BPMN-Modeler/README.md) | Shows and edits BPMN diagrams |
 | [Breadcrumb Explorer](editor/breadcrumb-explorer/README.md) | Shows the file path as breadcrumbs in the editor |
+| [Code Outline](editor/nb-codeoutline/README.md) | Small overview of the whole file beside the editor |
+| [Debugger Utils](dbg/nb-debugger-utils/README.md) | Skip all breakpoints with one click |
 | [FTP Client](remote/ftp-client/README.md) | FTP, SFTP, WebDAV, SMB and Google Drive inside the IDE |
+| [JSON Schema](ide/nb-json-schema/README.md) | Validation and completion from a schema for JSON and YAML |
+| [Minifierbeans](web/minifierbeans/Readme.md) | Minifies JS, CSS, HTML, JSON and XML |
+| [NBShowMimeType](editor/NBShowMimeType/README.md) | Shows and changes the MIME type of the current file |
+| [.NET Core](languages/DotNetCore-for-NetBeans/README.md) | .NET projects in NetBeans |
+| [NetBeans Groups](ide/nb-groups-module/README.md) | Sorts projects into named groups |
+| [nb-sshfs](remote/nb-sshfs/README.md) | Opens a folder of an SSH server as a project |
+| [Open Folder as Project](ide/open-folder-as-project/README.md) | Any folder becomes a project |
+| [OpenSCAD](languages/OpenScad/README.md) | `.scad` files, in development |
+| [Run NPM Scripts](web/run-npm-scripts/README.md) | Starts npm scripts from `package.json` |
+| [TextMate Languages](languages/netbeans-textmate-languages/README.md) | Syntax highlighting for many languages |
 | [VS Code Look](ide/vscode-look/README.md) | Activity bar and VS Code themes |
+| [Yeoman](web/yeoman4netbeans/README.md) | Yeoman generators, in development |
 
 ## Install
 
