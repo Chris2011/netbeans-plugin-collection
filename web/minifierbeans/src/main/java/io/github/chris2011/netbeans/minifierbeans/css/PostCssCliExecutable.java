@@ -11,7 +11,7 @@ import org.netbeans.api.annotations.common.CheckForNull;
 import org.netbeans.api.annotations.common.NullAllowed;
 import org.netbeans.api.extexecution.ExecutionDescriptor;
 import org.netbeans.api.project.Project;
-import io.github.chris2011.netbeans.minifierbeans.ExternalExecutable;
+import io.github.chris2011.netbeans.common.utils.ExternalExecutable;
 import org.apache.commons.lang.StringUtils;
 import org.openide.filesystems.FileUtil;
 import org.openide.util.NbBundle;
