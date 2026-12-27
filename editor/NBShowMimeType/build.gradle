@@ -15,6 +15,7 @@ dependencies {
     implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
