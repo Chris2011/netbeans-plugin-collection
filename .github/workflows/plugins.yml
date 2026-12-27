@@ -46,7 +46,7 @@ jobs:
             build=$(bash $plugins list) # first push: build all, release none
           else
             build=$(bash $plugins affected "$FROM" "$TO")
-            if [ "$EVENT" = push ]; then release=$(bash $plugins changed "$FROM" "$TO"); fi
+            if [ "$EVENT" = push ]; then release=$(bash $plugins releases "$FROM" "$TO"); fi
           fi
           json() { jq -Rnc '[inputs | select(. != "")]' <<< "$1"; }
           echo "build=$(json "$build")" | tee -a "$GITHUB_OUTPUT"

@@ -30,7 +30,8 @@ A plugin sets its version `X.Y.Z` as `baseVersion` in its `build.gradle`; the bu
 | Module version in NetBeans, which allows only numbers and dots | `1.6.0.20261226.143000` |
 
 Every push to `main` releases the plugins it changed, and those that contain a changed `common/` module, with the tag
-`<plugin>-v<version>`. To release one by hand: *Actions › Plugins › Run workflow*. A change of the shared build tests all
+`<plugin>-v<version>`. The push that adds a plugin does
+not release it. To release one by hand: *Actions › Plugins › Run workflow*. A change of the shared build tests all
 plugins and releases none.
 
 ## Add a plugin

@@ -2,7 +2,8 @@
 # The plugins of the collection: every <category>/<plugin>/ with a build.gradle, without common/.
 #
 #   plugins.sh list                     all plugins, one path per line
-#   plugins.sh changed <from> <to>      plugins to release: own files changed, or common/ that they contain
+#   plugins.sh changed <from> <to>      plugins with changes of their own or in common/ that they contain
+#   plugins.sh releases <from> <to>     plugins to release: the same, without those that are new
 #   plugins.sh affected <from> <to>     plugins to build: the same, or all when the shared build changed
 set -euo pipefail
 
@@ -25,6 +26,14 @@ changed() {
       if grep -q "project(':$module')" "$plugin/build.gradle"; then echo "$plugin"; break; fi
     done
   done < <(list)
+}
+
+# a push that adds a plugin does not release it: its first release is started by hand or comes with its next change
+releases() {
+  local plugin
+  while read -r plugin; do
+    if git cat-file -e "$1:$plugin/build.gradle" 2>/dev/null; then echo "$plugin"; fi
+  done < <(changed "$1" "$2")
 }
 
 affected() {
