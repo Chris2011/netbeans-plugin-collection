@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -17,10 +19,17 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeSelectionModel;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.DotnetCliOptions;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.ui.options.DotnetCliOptionsPanelController;
+import org.netbeans.api.options.OptionsDisplayer;
+import org.openide.DialogDisplayer;
+import org.openide.NotifyDescriptor;
 import org.openide.WizardDescriptor;
 import org.openide.util.HelpCtx;
+import org.openide.util.NbBundle;
 
 /**
  * First wizard panel for selecting .NET project template.
@@ -103,10 +112,11 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
         private JLabel descriptionLabel;
         private Map<String, List<DotNetTemplate>> templatesByCategory;
         private javax.swing.event.ChangeListener changeListener;
+        private String categoryFilter; // Filter for specific category
 
         public TemplateSelectionVisualPanel(TemplateSelectionWizardPanel wizardPanel) {
             this.wizardPanel = wizardPanel;
-            this.templateService = new DotNetTemplateService();
+            this.templateService = DotNetTemplateService.getInstance();
             initComponents();
             loadTemplates();
         }
@@ -117,6 +127,7 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
             // Create category tree
             categoryTree = new JTree();
             categoryTree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
+            categoryTree.setCellRenderer(new CategoryTreeCellRenderer());
             categoryTree.addTreeSelectionListener(this::categorySelectionChanged);
 
             // Create template list
@@ -146,47 +157,131 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
             add(new JLabel("Loading templates..."), BorderLayout.NORTH);
         }
 
+        @NbBundle.Messages({
+            "TemplateSelectionWizardPanel.noCli.title=.NET CLI Not Found",
+            "TemplateSelectionWizardPanel.noCli.message=The .NET CLI (dotnet) could not be found on your system.\nWould you like to configure the .NET CLI path in the options?",
+            "TemplateSelectionWizardPanel.noCli.openOptions=Open Options",
+            "TemplateSelectionWizardPanel.noCli.cancel=Cancel"
+        })
         private void loadTemplates() {
-            // Load templates asynchronously with error handling
-            templateService.getAvailableTemplatesAsync()
-                    .thenAcceptAsync(templates -> {
-                        javax.swing.SwingUtilities.invokeLater(() -> {
-                            try {
-                                templatesByCategory = templateService.getTemplatesByCategory();
-                                updateCategoryTree();
+            System.out.println("[DotNet Template Panel] ========================================");
+            System.out.println("[DotNet Template Panel] loadTemplates() CALLED");
+            System.out.println("[DotNet Template Panel] Thread: " + Thread.currentThread().getName());
+            System.out.println("[DotNet Template Panel] ========================================");
 
-                                // Safely remove loading label
-                                if (getComponentCount() > 0 && getComponent(0) instanceof JLabel) {
-                                    remove(0);
-                                }
+            // Check if .NET CLI is available before loading templates
+            String dotnetCli = DotnetCliOptions.getInstance().getDotnetCli();
+            System.out.println("[DotNet Template Panel] CLI path: " + dotnetCli);
 
-                                revalidate();
-                                repaint();
-                            } catch (Exception e) {
-                                // Handle UI update errors gracefully
-                                System.err.println("Error updating template UI: " + e.getMessage());
-                            }
-                        });
-                    })
-                    .exceptionally(throwable -> {
-                        javax.swing.SwingUtilities.invokeLater(() -> {
-                            // Show error message instead of loading
-                            if (getComponentCount() > 0 && getComponent(0) instanceof JLabel) {
-                                ((JLabel) getComponent(0)).setText("Error loading templates. Please check .NET CLI configuration.");
-                            }
-                        });
-                        return null;
-                    });
+            if (dotnetCli == null || dotnetCli.trim().isEmpty()) {
+                System.err.println("[DotNet Template Panel] ERROR: CLI not configured!");
+                // CLI not found - show notification with option to open settings
+                NotifyDescriptor nd = new NotifyDescriptor(
+                    Bundle.TemplateSelectionWizardPanel_noCli_message(),
+                    Bundle.TemplateSelectionWizardPanel_noCli_title(),
+                    NotifyDescriptor.YES_NO_OPTION,
+                    NotifyDescriptor.WARNING_MESSAGE,
+                    new Object[]{
+                        Bundle.TemplateSelectionWizardPanel_noCli_openOptions(),
+                        Bundle.TemplateSelectionWizardPanel_noCli_cancel()
+                    },
+                    Bundle.TemplateSelectionWizardPanel_noCli_openOptions()
+                );
+
+                Object result = DialogDisplayer.getDefault().notify(nd);
+
+                if (result.equals(Bundle.TemplateSelectionWizardPanel_noCli_openOptions())) {
+                    // Open options dialog
+                    OptionsDisplayer.getDefault().open(DotnetCliOptionsPanelController.OPTIONS_PATH);
+                }
+
+                // Update loading label to show error
+                if (getComponentCount() > 0 && getComponent(0) instanceof JLabel) {
+                    ((JLabel) getComponent(0)).setText("Error: .NET CLI not configured. Please configure it in the options.");
+                }
+                return;
+            }
+
+            // Load templates SYNCHRONOUSLY in background thread
+            System.out.println("[DotNet Template Panel] Starting RequestProcessor task...");
+            org.openide.util.RequestProcessor.getDefault().post(() -> {
+                try {
+                    System.out.println("[DotNet Template Panel] >>> Inside RequestProcessor thread: " + Thread.currentThread().getName());
+                    System.out.println("[DotNet Template Panel] >>> Calling templateService.getTemplatesByCategory()...");
+                    long startTime = System.currentTimeMillis();
+
+                    // BLOCKING call - wait for templates (this is synchronous within this thread)
+                    final Map<String, List<DotNetTemplate>> loadedTemplates = templateService.getTemplatesByCategory();
+
+                    long elapsed = System.currentTimeMillis() - startTime;
+                    System.out.println("[DotNet Template Panel] >>> Templates loaded in " + elapsed + "ms");
+                    System.out.println("[DotNet Template Panel] >>> Found " + loadedTemplates.size() + " categories");
+
+                    for (Map.Entry<String, List<DotNetTemplate>> entry : loadedTemplates.entrySet()) {
+                        System.out.println("[DotNet Template Panel] >>>   Category: '" + entry.getKey() + "' - " + entry.getValue().size() + " templates");
+                    }
+
+                    // Store templates reference (we're in background thread, this is safe)
+                    templatesByCategory = loadedTemplates;
+
+                    if (templatesByCategory == null || templatesByCategory.isEmpty()) {
+                        System.err.println("[DotNet Template Panel] >>> ERROR: No templates found!");
+                    } else {
+                        System.out.println("[DotNet Template Panel] >>> SUCCESS: Templates stored in templatesByCategory field");
+                    }
+
+                    System.out.println("[DotNet Template Panel] >>> RequestProcessor task COMPLETED");
+                } catch (Exception e) {
+                    System.err.println("[DotNet Template Panel] >>> ERROR in RequestProcessor: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }).waitFinished(); // WAIT for RequestProcessor to complete!
+
+            System.out.println("[DotNet Template Panel] RequestProcessor.waitFinished() RETURNED");
+            System.out.println("[DotNet Template Panel] templatesByCategory is " + (templatesByCategory == null ? "NULL" : "NOT NULL (" + templatesByCategory.size() + " categories)"));
+
+            // NOW update UI on EDT (we should already be on EDT since this is called from constructor)
+            if (templatesByCategory == null || templatesByCategory.isEmpty()) {
+                System.err.println("[DotNet Template Panel] No templates to display!");
+                if (getComponentCount() > 0 && getComponent(0) instanceof JLabel) {
+                    ((JLabel) getComponent(0)).setText("No templates found. Running 'dotnet new list' returned no results.");
+                }
+            } else {
+                System.out.println("[DotNet Template Panel] Updating UI with " + templatesByCategory.size() + " categories...");
+                updateCategoryTree();
+
+                // Remove loading label
+                if (getComponentCount() > 0 && getComponent(0) instanceof JLabel) {
+                    System.out.println("[DotNet Template Panel] Removing loading label...");
+                    remove(0);
+                }
+
+                revalidate();
+                repaint();
+                System.out.println("[DotNet Template Panel] ✓✓✓ UI UPDATE COMPLETED ✓✓✓");
+            }
+
+            System.out.println("[DotNet Template Panel] loadTemplates() FINISHED");
+            System.out.println("[DotNet Template Panel] ========================================");
         }
 
         private void updateCategoryTree() {
             DefaultMutableTreeNode root = new DefaultMutableTreeNode(".NET Projects");
 
+            System.out.println("[DotNet Template Panel] Updating category tree with filter: " + categoryFilter);
+
             for (String category : templatesByCategory.keySet()) {
+                // Filter by category if specified
+                if (categoryFilter != null && !category.equals(categoryFilter)) {
+                    System.out.println("[DotNet Template Panel]   Skipping category: " + category + " (filter active)");
+                    continue;
+                }
+
                 List<DotNetTemplate> templates = templatesByCategory.get(category);
                 if (!templates.isEmpty()) {
                     DefaultMutableTreeNode categoryNode = new DefaultMutableTreeNode(category);
                     root.add(categoryNode);
+                    System.out.println("[DotNet Template Panel]   Added category: " + category + " (" + templates.size() + " templates)");
                 }
             }
 
@@ -197,11 +292,18 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
             if (root.getChildCount() > 0) {
                 categoryTree.setSelectionRow(1);
             }
+
+            System.out.println("[DotNet Template Panel] Category tree updated with " + root.getChildCount() + " categories");
         }
 
         private void categorySelectionChanged(TreeSelectionEvent e) {
             DefaultMutableTreeNode node = (DefaultMutableTreeNode) categoryTree.getLastSelectedPathComponent();
             if (node == null || node.isRoot()) {
+                return;
+            }
+
+            // Null-check to prevent NPE when templates are not yet loaded
+            if (templatesByCategory == null) {
                 return;
             }
 
@@ -233,6 +335,27 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
 
             DotNetTemplate selected = templateList.getSelectedValue();
             if (selected != null) {
+                System.out.println("[DotNet Template Panel] Template selected: " + selected.getDisplayName());
+
+                // Load parameters for this template in background
+                org.openide.util.RequestProcessor.getDefault().post(() -> {
+                    System.out.println("[DotNet Template Panel] Loading parameters for: " + selected.getShortName());
+                    List<DotNetTemplateParameter> params = templateService.getTemplateParameters(selected.getShortName());
+                    System.out.println("[DotNet Template Panel] Loaded " + params.size() + " parameters");
+
+                    // Store parameters in wizard for next step
+                    if (wizardPanel != null && wizardPanel.wizard != null) {
+                        wizardPanel.wizard.putProperty("templateParameters", params);
+                    }
+                });
+
+                // Null-safe access to template properties
+                String displayName = selected.getDisplayName() != null ? selected.getDisplayName() : "Unknown";
+                String shortName = selected.getShortName() != null ? selected.getShortName() : "unknown";
+                String languages = selected.getLanguages() != null ? String.join(", ", selected.getLanguages()) : "N/A";
+                String tags = selected.getTags() != null ? String.join(", ", selected.getTags()) : "N/A";
+                String desc = selected.getDescription() != null ? selected.getDescription() : "";
+
                 String description = String.format(
                     "<html><body style='width: 300px'>" +
                     "<b>%s</b><br/><br/>" +
@@ -241,11 +364,7 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
                     "<b>Tags:</b> %s<br/><br/>" +
                     "%s" +
                     "</body></html>",
-                    selected.getDisplayName(),
-                    selected.getShortName(),
-                    String.join(", ", selected.getLanguages()),
-                    String.join(", ", selected.getTags()),
-                    selected.getDescription()
+                    displayName, shortName, languages, tags, desc
                 );
                 descriptionLabel.setText(description);
             } else {
@@ -272,14 +391,25 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
         }
 
         public void readSettings(WizardDescriptor wizard) {
+            // Get category filter if specified
+            if (wizard != null) {
+                Object filter = wizard.getProperty("categoryFilter");
+                if (filter instanceof String) {
+                    categoryFilter = (String) filter;
+                    System.out.println("[DotNet Template Panel] Category filter from wizard: " + categoryFilter);
+                }
+            }
+
             // Pre-select template if specified
-            DotNetTemplate template = (DotNetTemplate) wizard.getProperty("projectTemplate");
-            if (template != null) {
-                // Find and select the template
-                for (int i = 0; i < templateList.getModel().getSize(); i++) {
-                    if (templateList.getModel().getElementAt(i).equals(template)) {
-                        templateList.setSelectedIndex(i);
-                        break;
+            if (wizard != null && templateList != null && templateList.getModel() != null) {
+                DotNetTemplate template = (DotNetTemplate) wizard.getProperty("projectTemplate");
+                if (template != null) {
+                    // Find and select the template
+                    for (int i = 0; i < templateList.getModel().getSize(); i++) {
+                        if (templateList.getModel().getElementAt(i).equals(template)) {
+                            templateList.setSelectedIndex(i);
+                            break;
+                        }
                     }
                 }
             }
@@ -288,6 +418,67 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
         @Override
         public String getName() {
             return "Select Project Template";
+        }
+
+        /**
+         * Get icon for category.
+         */
+        private Icon getCategoryIcon(String category) {
+            String iconPath = null;
+
+            switch (category) {
+                case "Console Applications":
+                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetcore/consoleapp/console-16.png";
+                    break;
+                case "Libraries":
+                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetstandard/classlib/dll-16.png";
+                    break;
+                case "Web Development":
+                case "Desktop Development":
+                case "Mobile Development":
+                case "Testing":
+                case "Services":
+                case "Configuration":
+                case "Solution":
+                case "Other":
+                default:
+                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dotnet-core-16.png";
+                    break;
+            }
+
+            try {
+                return new ImageIcon(getClass().getClassLoader().getResource(iconPath));
+            } catch (Exception e) {
+                System.err.println("[DotNet Template Panel] Failed to load icon: " + iconPath);
+                return null;
+            }
+        }
+
+        /**
+         * Custom tree cell renderer with icons for categories.
+         */
+        private class CategoryTreeCellRenderer extends DefaultTreeCellRenderer {
+            @Override
+            public Component getTreeCellRendererComponent(JTree tree, Object value,
+                    boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
+
+                super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
+
+                if (value instanceof DefaultMutableTreeNode) {
+                    DefaultMutableTreeNode node = (DefaultMutableTreeNode) value;
+                    Object userObject = node.getUserObject();
+
+                    if (!node.isRoot() && userObject != null) {
+                        String category = userObject.toString();
+                        Icon icon = getCategoryIcon(category);
+                        if (icon != null) {
+                            setIcon(icon);
+                        }
+                    }
+                }
+
+                return this;
+            }
         }
 
         /**
@@ -302,8 +493,10 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
 
                 if (value instanceof DotNetTemplate) {
                     DotNetTemplate template = (DotNetTemplate) value;
-                    setText(template.getDisplayName());
-                    setToolTipText(template.getDescription());
+                    String displayName = template.getDisplayName();
+                    String description = template.getDescription();
+                    setText(displayName != null ? displayName : "Unknown Template");
+                    setToolTipText(description != null ? description : "");
                 }
 
                 return this;
