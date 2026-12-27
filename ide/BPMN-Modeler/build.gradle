@@ -1,0 +1,26 @@
+description = 'BPMN Modeler for NetBeans IDE'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.bpmn.modeler'
+    moduleDisplayName = 'BPMN Modeler'
+    moduleCategory = 'IDE'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:RELEASE170"
+    implementation "org.netbeans.api:org-openide-util:RELEASE170"
+    implementation "org.netbeans.api:org-openide-util-lookup:RELEASE170"
+    implementation "org.netbeans.api:org-openide-util-ui:RELEASE170"
+    implementation "org.netbeans.api:org-openide-filesystems:RELEASE170"
+    implementation "org.netbeans.api:org-openide-loaders:RELEASE170"
+    implementation "org.netbeans.api:org-openide-nodes:RELEASE170"
+    implementation "org.netbeans.api:org-openide-windows:RELEASE170"
+    implementation "org.netbeans.api:org-openide-awt:RELEASE170"
+    implementation "org.netbeans.api:org-openide-dialogs:RELEASE170"
+    implementation "org.netbeans.api:org-netbeans-api-visual:RELEASE170"
+    implementation "org.netbeans.api:org-netbeans-spi-palette:RELEASE170"
+    implementation "org.netbeans.api:org-openide-text:RELEASE170"
+    implementation "org.netbeans.api:org-netbeans-core-multiview:RELEASE170"
+}
