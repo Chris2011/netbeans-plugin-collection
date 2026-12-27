@@ -5,7 +5,7 @@
         <folder name="text">
             <folder name="package+x-json">
                 <folder name="SideBar">
-                    <file name="org-chrizzly-runnpmtasks-RunNpmTasksSideBarFactory.instance">
+                    <file name="io-github-chris2011-netbeans-plugins-runnpmtasks-RunNpmTasksSideBarFactory.instance">
                         <attr name="position" intvalue="1300"/>
                         <attr name="location" stringvalue="West"/>
                         <attr name="scrollable" boolvalue="true"/>
