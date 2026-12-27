@@ -1,0 +1,49 @@
+description = 'SSHFS filesystem support for NetBeans'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.nbsshfs'
+    moduleDisplayName = 'nb-sshfs'
+    moduleCategory = 'IDE'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    // generate META-INF/generated-layer.xml, NetBeans reads it besides the layer.xml of the manifest
+    annotationProcessor "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-projectuiapi:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+
+    // SFTP filesystem support
+    embed 'com.github.robtimus:sftp-fs:3.0.1'
+    embed 'org.bouncycastle:bcprov-jdk15on:1.70'
+    embed 'org.apache.mina:mina-core:2.2.1'
+    embed 'org.apache.sshd:sshd-core:2.9.2'
+    embed 'org.apache.sshd:sshd-common:2.9.2'
+    embed 'org.apache.sshd:sshd-mina:2.9.2'
+    embed 'org.apache.sshd:sshd-sftp:2.9.2'
+    embed 'net.i2p.crypto:eddsa:0.3.0'
+
+    // NetBeans APIs
+    compileOnly "org.netbeans.api:org-netbeans-api-annotations-common:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-modules-projectapi:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-modules-queries:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-nodes:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-modules:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-modules-projectuiapi:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-api-progress:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+    compileOnly "org.netbeans.api:org-openide-dialogs:${netbeansPlatformVersion}"
+}
