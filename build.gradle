@@ -252,7 +252,8 @@ tasks.register('demo') {
 
     doLast {
         def nbInstall = file(netbeansInstallDir)
-        def root = new File(System.getProperty('java.io.tmpdir'), 'vscodelook-demo') // no spaces: -J-D arguments
+        // no spaces: -J-D arguments; terminals and titles show the path, so it is not in the folder of a user
+        def root = new File(System.getenv('PUBLIC') ?: System.getProperty('java.io.tmpdir'), 'vscodelook-demo')
         if (root.exists()) {
             root.eachFileRecurse { it.setWritable(true) }
         }
@@ -356,7 +357,7 @@ func latestTag() string {
             println "Demo start ${stage}"
             def proc = new ProcessBuilder(cmd*.toString()).redirectErrorStream(true)
                     .redirectOutput(new File(root, "netbeans-${stage}.log")).start()
-            if (!proc.waitFor(10, java.util.concurrent.TimeUnit.MINUTES)) {
+            if (!proc.waitFor(20, java.util.concurrent.TimeUnit.MINUTES)) {
                 proc.destroyForcibly()
                 throw new GradleException("demo start ${stage}: timeout (see ${userdir}/var/log/messages.log)")
             }
