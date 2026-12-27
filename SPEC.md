@@ -718,6 +718,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   CSS in SCSS/Sass/Less/Stylus, Map in CSS, JS und Tests in TypeScript, Angular-Teile in der Komponente, Lockfiles von
   Composer, Cargo, Go, Python, Ruby, `mvnw` in `pom.xml`, `gradlew` in `build.gradle`, `.env.*` in `.env` und mehr. Die Regeln
   stehen als Text in den Optionen. Select in Projects/Files findet auch verschachtelte Dateien.
+  Behoben: Beim Löschen einer verschachtelten Datei warf NetBeans eine `NullPointerException`, und sie blieb im Baum stehen.
 - [x] **Graph in Source Control** (`GitGraph`, `GraphView`): Commits mit Spuren für Abzweigungen und Merges, Marken für lokale und
   entfernte Branches und Tags, Zeilen „Outgoing/Incoming Changes“. Klick zeigt die Dateien eines Commits, Doppelklick deren
   Änderung. Kopf: aktueller Commit, Fetch, Pull, Push, Refresh; Auto oder alle Branches. Braucht das installierte `git`.
