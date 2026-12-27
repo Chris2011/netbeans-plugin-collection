@@ -1,0 +1,3 @@
+{"id": 1, "enabled": true, "value": {"name": "red", "rgb": [255, 0, 0]}}
+{"id": 2, "enabled": true, "value": {"name": "green", "rgb": [0, 255, 0]}}
+{"id": 3, "enabled": true, "value": {"name": "blue", "rgb": [0, 0, 255]}}
