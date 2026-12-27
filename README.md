@@ -11,7 +11,7 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 
 | Source Control | Search |
 | --- | --- |
-| ![Changes as a folder tree](docs/media/source-control.png) | ![Search results with line numbers](docs/media/search.png) |
+| ![Changes of a file, and the files of a commit in the graph](docs/media/source-control.gif) | ![Search results with line numbers](docs/media/search.png) |
 
 | Dark and light without a restart | Themes of FlatLaf |
 | --- | --- |
@@ -20,6 +20,10 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 | A second project in a window of its own |
 | --- |
 | ![Open Project asks: this window or a new one](docs/media/project-window.gif) |
+
+| Quick Editor: a file at once, without the IDE |
+| --- |
+| ![Folding, completion, tabs and search in the Quick Editor](docs/media/quick-editor.gif) |
 
 | Project groups | A color for each window |
 | --- | --- |
