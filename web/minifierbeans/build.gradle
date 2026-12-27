@@ -1,0 +1,52 @@
+description = 'Minify JS, CSS, HTML, JSON and XML files in NetBeans'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.minifierbeans'
+    moduleDisplayName = 'Minifierbeans'
+    moduleCategory = 'Web'
+    baseVersion = '3.6.0'
+    moduleNetbeansVersion = 'RELEASE110' // NetBeans APIs to compile against
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation project(':nb-common-utils')
+
+    // Minification libraries
+    embed 'org.json:json:20200518'
+    embed 'com.vdurmont:semver4j:3.1.0'
+    embed 'org.mozilla:rhino:1.7.12'
+    embed 'com.googlecode.htmlcompressor:htmlcompressor:1.5.2'
+    embed 'com.github.depsypher:pngtastic:1.5'
+    embed 'com.yahoo.platform.yui:yuicompressor:2.4.8'
+    embed 'commons-io:commons-io:2.7'
+    embed 'com.google.javascript:closure-compiler:v20191111'
+    embed 'commons-lang:commons-lang:2.6'
+
+    // NetBeans APIs
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-io:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-lexer:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectapi:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress-nb:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems-nb:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution-base:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-diff:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib:${moduleNetbeansVersion}"
+}
