@@ -1,0 +1,26 @@
+description = 'Adds a code overview/outline panel for the current editor'
+
+ext {
+    moduleName = 'de.markiewb.netbeans.plugins.codeoutline'
+    moduleDisplayName = 'Code outline'
+    moduleCategory = 'Editor'
+    moduleAuthor = 'Benno Markiewicz'
+    baseVersion = '1.4.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:RELEASE230"
+    implementation "org.netbeans.api:org-openide-text:RELEASE230"
+    implementation "org.netbeans.api:org-openide-util:RELEASE230"
+    implementation "org.netbeans.api:org-openide-util-lookup:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-settings:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:RELEASE230"
+    implementation "org.netbeans.api:org-openide-awt:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-settings:RELEASE230"
+    implementation "org.netbeans.api:org-openide-filesystems:RELEASE230"
+    implementation "org.netbeans.api:org-netbeans-modules-editor:RELEASE230"
+    implementation "org.netbeans.api:org-openide-util-ui:RELEASE230"
+}
