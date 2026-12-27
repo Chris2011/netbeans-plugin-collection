@@ -1,4 +1,4 @@
-package org.chrizzly.runnpmtasks;
+package io.github.chris2011.netbeans.plugins.runnpmtasks;
 
 /**
  *
