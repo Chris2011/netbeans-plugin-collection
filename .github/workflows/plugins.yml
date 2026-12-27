@@ -58,7 +58,6 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 6 # Maven Central refuses more at once (429 Too Many Requests)
       matrix:
         plugin: ${{ fromJSON(needs.plan.outputs.build) }}
     steps:
@@ -68,6 +67,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          # one cache per plugin: with a common key only the first job saves its libraries, and Maven Central
+          # answers the downloads of all others with 429 now and then
+          cache-dependency-path: |
+            ${{ matrix.plugin }}/build.gradle
+            common/*/build.gradle
+            gradle/**
+            gradle.properties
       - name: Name of the plugin
         run: echo "NAME=$(basename "${{ matrix.plugin }}")" >> "$GITHUB_ENV"
 
