@@ -40,3 +40,5 @@ module door_stopper_simple ()
 	}
     }
 }
+
+door_stopper_simple ();
