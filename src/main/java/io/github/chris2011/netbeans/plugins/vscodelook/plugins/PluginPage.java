@@ -61,6 +61,8 @@ public final class PluginPage extends TopComponent {
         downloadsLabel.setIcon(e.downloads < 0 ? null : ActivityIcons.text("download", 14));
         downloadsLabel.setText(e.downloads < 0 ? "" : String.format("%,d downloads", e.downloads));
         summaryLabel.setText(e.summary);
+        // else the whole text is the least width of the page, and NetBeans takes it from the side bar
+        summaryLabel.setMinimumSize(new Dimension(0, summaryLabel.getPreferredSize().height));
         button(primaryButton, e.primaryAction(), "Update".equals(e.primaryAction()) ? "Update to " + e.availableVersion : e.primaryAction(), true);
         button(switchButton, e.switchAction(), e.switchAction(), e.canSwitch);
         button(deleteButton, e.deleteAction(), e.deleteAction(), e.canDelete);

@@ -1095,6 +1095,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
 - [x] **Seite eines Plugins** (`PluginPage`) im Editorbereich des Fensters, zu dem der Bereich gehört; ein Tab für alle. Kopf
   mit Name, Version, Autor, Kategorie, Zustand, Downloads und Install oder Update, Disable/Enable, Delete; darunter
   Beschreibung und Details mit Links. Enter in der Liste öffnet sie auch. Der Fokus bleibt in der Liste.
+  Eine lange Kurzbeschreibung wird abgeschnitten; vorher machte sie die Seite so breit, dass die Seitenleiste schmal wurde.
 - [x] Beschreibungen kommen aus dem Netz: Übrig bleiben Text, einfache Formatierung und http(s)-Links. Swings HTML-Ansicht
   würde sonst Klassen aus `<object>` erzeugen und fremde Bilder laden.
 
