@@ -11,6 +11,7 @@
     <manifest OpenIDE-Module="${moduleName}"
               OpenIDE-Module-Display-Category="${moduleCategory}"
               OpenIDE-Module-Implementation-Version="${version}"
+              OpenIDE-Module-Module-Dependencies="${moduleDependencies}"
               OpenIDE-Module-Name="${moduleDisplayName}"
               OpenIDE-Module-Short-Description="${moduleShortDescription}"
               OpenIDE-Module-Specification-Version="${specVersion}"/>

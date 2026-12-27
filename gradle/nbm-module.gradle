@@ -78,6 +78,23 @@ tasks.named('compileJava') {
     }
 }
 
+// NetBeans gives a module only the classes of the modules it names. A manifest.mf without
+// OpenIDE-Module-Module-Dependencies gets the APIs of build.gradle, and those of the common/ projects packed into the
+// module, each at least in the version it is compiled against.
+def moduleDependencies = {
+    def own = file('src/main/nbm/manifest.mf').getText('UTF-8').replaceAll('\r?\n ', '') =~ /(?m)^OpenIDE-Module-Module-Dependencies: *(.+)$/
+    if (own) { return own[0][1].trim() }
+    def declared = { Project p -> ['implementation', 'compileOnly'].collectMany { p.configurations[it].allDependencies } }
+    def common = configurations.implementation.allDependencies.withType(ProjectDependency)*.dependencyProject
+    def apis = ([project] + common).collectMany(declared).findAll { it.group?.startsWith('org.netbeans.') && !(it instanceof ProjectDependency) }
+    def jars = configurations.detachedConfiguration(*apis)
+    jars.transitive = false
+    return jars.files.collect { jar ->
+        def module = new java.util.jar.JarFile(jar).withCloseable { it.manifest.mainAttributes }
+        "${module.getValue('OpenIDE-Module')} > ${module.getValue('OpenIDE-Module-Specification-Version')}".toString()
+    }.sort().join(', ')
+}
+
 // manifest of the module plus the two files of the NBM that are the same everywhere (gradle/nbm)
 def nbmFiles = layout.buildDirectory.dir('nbm-processed')
 tasks.register('processNbmTemplates', Sync) {
@@ -85,7 +102,7 @@ tasks.register('processNbmTemplates', Sync) {
         moduleCategory: moduleCategory, moduleCodeNameDashed: moduleCodeNameDashed, moduleAuthor: project.hasProperty('moduleAuthor') ? moduleAuthor : 'Chris2011',
         moduleHomepage: 'https://github.com/Chris2011/netbeans-plugin-collection',
         needsRestart: project.hasProperty('moduleNeedsRestart') && moduleNeedsRestart,
-        version: version.toString(), specVersion: specVersion, releaseDate: rootProject.buildDay]
+        moduleDependencies: moduleDependencies(), version: version.toString(), specVersion: specVersion, releaseDate: rootProject.buildDay]
     inputs.properties(values) // expand() alone is not tracked: the NBM would name an older jar
     from 'src/main/nbm/manifest.mf'
     from(rootProject.file('gradle/nbm/info.xml')) { into 'Info' }
@@ -101,6 +118,7 @@ tasks.named('jar') {
     dependsOn 'processNbmTemplates'
     archiveBaseName = moduleCodeNameDashed
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.attributes 'OpenIDE-Module-Module-Dependencies': moduleDependencies()
     manifest.from(nbmFiles.map { it.file('manifest.mf') })
     // classes of common/ go into the module, so that each plugin installs on its own
     from {
