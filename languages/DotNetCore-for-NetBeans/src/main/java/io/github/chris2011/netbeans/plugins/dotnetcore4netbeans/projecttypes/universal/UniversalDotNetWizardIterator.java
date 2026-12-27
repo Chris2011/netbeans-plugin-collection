@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
@@ -31,7 +33,12 @@ import org.openide.util.RequestProcessor;
 
 /**
  * Universal wizard for creating any .NET project type using the .NET CLI.
+ * NOTE: This wizard is now replaced by CategoryBasedWizardIterator which provides
+ * separate entries for each project type. This class is kept for backwards compatibility
+ * and as a reference implementation.
  */
+// DEPRECATED: Replaced by CategoryBasedWizardIterator
+/*
 @TemplateRegistrations({
     @TemplateRegistration(
         folder = "Project/.NET",
@@ -41,6 +48,7 @@ import org.openide.util.RequestProcessor;
         position = 100
     )
 })
+*/
 @Messages("UniversalDotNet_displayName=.NET Project")
 public class UniversalDotNetWizardIterator implements WizardDescriptor.InstantiatingIterator {
 
@@ -50,15 +58,38 @@ public class UniversalDotNetWizardIterator implements WizardDescriptor.Instantia
 
     @Override
     public Set<FileObject> instantiate() throws IOException {
-        Runnable runnable = createDotNetProject();
+        Runnable runnable = createProjectFromWizard(wizard);
         RequestProcessor.getDefault().post(runnable);
         return Collections.emptySet();
     }
 
     @Override
     public void initialize(WizardDescriptor wizard) {
+        System.out.println("[Universal Wizard] ============================================");
+        System.out.println("[Universal Wizard] initialize() CALLED - PRELOADING TEMPLATES");
+        System.out.println("[Universal Wizard] ============================================");
+
         this.wizard = wizard;
         index = 0;
+
+        // CRITICAL: Preload templates BEFORE creating panels!
+        // This ensures templates are available when the first panel is displayed
+        System.out.println("[Universal Wizard] Preloading .NET CLI templates...");
+        long preloadStart = System.currentTimeMillis();
+        try {
+            DotNetTemplateService service = DotNetTemplateService.getInstance();
+            Map<String, List<DotNetTemplate>> templates = service.getTemplatesByCategory();
+            long preloadTime = System.currentTimeMillis() - preloadStart;
+            System.out.println("[Universal Wizard] ✓ Preloaded " + templates.size() + " template categories in " + preloadTime + "ms");
+
+            for (Map.Entry<String, List<DotNetTemplate>> entry : templates.entrySet()) {
+                System.out.println("[Universal Wizard]   - " + entry.getKey() + ": " + entry.getValue().size() + " templates");
+            }
+        } catch (Exception e) {
+            System.err.println("[Universal Wizard] ERROR preloading templates: " + e.getMessage());
+            e.printStackTrace();
+        }
+        System.out.println("[Universal Wizard] Creating wizard panels...");
         panels = createPanels();
 
         // Setup wizard steps
@@ -74,15 +105,21 @@ public class UniversalDotNetWizardIterator implements WizardDescriptor.Instantia
                 jc.putClientProperty("WizardPanel_contentData", steps);
             }
         }
+
+        System.out.println("[Universal Wizard] initialize() COMPLETED");
+        System.out.println("[Universal Wizard] ============================================");
     }
 
     @Override
     public void uninitialize(WizardDescriptor wizard) {
-        this.wizard.putProperty("projectTemplate", null);
-        this.wizard.putProperty("projectName", null);
-        this.wizard.putProperty("solutionName", null);
-        this.wizard.putProperty("solutionDir", null);
-        this.wizard.putProperty("solutionMode", null);
+        // Null check to prevent NPE during wizard cleanup
+        if (this.wizard != null) {
+            this.wizard.putProperty("projectTemplate", null);
+            this.wizard.putProperty("projectName", null);
+            this.wizard.putProperty("solutionName", null);
+            this.wizard.putProperty("solutionDir", null);
+            this.wizard.putProperty("solutionMode", null);
+        }
         this.wizard = null;
         panels = null;
     }
@@ -134,20 +171,21 @@ public class UniversalDotNetWizardIterator implements WizardDescriptor.Instantia
     private WizardDescriptor.Panel[] createPanels() {
         return new WizardDescriptor.Panel[]{
             new TemplateSelectionWizardPanel(),
-            new ProjectConfigurationWizardPanel(),
-            new SolutionConfigurationWizardPanel()
+            new ProjectConfigurationWizardPanel()
         };
     }
 
     private String[] createSteps() {
         return new String[]{
             "Select Project Template",
-            "Configure Project",
-            "Configure Solution"
+            "Configure Project and Solution"
         };
     }
 
-    private Runnable createDotNetProject() {
+    /**
+     * Create project from wizard settings (static for use by CategoryBasedWizardIterator).
+     */
+    public static Runnable createProjectFromWizard(WizardDescriptor wizard) {
         final DotNetTemplate template = (DotNetTemplate) wizard.getProperty("projectTemplate");
         final String projectName = (String) wizard.getProperty("projectName");
         final String solutionName = (String) wizard.getProperty("solutionName");

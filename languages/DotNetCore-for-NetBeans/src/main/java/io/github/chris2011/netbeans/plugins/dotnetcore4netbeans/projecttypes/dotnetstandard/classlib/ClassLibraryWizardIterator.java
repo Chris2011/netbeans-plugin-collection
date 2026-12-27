@@ -31,11 +31,14 @@ import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
 
 // DEPRECATED: This wizard is replaced by UniversalDotNetWizardIterator
-// Keeping only the legacy location for backward compatibility
+// Commented out to avoid duplicate templates in "New Project" dialog
+// All templates should come from dotnet CLI via UniversalDotNetWizardIterator
+/*
 @TemplateRegistrations({
     @TemplateRegistration(folder = "Project/.NET/.NET Standard", displayName = "#ClassLibrary_displayName", description = "ClassLibraryDescription.html", iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetstandard/classlib/dll-16.png", position = 200)
 })
 @Messages("ClassLibrary_displayName=Class Library")
+*/
 public class ClassLibraryWizardIterator implements WizardDescriptor./*Progress*/InstantiatingIterator {
 
     private int index;

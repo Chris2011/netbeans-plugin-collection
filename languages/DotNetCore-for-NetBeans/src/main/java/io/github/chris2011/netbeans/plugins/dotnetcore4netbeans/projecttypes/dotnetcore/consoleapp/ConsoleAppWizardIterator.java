@@ -31,11 +31,14 @@ import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
 
 // DEPRECATED: This wizard is replaced by UniversalDotNetWizardIterator
-// Keeping only the legacy location for backward compatibility
+// Commented out to avoid duplicate templates in "New Project" dialog
+// All templates should come from dotnet CLI via UniversalDotNetWizardIterator
+/*
 @TemplateRegistrations({
     @TemplateRegistration(folder = "Project/.NET/.NET Core", displayName = "#ConsoleApp_displayName", description = "ConsoleAppDescription.html", iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetcore/consoleapp/console-16.png", position = 200)
 })
 @Messages("ConsoleApp_displayName=Console App (.NET Core)")
+*/
 public class ConsoleAppWizardIterator implements WizardDescriptor.InstantiatingIterator {
 
     private int index;
