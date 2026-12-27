@@ -1172,6 +1172,8 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
   in Sprachen ohne Klammern (Python, YAML, HTML, Markdown …) alles, was nach seiner ersten Zeile weitergeht. Je Zeile eines.
 - [x] **Code Completion** (Strg+Leertaste, `structure.Words`): Symbole der Datei mit Parametern und Typ, Schlüsselwörter der
   Sprache, alle Wörter der Datei. Sucht wie die Palette, „bs“ findet `baseSize`.
+  Die Icons sind die der Vorschlagsliste in der IDE (Klasse, Methode, Feld …). Die für Schlüsselwörter liegen in den Modulen von
+  Java, JavaScript und PHP; `QuickEditorSetup` kopiert sie mit. Was dort keines hat, z. B. Überschriften, bleibt ohne.
 - [x] **Tippen** (`QuickTyping`): zweite Klammer und Anführungszeichen, Einrücken nach `{`, `(`, `[` und in Python und YAML nach `:`.
 - [x] **Kontextmenü** mit Bearbeiten, Suchen, Kommentar und Folding; das der IDE besteht aus Aktionen ihrer Fenster und Projekte.
 - [x] **Startzeit**: Einstellungen und Schrift laden neben dem Fenster. Das Klassenarchiv dazu siehe Runde 2zr.

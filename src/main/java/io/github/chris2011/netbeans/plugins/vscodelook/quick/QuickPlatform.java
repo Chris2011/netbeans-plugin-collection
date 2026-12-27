@@ -76,6 +76,12 @@ final class QuickPlatform {
         }
     }
 
+    /** Of the languages whose keywords have an icon in the IDE. Their modules are not here: {@link QuickEditorSetup} copies the icons. */
+    static final Map<String, String> KEYWORD_ICONS = Map.of(
+            "text/x-java", "org/netbeans/modules/java/editor/resources/javakw_16.png",
+            "text/javascript", "org/netbeans/modules/javascript2/editor/resources/javascript.png",
+            "text/x-php5", "org/netbeans/modules/php/editor/resources/php16Key.png");
+
     /** Of the files that are open or were. */
     private static final Set<String> USED = ConcurrentHashMap.newKeySet();
     private static volatile Config config;

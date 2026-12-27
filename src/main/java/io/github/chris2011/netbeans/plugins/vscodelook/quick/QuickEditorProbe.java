@@ -19,6 +19,7 @@ import javax.swing.JList;
 import org.netbeans.api.editor.fold.Fold;
 import org.netbeans.api.editor.fold.FoldHierarchy;
 import org.netbeans.editor.ext.ExtKit;
+import org.openide.util.ImageUtilities;
 
 /**
  * Looks at the Quick Editor from inside its own program, for the E2E step: the arguments are the file, a Java class that
@@ -95,6 +96,9 @@ public final class QuickEditorProbe {
             return list[0] != null && list[0].isShowing() && list[0].getModel().getSize() > 0;
         });
         picture(e[0], new File(dir, "completion.png"));
+        for (String kind : new String[] {"class", "interface", "enum", "constructor", "method", "field", "constant", "variable", "keyword"}) {
+            check("icon of a " + kind, () -> ImageUtilities.loadImage(QuickCompletion.icon(kind, "text/x-java")) != null);
+        }
         press(text, KeyEvent.VK_ENTER, 0, '\n');
         check("completed", () -> QuickCode.text(text.getDocument()).contains("return baseSize;"));
 

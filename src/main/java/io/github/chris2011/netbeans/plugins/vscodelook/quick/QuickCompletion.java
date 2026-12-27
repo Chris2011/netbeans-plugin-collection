@@ -18,6 +18,7 @@ import org.netbeans.spi.editor.completion.support.CompletionUtilities;
 /** Code completion of the Quick Editor (Ctrl+Space): what the file itself and its language know ({@link Words}). */
 public final class QuickCompletion implements CompletionProvider {
 
+    private static final String ICONS = "org/netbeans/modules/editor/resources/completion/";
     @Override
     public CompletionTask createTask(int queryType, JTextComponent component) {
         if ((queryType & COMPLETION_QUERY_TYPE) == 0 || QuickCode.of(component.getDocument()) == null) {
@@ -44,6 +45,7 @@ public final class QuickCompletion implements CompletionProvider {
 
     static List<CompletionItem> items(String text, String fileName, int start, int caret) {
         String typed = text.substring(start, Math.min(caret, text.length())).toLowerCase(Locale.ROOT);
+        String mime = QuickPlatform.mimeType(fileName);
         List<CompletionItem> out = new ArrayList<>();
         for (Words.Word w : Words.of(text, fileName, start)) {
             String lower = w.text().toLowerCase(Locale.ROOT);
@@ -53,11 +55,37 @@ public final class QuickCompletion implements CompletionProvider {
             }
             int kind = w.kind().isEmpty() ? 2 : w.kind().equals("keyword") ? 1 : 0;
             String name = kind == 2 ? html(w.text()) : "<b>" + html(w.text()) + "</b>";
-            out.add(CompletionUtilities.newCompletionItemBuilder(w.text()).startOffset(start)
+            out.add(CompletionUtilities.newCompletionItemBuilder(w.text()).startOffset(start).iconResource(icon(w.kind(), mime))
                     .leftHtmlText(name + html(w.detail())).rightHtmlText(w.kind())
                     .sortPriority((begins ? 0 : 10) + kind).sortText(lower).build());
         }
         return out;
+    }
+
+    /** The icon this has in the completion of the IDE, null: none. */
+    static String icon(String kind, String mime) {
+        switch (kind) {
+            case "class": case "struct": case "type":
+                return ICONS + "class_16.png";
+            case "interface":
+                return ICONS + "interface.png";
+            case "enum":
+                return ICONS + "enum.png";
+            case "constructor":
+                return ICONS + "constructor_16.png";
+            case "method": case "function":
+                return ICONS + "method_16.png";
+            case "field": case "property":
+                return ICONS + "field_16.png";
+            case "constant": case "member":
+                return ICONS + "field_static_16.png";
+            case "variable":
+                return ICONS + "localVariable.gif";
+            case "keyword":
+                return QuickPlatform.KEYWORD_ICONS.get(mime);
+            default:
+                return null;
+        }
     }
 
     private static String html(String s) {
