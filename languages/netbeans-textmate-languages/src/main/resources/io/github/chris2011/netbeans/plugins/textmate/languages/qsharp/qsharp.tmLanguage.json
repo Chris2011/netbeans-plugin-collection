@@ -1,130 +1,213 @@
 {
-    "copyright": "Copyright ? 2017-2019 Microsoft Corporation. All Rights Reserved.",
-    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-    "name": "qsharp",
-    "version": "#VSIX_VERSION#",
-    "fileTypes": [
-        "qs"
-    ],
-    "patterns": [
-        {
-            "include": "#comments"
-        },
-        {
-            "include": "#keywords"
-        },
-        {
-            "include": "#library"
-        },
-        {
-            "include": "#operations"
-        },
-        {
-            "include": "#types"
-        },
-        {
-            "include": "#constants"
-        },
-        {
-            "include": "#strings"
-        }
-    ],
-    "repository": {
-        "comments": {
-            "patterns": [
-                {
-                    "name": "comment.line.double-slash",
-                    "match": "\\/\\/.*$"
-                },
-                {
-                    "name": "comment.documentation",
-                    "match": "\\/\\/\\/.*$"
-                }
-            ]
-        },
-        "keywords": {
-            "patterns": [
-                {
-                    "name": "keyword.control.qsharp",
-                    "match": "\\b(using|borrowing|mutable|let|set|if|elif|else|repeat|until|fixup|for|in|while|return|fail|within|apply)\\b"
-                },
-                {
-                    "name": "keyword.other.qsharp",
-                    "match": "\\b(new|not|and|or|w/)\\b"
-                },
-                {
-                    "comment": "C# reserved words which can't be used in Q#, A-D",
-                    "name": "invalid.illegal.ad.qsharp",
-                    "match": "\\b(abstract|base|bool|break|byte|case|catch|char|checked|class|const|continue|decimal|default|delegate|do|double)\\b"
-                },
-                {
-                    "comment": "C# reserved words which can't be used in Q#, E-L",
-                    "name": "invalid.illegal.el.qsharp",
-                    "match": "\\b(enum|event|explicit|extern|finally|fixed|float|foreach|goto|implicit|int|interface|lock|long)\\b"
-                },
-                {
-                    "comment": "C# reserved words which can't be used in Q#, N-S",
-                    "name": "invalid.illegal.ns.qsharp",
-                    "match": "\\b(null|object|operator|out|override|params|private|protected|public|readonly|ref|sbyte|sealed|short|sizeof|stackalloc)\\b"
-                },
-                {
-                    "comment": "C# reserved words which can't be used in Q#, S-V",
-                    "name": "invalid.illegal.sv.qsharp",
-                    "match": "\\b(static|string|struct|switch|this|throw|try|typeof|unit|ulong|unchecked|unsafe|ushort|virtual|void|volatile)\\b"
-                }
-            ]
-        },
-        "operations": {
-            "patterns": [
-                {
-                    "name": "keyword.other.qsharp",
-                    "match": "\\b(namespace|open|as|internal|newtype|operation|function|body|(a|A)djoint|(c|C)ontrolled|self|auto|distribute|invert|intrinsic)\\b"
-                }
-            ]
-        },
-        "types": {
-            "patterns": [
-                {
-                    "name": "storage.type.qsharp",
-                    "match": "\\b(Int|BigInt|Double|Bool|Qubit|Pauli|Result|Range|String|Unit|Ctl|Adj|is)\\b"
-                }
-            ]
-        },
-        "library": {
-            "patterns": [
-                {
-                    "name": "support.function.quantum.qsharp",
-                    "match": "\\b(X|Y|Z|H|HY|S|T|SWAP|CNOT|CCNOT|MultiX|R|RFrac|Rx|Ry|Rz|R1|R1Frac|Exp|ExpFrac|Measure|M|MultiM)\\b"
-                },
-                {
-                    "name": "support.function.builtin.qsharp",
-                    "match": "\\b(Message|Length|Assert|AssertProb|AssertEqual|Random|Floor|Float)\\b"
-                }
-            ]
-        },
-        "constants": {
-            "patterns": [
-                {
-                    "name": "constant.language.qsharp",
-                    "match": "\\b(true|false|Pauli(I|X|Y|Z)|One|Zero)\\b"
-                }
-            ]
-        },
-        "strings": {
-            "patterns": [
-                {
-                    "name": "string.quoted.double.qsharp",
-                    "begin": "(\\$|)\"",
-                    "end": "\"",
-                    "patterns": [
-                        {
-                            "name": "constant.character.escape.qsharp",
-                            "match": "\\\\."
-                        }
-                    ]
-                }
-            ]
-        }
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "qsharp",
+  "fileTypes": [
+    "qs"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
     },
-    "scopeName": "source.qsharp"
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#variables"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash",
+          "match": "\\/\\/.*$"
+        },
+        {
+          "name": "comment.documentation",
+          "match": "\\/\\/\\/.*$"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "comment": "function definition",
+          "name": "meta.function.definition.qsharp",
+          "begin": "\\b(function)\\s+([A-Za-z0-9_]+)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.qsharp"
+            },
+            "2": {
+              "name": "entity.name.function.qsharp"
+            },
+            "3": {
+              "name": "punctuation.brackets.round.qsharp"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.brackets.round.qsharp"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#functions"
+            },
+            {
+              "include": "#keywords"
+            },
+            {
+              "include": "#operators"
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "include": "#constants"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#variables"
+            }
+          ]
+        },
+        {
+          "comment": "function calls",
+          "name": "meta.function.call.qsharp",
+          "begin": "\\b(?<!@)([A-Za-z0-9_]+)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.name.function.qsharp"
+            },
+            "2": {
+              "name": "punctuation.brackets.round.qsharp"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.brackets.round.qsharp"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#functions"
+            },
+            {
+              "include": "#keywords"
+            },
+            {
+              "include": "#operators"
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "include": "#constants"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#variables"
+            }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.qsharp",
+          "match": "\\b(use|borrow|mutable|let|set|if|elif|else|repeat|until|fixup|for|in|while|return|fail|within|apply)\\b"
+        },
+        {
+          "name": "keyword.other.qsharp",
+          "match": "\\b(namespace|open|import|export|as|internal|newtype|struct|operation|function|new|body|(a|A)djoint|(c|C)ontrolled|self|auto|distribute|invert|intrinsic)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.other.operator.qsharp",
+          "match": "\\b(not|and|or)\\b|\\b(w/)|(=)|(!)|(<)|(>)|(\\+)|(-)|(\\*)|(\\/)|(\\^)|(%)|(\\|)|(\\&\\&\\&)|(\\~\\~\\~)|(\\.\\.\\.)|(\\.\\.)|(\\?)"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.qsharp",
+          "match": "\\b(Int|BigInt|Double|Bool|Qubit|Pauli|Result|Range|String|Unit|Ctl|Adj|is)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.qsharp",
+          "match": "\\b(true|false|Pauli(I|X|Y|Z))\\b"
+        },
+        {
+          "name": "constant.other.result.qsharp",
+          "match": "\\b(One|Zero)\\b"
+        },
+        {
+          "comment": "integers and decimals",
+          "name": "constant.numeric.qsharp",
+          "match": "\\b[\\d_]*\\.?[\\d_]\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.qsharp",
+          "begin": "(\\$|)\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.qsharp",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "variable.other.qsharp",
+          "match": "\\b(?<!@)[A-Za-z0-9_]+\\b"
+        }
+      ]
+    }
+  },
+  "scopeName": "source.qsharp"
 }
