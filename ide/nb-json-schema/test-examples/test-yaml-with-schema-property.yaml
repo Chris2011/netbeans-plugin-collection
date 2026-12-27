@@ -1,0 +1,8 @@
+$schema: https://json.schemastore.org/github-workflow.json
+name: Example Workflow
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2

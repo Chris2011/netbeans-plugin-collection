@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=file:///local-schema.json
+
+name: Example YAML
+version: 1.0.0
+description: This YAML file references a local schema

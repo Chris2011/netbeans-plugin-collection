@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: Example YAML with remote schema
+version: 1.0.0
+description: This YAML file uses the yaml-language-server comment to specify a remote schema
