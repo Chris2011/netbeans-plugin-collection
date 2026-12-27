@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE filesystem PUBLIC "-//NetBeans//DTD Filesystem 1.2//EN" "http://www.netbeans.org/dtds/filesystem-1_2.dtd">
+<filesystem>
+    <folder name="Templates">
+        <folder name="Other">
+            <file name="BPMNTemplate.bpmn" url="template/BPMNTemplate.bpmn">
+                <attr name="displayName" bundlevalue="io.github.chris2011.netbeans.plugins.bpmn.modeler.Bundle#Templates/Other/BPMNFile"/>
+                <attr name="iconBase" stringvalue="io/github/chris2011/netbeans/plugins/bpmn/modeler/bpmn-icon.png"/>
+                <attr name="instantiatingIterator" methodvalue="io.github.chris2011.netbeans.plugins.bpmn.modeler.wizard.BPMNWizardIterator.create"/>
+                <attr name="template" boolvalue="true"/>
+                <attr name="position" intvalue="100"/>
+            </file>
+        </folder>
+    </folder>
+
+    <folder name="Services">
+        <folder name="MIMEResolver">
+            <file name="BPMNResolver.xml" url="bpmn-mime-resolver.xml">
+                <attr name="displayName" bundlevalue="io.github.chris2011.netbeans.plugins.bpmn.modeler.Bundle#Services/MIMEResolver/BPMNResolver.xml"/>
+                <attr name="position" intvalue="100"/>
+            </file>
+        </folder>
+    </folder>
+</filesystem>

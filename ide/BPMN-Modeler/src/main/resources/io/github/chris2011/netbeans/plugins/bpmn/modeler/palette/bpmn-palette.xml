@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE editor_palette_item PUBLIC "-//NetBeans//Editor Palette Item 1.0//EN"
+  "http://www.netbeans.org/dtds/editor-palette-item-1_0.dtd">
+
+<palette version="1.0">
+    <category name="BPMN Elements">
+        <item class="io.github.chris2011.netbeans.plugins.bpmn.modeler.widget.BPMNStartEventWidget">
+            <display-name>Start Event</display-name>
+            <icon>io/github/chris2011/netbeans/plugins/bpmn/modeler/icons/start-event.png</icon>
+            <description>BPMN Start Event</description>
+        </item>
+        <item class="io.github.chris2011.netbeans.plugins.bpmn.modeler.widget.BPMNEndEventWidget">
+            <display-name>End Event</display-name>
+            <icon>io/github/chris2011/netbeans/plugins/bpmn/modeler/icons/end-event.png</icon>
+            <description>BPMN End Event</description>
+        </item>
+        <item class="io.github.chris2011.netbeans.plugins.bpmn.modeler.widget.BPMNTaskWidget">
+            <display-name>Task</display-name>
+            <icon>io/github/chris2011/netbeans/plugins/bpmn/modeler/icons/task.png</icon>
+            <description>BPMN Task</description>
+        </item>
+        <item class="io.github.chris2011.netbeans.plugins.bpmn.modeler.widget.BPMNGatewayWidget">
+            <display-name>Gateway</display-name>
+            <icon>io/github/chris2011/netbeans/plugins/bpmn/modeler/icons/gateway.png</icon>
+            <description>BPMN Gateway</description>
+        </item>
+    </category>
+</palette>
