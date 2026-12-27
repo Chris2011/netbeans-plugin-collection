@@ -16,18 +16,18 @@ import org.openide.loaders.DataObject;
 import org.openide.util.Exceptions;
 import org.openide.util.NbBundle.Messages;
 
-@ActionID(
-        category = "File",
-        id = "antlrold.ScratchCreator"
-)
-@ActionRegistration(
-        displayName = "#CTL_ScratchCreator"
-)
-@ActionReferences({
-    @ActionReference(path = "Menu/File", position = 0),
-    @ActionReference(path = "Shortcuts", name = "DOS-N")
-})
-@Messages("CTL_ScratchCreator=New Scratch")
+//@ActionID(
+//    category = "File",
+//    id = "antlrold.ScratchCreator"
+//)
+//@ActionRegistration(
+//    displayName = "#CTL_ScratchCreator"
+//)
+//@ActionReferences({
+//    @ActionReference(path = "Menu/File", position = 0),
+//    @ActionReference(path = "Shortcuts", name = "DOS-N")
+//})
+//@Messages("CTL_ScratchCreator=New Scratch")
 public class ScratchCreator implements ActionListener {
 
     private static final AtomicInteger _integer = new AtomicInteger(0);

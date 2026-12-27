@@ -29,9 +29,9 @@ public class OnInMemoryFileSave implements OnSaveTask {
         Document document = context.getDocument();
         FileObject fileObject = NbEditorUtilities.getFileObject(document);
         
-        JOptionPane.showMessageDialog(null, fileObject.getName());
-        JOptionPane.showMessageDialog(null, fileObject.getPath());
-        JOptionPane.showMessageDialog(null, document.getDefaultRootElement().getName());
+//        JOptionPane.showMessageDialog(null, fileObject.getName());
+//        JOptionPane.showMessageDialog(null, fileObject.getPath());
+//        JOptionPane.showMessageDialog(null, document.getDefaultRootElement().getName());
 
         if (!fileObject.getExt().isEmpty()) {
             return;
