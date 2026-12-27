@@ -3,6 +3,7 @@ package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options;
 import java.util.List;
 import java.util.prefs.PreferenceChangeListener;
 import java.util.prefs.Preferences;
+import io.github.chris2011.netbeans.common.utils.FileUtils;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.DotnetCliExecutable;
 import org.netbeans.api.annotations.common.CheckForNull;
 import org.openide.util.NbPreferences;

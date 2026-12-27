@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.validator;
 
+import io.github.chris2011.netbeans.common.utils.validation.ExternalExecutableValidator;
 import org.openide.util.NbBundle;
 
 public final class ValidationUtils {

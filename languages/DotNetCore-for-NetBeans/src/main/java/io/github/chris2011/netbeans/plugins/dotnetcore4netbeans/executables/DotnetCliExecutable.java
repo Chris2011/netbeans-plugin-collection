@@ -1,8 +1,9 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables;
 
+import io.github.chris2011.netbeans.common.utils.ExternalExecutable;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.DotnetCliOptions;
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.FileUtils;
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.StringUtils;
+import io.github.chris2011.netbeans.common.utils.FileUtils;
+import io.github.chris2011.netbeans.common.utils.StringUtils;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.ui.options.DotnetCliOptionsPanelController;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.validator.DotnetCliOptionsValidator;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.validator.ValidationResult;

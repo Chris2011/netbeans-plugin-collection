@@ -16,7 +16,7 @@ import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.DotnetCliExecutable;
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.FileUtils;
+import io.github.chris2011.netbeans.common.utils.FileUtils;
 import org.netbeans.spi.options.OptionsPanelController;
 import org.openide.awt.StatusDisplayer;
 import org.openide.filesystems.FileChooserBuilder;
