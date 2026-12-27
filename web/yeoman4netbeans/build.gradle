@@ -1,0 +1,25 @@
+description = 'Yeoman scaffolding tool integration for NetBeans'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.yeoman4netbeans'
+    moduleDisplayName = 'Yeoman for NetBeans'
+    moduleCategory = 'Web'
+    baseVersion = '1.0.0'
+    moduleNetbeansVersion = 'RELEASE130' // NetBeans APIs to compile against
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    // External dependencies
+    embed('com.googlecode.json-simple:json-simple:1.1.1') {
+        exclude group: 'junit'
+    }
+
+    // NetBeans APIs
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution-base:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution:${moduleNetbeansVersion}"
+}
