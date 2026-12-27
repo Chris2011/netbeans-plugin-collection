@@ -20,6 +20,9 @@
       "include": "#operators"
     },
     {
+      "include": "#punctuation"
+    },
+    {
       "include": "#numbers"
     },
     {
@@ -140,7 +143,7 @@
         },
         {
           "name": "keyword.control.async.zig",
-          "match": "\\b(await|resume|suspend|async|nosuspend)\\b"
+          "match": "\\b(resume|suspend|nosuspend)\\b"
         },
         {
           "name": "keyword.control.trycatch.zig",
@@ -160,7 +163,7 @@
         },
         {
           "name": "keyword.default.zig",
-          "match": "\\b(usingnamespace|test|and|or)\\b"
+          "match": "\\b(test|and|or)\\b"
         },
         {
           "name": "keyword.type.zig",
@@ -180,11 +183,11 @@
       "patterns": [
         {
           "name": "keyword.operator.c-pointer.zig",
-          "match": "\\[*c\\]"
+          "match": "(?<=\\[)\\*c(?=\\])"
         },
         {
           "name": "keyword.operator.comparison.zig",
-          "match": "(\\b(and|or)\\b)|(==|!=)"
+          "match": "(\\b(and|or)\\b)|(==|!=|<=|>=|<|>)"
         },
         {
           "name": "keyword.operator.arithmetic.zig",
@@ -192,11 +195,19 @@
         },
         {
           "name": "keyword.operator.bitwise.zig",
-          "match": "(<<%?|>>|!|&|\\^|\\|)=?"
+          "match": "(<<%?|>>|!|~|&|\\^|\\|)=?"
         },
         {
           "name": "keyword.operator.special.zig",
           "match": "(==|\\+\\+|\\*\\*|->)"
+        },
+        {
+          "name": "keyword.operator.assignment.zig",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.question.zig",
+          "match": "\\?"
         }
       ]
     },
@@ -229,6 +240,26 @@
         {
           "match": "\\b(TODO|FIXME|XXX|NOTE)\\b:?",
           "name": "keyword.todo.zig"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.accessor.zig",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.comma.zig",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.key-value.zig",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.terminator.statement.zig",
+          "match": ";"
         }
       ]
     },
