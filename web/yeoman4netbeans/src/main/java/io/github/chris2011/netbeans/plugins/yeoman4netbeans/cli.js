@@ -116,10 +116,11 @@ var wasDone = false;
 
 
 var callbackDone = function () {
-    debug("DONE<> as generator")
+    debug("DONE<> as generator");
+    console.log('{ "done": true }');
     wasDone = true;
     setWaitingNextInput();
-}
+};
 
 
 var cwd = process.cwd();

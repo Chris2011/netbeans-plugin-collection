@@ -2,8 +2,8 @@ package io.github.chris2011.netbeans.plugins.yeoman4netbeans.npm.panels;
 
 import io.github.chris2011.netbeans.plugins.yeoman4netbeans.npm.YeomanIO;
 import io.github.chris2011.netbeans.plugins.yeoman4netbeans.npm.YeomanQuestion;
-import java.awt.BorderLayout;
-import javax.swing.JOptionPane;
+import java.awt.GridLayout;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
@@ -47,35 +47,37 @@ public class AskingPanel extends JPanel {
             pnlQuestion.repaint();
             pnlQuestion.setVisible(true);
         } else if ("confirm".equalsIgnoreCase(questionLine.getType())) {
-            JOptionPane.showMessageDialog(null, "in confirm");
-            pnlQuestion.removeAll();
-
-            JRadioButton radYes = new JRadioButton();
-            JRadioButton radNo = new JRadioButton();
-
-            radYes.setText("Yes");
+            JRadioButton radYes = new JRadioButton("Yes");
             radYes.setActionCommand("true");
 
-            radNo.setText("No");
+            JRadioButton radNo = new JRadioButton("No");
             radNo.setActionCommand("false");
-            
+
             if (defaultAnswer != null) {
-               btnGrpListAnswer.getElements().asIterator().forEachRemaining((confirmRadButton) -> {
-                   if(confirmRadButton.getActionCommand().equals(defaultAnswer)) {
-                       confirmRadButton.setSelected(true);
-                   }
-               });
+                btnGrpListAnswer.getElements().asIterator().forEachRemaining((confirmRadButton) -> {
+                    if (confirmRadButton.getActionCommand().equals(defaultAnswer)) {
+                        confirmRadButton.setSelected(true);
+                    }
+                });
             }
 
             btnGrpListAnswer.add(radYes);
             btnGrpListAnswer.add(radNo);
 
+            pnlQuestion.removeAll();
+            pnlQuestion.setLayout(new GridLayout());
+
             pnlQuestion.add(radYes);
             pnlQuestion.add(radNo);
+
             pnlQuestion.repaint();
             pnlQuestion.setVisible(true);
+
+            this.repaint();
         } else if ("list".equalsIgnoreCase(questionLine.getType())) {
             txtInputAnswer.setVisible(false);
+
+            final AtomicInteger answerOptionCounter = new AtomicInteger(0);
 
             questionLine.getChoices().forEach((choice) -> {
                 if (choice instanceof String || choice instanceof Integer) {
@@ -84,12 +86,16 @@ public class AskingPanel extends JPanel {
                     JRadioButton radListItem = new JRadioButton();
 
                     radListItem.setText(((JSONObject) choice).get("name").toString());
-                    radListItem.setActionCommand(((JSONObject) choice).get("value").toString());
+                    radListItem.setActionCommand(answerOptionCounter.toString());
 
                     btnGrpListAnswer.add(radListItem);
                     pnlQuestion.add(radListItem);
+
+                    answerOptionCounter.getAndIncrement();
                 }
             });
+            
+            pnlQuestion.setLayout(new GridLayout());
 
             pnlQuestion.repaint();
             pnlQuestion.setVisible(true);

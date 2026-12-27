@@ -39,25 +39,32 @@ public class YeomanCommand {
 
                     // no exception thrown here, NPM should available
                     String line;
-                    while ((line = io.readLine()) != null) {
-//                        String outline = line + "\n";
+                    boolean isDone = false;
+
+                    while ((line = io.readLine()) != null || !isDone) {
                         // TODO: Show full yeoman output in TextArea
-//                        dialog.txtaOutputMessage.setText(outline);
+
                         YeomanQuestion parsedLine;
-//                        try {
                         parsedLine = tryParseOutputline(line);
+                        JOptionPane.showMessageDialog(null, "still not done");
 
                         if (parsedLine != null) {
+                            final JSONObject jsonLineToParse = (JSONObject) jsonParser.parse(line);
+                            String finishLine = (String)jsonLineToParse.get("finish");
+                            if (finishLine != null && finishLine.equals("true")) {
+                                isDone = true;
+                                JOptionPane.showMessageDialog(null, "generation done");
+                                break;
+                            }
+
                             consumeParsedLine(parsedLine, io);
                         } else {
                             dialog.addErrorMessage(line);
                         }
-//                        } catch (Exception ex) {
-//                            continue;
-//                        }
                     }
                 } catch (IOException e) {
                     printError(e);
+                } catch (ParseException ex) {
                 }
             }).start();
 
@@ -67,19 +74,10 @@ public class YeomanCommand {
     }
 
     private YeomanQuestion tryParseOutputline(String line) {
-//        JOptionPane.showMessageDialog(null, line);
         try {
             final JSONObject jsonLineToParse = (JSONObject) jsonParser.parse(line);
             return new YeomanQuestion(jsonLineToParse);
-        } catch (ParseException e) {
-//            try {
-            // log debug ?
-//                JOptionPane.showMessageDialog(null, e);
-//                final JSONObject jsonLineToParse = (JSONObject) jsonParser.parse(line);
-//                return new YeomanQuestion(jsonLineToParse);
-//            } catch (ParseException ex) {
-//                Exceptions.printStackTrace(ex);
-//            }
+        } catch (ParseException | ClassCastException e) {
         }
 
         return null;
