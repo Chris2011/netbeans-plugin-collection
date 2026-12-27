@@ -45,7 +45,7 @@ public final class StructureSteps extends E2ESupport {
     }
 
     /** Selects the file in a section and opens it there. */
-    private static Node open(String section, FileObject file) throws Exception {
+    static Node open(String section, FileObject file) throws Exception {
         onEdt(() -> {
             Reveal.file(section, file);
             return null;

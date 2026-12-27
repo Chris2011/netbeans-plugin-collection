@@ -199,7 +199,7 @@ public final class ViewModeSteps extends E2ESupport {
         return FileUtil.toFileObject(FileUtil.normalizeFile(f));
     }
 
-    private static EditorOutline outlineNow() {
+    static EditorOutline outlineNow() {
         return shown((Container) main(), EditorOutline.class);
     }
 

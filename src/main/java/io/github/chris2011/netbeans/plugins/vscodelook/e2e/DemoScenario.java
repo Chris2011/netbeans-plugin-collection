@@ -160,6 +160,12 @@ public final class DemoScenario extends E2ESupport {
         only("editorTabs", this::editorTabs);
         only("goToSymbol", this::goToSymbol);
         only("undoDelete", this::undoDelete);
+        DemoFeatures more = new DemoFeatures(this);
+        only("stickyScroll", more::stickyScroll);
+        only("outline", more::outline);
+        only("languageMode", more::languageMode);
+        only("navigator", more::navigator);
+        only("fileStructure", more::fileStructure);
         only("workspaceColors", this::workspaceColors);
         only("themeSwitch", this::themeSwitch);
         only("colorThemes", this::colorThemes);
