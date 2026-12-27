@@ -1,0 +1,39 @@
+description = 'JSON Schema validation and completion for NetBeans'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.common.nb.json.schema'
+    moduleDisplayName = 'JSON Schema'
+    moduleCategory = 'IDE'
+    baseVersion = '1.0.0'
+    moduleNetbeansVersion = 'RELEASE240' // NetBeans APIs to compile against
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    // Jackson dependencies for JSON processing
+    embed 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    embed 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    embed 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+    embed 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.15.2'
+
+    // JSON processing and validation
+    embed 'org.json:json:20250517'
+    embed 'com.github.erosb:everit-json-schema:1.14.6'
+
+    // NetBeans APIs
+    implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-completion:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-parsing-api:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-csl-types:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:RELEASE90"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
+}
