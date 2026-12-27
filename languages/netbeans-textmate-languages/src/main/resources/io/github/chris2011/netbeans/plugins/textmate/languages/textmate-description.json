@@ -1,0 +1,1062 @@
+[
+  {
+    "id": "adb",
+    "extensions": "adb ADB adc ADC ads ADS",
+    "syntaxGrammar": "ada/ada.tmLanguage.json",
+    "languageServer": "",
+    "name": "Ada Files (.adb, .adc & .g4)",
+    "icon": "",
+    "mimeType": "text/x-ext-ada",
+    "debugger": false
+  },
+  {
+    "id": "g",
+    "extensions": "g G g4 G4",
+    "syntaxGrammar": "antlr/antlr.tmLanguage.json",
+    "languageServer": "",
+    "name": "ANTLR(4) Files (.g & .g4)",
+    "icon": "antlr/g.png",
+    "mimeType": "text/x-ext-g",
+    "debugger": false
+  },
+  {
+    "id": "adoc",
+    "extensions": "ad AD asc ASC adoc ADOC asciidoc ASCIIDOC",
+    "syntaxGrammar": "asciidoc/asciidoc.tmLanguage.json",
+    "languageServer": "",
+    "name": "ASCIIDOC Files (.ad, .asc, .adoc & asciidoc)",
+    "icon": "asciidoc/asciidoc.png",
+    "mimeType": "text/x-ext-adoc",
+    "debugger": false
+  },
+  {
+    "id": "bal",
+    "extensions": "bal BAL",
+    "syntaxGrammar": "ballerina/ballerina.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Ballerina Files (.bal)",
+    "icon": "ballerina/bal.png",
+    "mimeType": "text/x-ext-bal",
+    "debugger": false
+  },
+  {
+    "id": "bat",
+    "extensions": "bat BAT cmd CMD",
+    "syntaxGrammar": "batch/bat.tmLanguage.json",
+    "languageServer": "",
+    "name": "Batch Files (.bat & .cmd)",
+    "icon": "batch/bat.png",
+    "mimeType": "text/x-ext-bat",
+    "debugger": false
+  },
+  {
+    "id": "bf",
+    "extensions": "b B bf BF",
+    "syntaxGrammar": "brainfuck/brainfuck.tmLanguage.json",
+    "languageServer": "",
+    "name": "Brainfuck Files (.b & .bf)",
+    "icon": "brainfuck/bf.png",
+    "mimeType": "text/x-ext-bf",
+    "debugger": false
+  },
+  {
+    "id": "brs",
+    "extensions": "bs BS brs BRS",
+    "syntaxGrammar": "brightscript/brightscript.tmLanguage.json",
+    "languageServer": "",
+    "name": "BrightScript Files (.brs & .bs)",
+    "icon": "brightscript/brs.png",
+    "mimeType": "text/x-ext-brs",
+    "debugger": false
+  },
+  {
+    "id": "bsq",
+    "extensions": "bsq BSQ",
+    "syntaxGrammar": "bosque/bsq.tmLanguage.json",
+    "languageServer": "",
+    "name": "Bosque Files (.bsq)",
+    "icon": "bosque/bsq.png",
+    "mimeType": "text/x-ext-bsq",
+    "debugger": false
+  },
+  {
+    "id": "cs",
+    "extensions": "cs CS csx CSX cake CAKE",
+    "syntaxGrammar": "csharp/cs.tmLanguage.xml",
+    "languageServer": "",
+    "name": "C# Files (.cs, .csx & .cake)",
+    "icon": "csharp/cs.png",
+    "mimeType": "text/x-ext-cs",
+    "debugger": false
+  },
+  {
+    "id": "cr",
+    "extensions": "cr CR",
+    "syntaxGrammar": "crystal/cr.tmLanguage.json",
+    "languageServer": "",
+    "name": "Crystal Files (.cr)",
+    "icon": "crystal/cr.png",
+    "mimeType": "text/x-ext-cr",
+    "debugger": false
+  },
+  {
+    "id": "clj",
+    "extensions": "clj CLJ cljs CLJS cljc CLJS cljx CLJX clojure CLOJURE edn EDN",
+    "syntaxGrammar": "clojure/clojure.tmLanguage.json",
+    "languageServer": "",
+    "name": "Clojure Files (.clj, .cljc, .cljs, .cljx, .clojure & .edn)",
+    "icon": "clojure/clj.png",
+    "mimeType": "text/x-ext-clj",
+    "debugger": false
+  },
+  {
+    "id": "cbl",
+    "extensions": "ccp CCP scbl SCBL cbl CBL cpy CPY cob COB dds DDS wks WKS pco PCO",
+    "syntaxGrammar": "cobol/cobol.tmLanguage.json",
+    "languageServer": "",
+    "name": "COBOL Files (.cbl, .ccp, .cob, .cpy, .dds, .pco, .scbl & .wks)",
+    "icon": "cobol/cbl.png",
+    "mimeType": "text/x-ext-cbl",
+    "debugger": false
+  },
+  {
+    "id": "ql",
+    "extensions": "ql QL qll QLL",
+    "syntaxGrammar": "codeql/ql.tmLanguage.json",
+    "languageServer": "",
+    "name": "CodeQL Files (.ql & .qll)",
+    "icon": "codeql/ql.png",
+    "mimeType": "text/x-ext-ql",
+    "debugger": false
+  },
+  {
+    "id": "coffee",
+    "extensions": "coffee COFFEE cson CSON iced ICED",
+    "syntaxGrammar": "coffeescript/coffeescript.tmLanguage.json",
+    "languageServer": "",
+    "name": "CoffeeScript Files (.coffee, .cson & .iced)",
+    "icon": "coffeescript/coffee.png",
+    "mimeType": "text/x-ext-coffee",
+    "debugger": false
+  },
+  {
+    "id": "feature",
+    "extensions": "feature FEATURE testcase TESTCASE",
+    "syntaxGrammar": "cucumber/feature.tmLanguage.json",
+    "languageServer": "",
+    "name": "Cucumber Files (.feature & .testcase)",
+    "icon": "cucumber/feature.png",
+    "mimeType": "text/x-ext-feature",
+    "debugger": false
+  },
+  {
+    "id": "d",
+    "extensions": "d D di DI dpp DPP",
+    "syntaxGrammar": "d/d.tmLanguage.json",
+    "languageServer": "",
+    "name": "D Files (.d, .di & .dpp)",
+    "icon": "d/d.png",
+    "mimeType": "text/x-ext-d",
+    "debugger": false
+  },
+  {
+    "id": "dart",
+    "extensions": "dart DART",
+    "syntaxGrammar": "dart/dart.tmLanguage.json",
+    "languageServer": "",
+    "name": "Dart Files (.dart)",
+    "icon": "dart/dart.png",
+    "mimeType": "text/x-ext-dart",
+    "debugger": false
+  },
+  {
+    "id": "ex",
+    "extensions": "ex EX exs EXS",
+    "syntaxGrammar": "elixir/elixir.tmLanguage.json",
+    "languageServer": "",
+    "name": "Elixir Files (.ex & .exs)",
+    "icon": "elixir/ex.png",
+    "mimeType": "text/x-ext-ex",
+    "debugger": false
+  },
+  {
+    "id": "elm",
+    "extensions": "elm ELM",
+    "syntaxGrammar": "elm/elm.tmLanguage.json",
+    "languageServer": "",
+    "name": "Elm Files (.elm)",
+    "icon": "elm/elm.png",
+    "mimeType": "text/x-ext-elm",
+    "debugger": false
+  },
+  {
+    "id": "db",
+    "extensions": "",
+    "syntaxGrammar": "epics/db.tmLanguage.json",
+    "languageServer": "",
+    "name": "Epic Database Files (.db) - Conflict with ndjson db files",
+    "icon": "",
+    "mimeType": "text/x-ext-db",
+    "debugger": false
+  },
+  {
+    "id": "dbd",
+    "extensions": "dbd DBD",
+    "syntaxGrammar": "epics/dbd.tmLanguage.json",
+    "languageServer": "",
+    "name": "Epic Database Definition Files (.dbd)",
+    "icon": "",
+    "mimeType": "text/x-ext-db",
+    "debugger": false
+  },
+  {
+    "id": "proto",
+    "extensions": "proto PROTO",
+    "syntaxGrammar": "epics/proto.tmLanguage.json",
+    "languageServer": "",
+    "name": "Epic Streamdevice Protoype Files (.proto)",
+    "icon": "",
+    "mimeType": "text/x-ext-proto",
+    "debugger": false
+  },
+  {
+    "id": "sub",
+    "extensions": "sub SUB subs SUBS substitutions SUBSTITUTIONS",
+    "syntaxGrammar": "epics/sub.tmLanguage.json",
+    "languageServer": "",
+    "name": "Epic Substitutions Files (.sub, .subs, .substitutions)",
+    "icon": "",
+    "mimeType": "text/x-ext-sub",
+    "debugger": false
+  },
+  {
+    "id": "erl",
+    "extensions": "erl ERL hrl HRL",
+    "syntaxGrammar": "erlang/erlang.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Erlang Files (.erl & .hrl)",
+    "icon": "erlang/erl.png",
+    "mimeType": "text/x-ext-erl",
+    "debugger": false
+  },
+  {
+    "id": "fs",
+    "extensions": "fs FS fsi FSI fsx FSX fsscript FSSCRIPT",
+    "syntaxGrammar": "fsharp/fsharp.tmLanguage.json",
+    "languageServer": "",
+    "name": "F# Files (.fs, .fsi, .fsx & .fsscript)",
+    "icon": "fsharp/fs.png",
+    "mimeType": "text/x-ext-fs",
+    "debugger": false
+  },
+  {
+    "id": "forth",
+    "extensions": "frt FRT fth FTH 4th 4TH forth FORTH",
+    "syntaxGrammar": "forth/forth.tmLanguage.json",
+    "languageServer": "",
+    "name": "Forth Files (.frt, .fth, .4th & .forth)",
+    "icon": "",
+    "mimeType": "text/x-ext-forth",
+    "debugger": false
+  },
+  {
+    "id": "f90",
+    "extensions": "f90 F90 f95 F95 f03 F03 f08 F08",
+    "syntaxGrammar": "fortran/fortran.tmLanguage.json",
+    "languageServer": "",
+    "name": "Fortran Files (.f03, .f08, .f90 & .f95)",
+    "icon": "fortran/f90.png",
+    "mimeType": "text/x-ext-fortran",
+    "debugger": false
+  },
+  {
+    "id": "ftl",
+    "extensions": "ftl FTL ftlx FTLX ftlh FTLH",
+    "syntaxGrammar": "freemarker/ftl.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Freemarker Files (.ftl, .ftlx & .ftlh)",
+    "icon": "freemarker/ftl.png",
+    "mimeType": "text/x-ext-ftl",
+    "debugger": false
+  },
+  {
+    "id": "fidl",
+    "extensions": "fidl FIDL",
+    "syntaxGrammar": "fidl/fidl.tmLanguage.json",
+    "languageServer": "",
+    "name": "Fuchsia Files (.fidl)",
+    "icon": "fidl/fidl.png",
+    "mimeType": "text/x-ext-fidl",
+    "debugger": false
+  },
+  {
+    "id": "gspec",
+    "extensions": "gspec GSPEC",
+    "syntaxGrammar": "galen/gspec.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Galen Files (.gspec)",
+    "icon": "galen/gspec.png",
+    "mimeType": "text/x-ext-gspec",
+    "debugger": false
+  },
+  {
+    "id": "gcode",
+    "extensions": "gc GC gcd GCD gcode GCODE g00 G00 nc NC ncc NCC ssb SSB",
+    "syntaxGrammar": "gcode/gcode.tmLanguage.json",
+    "languageServer": "",
+    "name": "GCode Files (.gcode, .gc, .gcd, .g00, .nc, .ncc & ssb)",
+    "icon": "gcode/gcode.png",
+    "mimeType": "text/x-ext-gcode",
+    "debugger": false
+  },
+  {
+    "id": "gitconfig",
+    "extensions": "gitconfig GITCONFIG",
+    "syntaxGrammar": "git/gitconfig.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Git Config Files (.gitconfig)",
+    "icon": "git/git.png",
+    "mimeType": "text/x-ext-gitcofig",
+    "debugger": false
+  },
+  {
+    "id": "gleam",
+    "extensions": "gleam GLEAM",
+    "syntaxGrammar": "gleam/gleam.tmLanguage.json",
+    "languageServer": "",
+    "name": "Gleam Files (.gleam)",
+    "icon": "gleam/gleam.pmg",
+    "mimeType": "text/x-ext-gleam",
+    "debugger": false
+  },
+  {
+    "id": "glsl",
+    "extensions": "comp COMP fshader FSHADER frag FRAG geom GEOM glsl GLSL gs GS gsh GSH gshader GSHADER tesc TESC tese TESE vert VERT vs VS vshader VSHADER",
+    "syntaxGrammar": "glsl/glsl.tmLanguage.xml",
+    "languageServer": "",
+    "name": "GLSL Files (.comp, .fshader, .frag, .geom, .glsl, .gs, .gsh, .gshader, .tesc, .tese, .vert, .vs & .vshader)",
+    "icon": "glsl/glsl.png",
+    "mimeType": "text/x-ext-glsl",
+    "debugger": false
+  },
+  {
+    "id": "go",
+    "extensions": "go GO",
+    "syntaxGrammar": "go/go.tmLanguage.json",
+    "languageServer": "",
+    "name": "Go Files (.go)",
+    "icon": "go/go.png",
+    "mimeType": "text/x-ext-go",
+    "debugger": false
+  },
+  {
+    "id": "gql",
+    "extensions": "prisma PRIMSA graphqls GRAPHQLS graphql GRAPHQL gql GQL",
+    "syntaxGrammar": "graphql/graphql.tmLanguage.json",
+    "languageServer": "",
+    "name": "GraphQL Files (.gql, .graphql, .graphqls & .prisma)",
+    "icon": "graphql/gql.png",
+    "mimeType": "text/x-ext-gql",
+    "debugger": false
+  },
+  {
+    "id": "dot",
+    "extensions": "dot DOT",
+    "syntaxGrammar": "graphviz/graphviz.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Graphviz Files (.dot)",
+    "icon": "graphviz/dot.png",
+    "mimeType": "text/x-ext-dot",
+    "debugger": false
+  },
+  {
+    "id": "hamlc",
+    "extensions": "hamlc HAMLC",
+    "syntaxGrammar": "haml/coffeeHaml.tmLanguage.json",
+    "languageServer": "",
+    "name": "HAML Coffee Files (.hamlc)",
+    "icon": "haml/haml.png",
+    "mimeType": "text/x-ext-hamlc",
+    "debugger": false
+  },
+  {
+    "id": "haml",
+    "extensions": "haml HAML inky-haml INKY-HAML",
+    "syntaxGrammar": "haml/rubyHaml.tmLanguage.json",
+    "languageServer": "",
+    "name": "HAML Ruby Files (.haml & .inky-haml)",
+    "icon": "haml/haml.png",
+    "mimeType": "text/x-ext-haml",
+    "debugger": false
+  },
+  {
+    "id": "hbs",
+    "extensions": "handlebars HANDLEBARS hbs HBS hjs HJS",
+    "syntaxGrammar": "handlebars/handlebars.tmLanguage.json",
+    "languageServer": "",
+    "name": "Handlebar Files (.handlebars, .hbs & .hjs)",
+    "icon": "handlebars/handlebars.png",
+    "mimeType": "text/x-ext-hbs",
+    "debugger": false
+  },
+  {
+    "id": "hs",
+    "extensions": "hs HS hs-boot HS-BOOT hsig HSIG",
+    "syntaxGrammar": "haskell/haskell.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Haskell Files (.hs, .hs-boot & .hsig)",
+    "icon": "haskell/hs.png",
+    "mimeType": "text/x-ext-hs",
+    "debugger": false
+  },
+  {
+    "id": "hx",
+    "extensions": "hx HX dump DUMP",
+    "syntaxGrammar": "haxe/haxe.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Haxe Files (.hx & .dump)",
+    "icon": "haxe/hx.png",
+    "mimeType": "text/x-ext-hx",
+    "debugger": false
+  },
+  {
+    "id": "hcl",
+    "extensions": "hcl HCL",
+    "syntaxGrammar": "hashicorp/hcl.tmLanguage.json",
+    "languageServer": "",
+    "name": "Hashicorp HCL Files (.hcl)",
+    "icon": "hashicorp/hcl.png",
+    "mimeType": "text/x-ext-hcl",
+    "debugger": false
+  },
+  {
+    "id": "sentinel",
+    "extensions": "sentinel SENTINEL",
+    "syntaxGrammar": "hashicorp/sentinel.tmLanguage.json",
+    "languageServer": "",
+    "name": "Hashicorp Sentinel Files (.sentinel)",
+    "icon": "hashicorp/hcl.png",
+    "mimeType": "text/x-ext-sentinel",
+    "debugger": false
+  },
+  {
+    "id": "tf",
+    "extensions": "tf TF tfvars TFVARS",
+    "syntaxGrammar": "hashicorp/terraform.tmLanguage.json",
+    "languageServer": "",
+    "name": "Hashicorp TerraForm Files (.tf & .tfvars)",
+    "icon": "hashicorp/tf.png",
+    "mimeType": "text/x-ext-tf",
+    "debugger": false
+  },
+  {
+    "id": "hjson",
+    "extensions": "hjson HJSON",
+    "syntaxGrammar": "hjson/hjson.tmLanguage.xml",
+    "languageServer": "",
+    "name": "HJSON Files (.hjson)",
+    "icon": "",
+    "mimeType": "text/x-ext-hjson",
+    "debugger": false
+  },
+  {
+    "id": "hlsl",
+    "extensions": "hlsl HLSL hlsli HLSLI fx FX fxh FXH vsh VSH psh PSH cginc CGINC comput COMPUT",
+    "syntaxGrammar": "hlsl/hlsl.tmLanguage.json",
+    "languageServer": "",
+    "name": "HLSL Files (.cginc, .comput, .fx, .fxh, .hlsl, .hlsli, .psh, & .vsh)",
+    "icon": "hlsl/hlsl.png",
+    "mimeType": "text/x-ext-hlsl",
+    "debugger": false
+  },
+  {
+    "id": "hql",
+    "extensions": "hql HQL",
+    "syntaxGrammar": "hql/hql.tmLanguage.json",
+    "languageServer": "",
+    "name": "HiveQL Files (.hql)",
+    "icon": "",
+    "mimeType": "text/x-ext-hql",
+    "debugger": false
+  },
+  {
+    "id": "http",
+    "extensions": "http HTTP",
+    "syntaxGrammar": "http/http.tmLanguage.json",
+    "languageServer": "",
+    "name": "Http RestClient Files (.http)",
+    "icon": "http/http.png",
+    "mimeType": "text/x-ext-http",
+    "debugger": false
+  },
+  {
+    "id": "jl",
+    "extensions": "jl JL",
+    "syntaxGrammar": "julia/julia.tmLanguage.json",
+    "languageServer": "",
+    "name": "Julia Files (.jl)",
+    "icon": "julia/jl.png",
+    "mimeType": "text/x-ext-jl",
+    "debugger": false
+  },
+  {
+    "id": "tex",
+    "extensions": "tex TEX",
+    "syntaxGrammar": "latex/latex.tmLanguage.json",
+    "languageServer": "",
+    "name": "LaTeX Files (.tex)",
+    "icon": "latex/tex.png",
+    "mimeType": "text/x-ext-tex",
+    "debugger": false
+  },
+  {
+    "id": "lisa",
+    "extensions": "lisa LISA",
+    "syntaxGrammar": "lisa/lisa.tmLanguage.json",
+    "languageServer": "",
+    "name": "Lisa Files (.lisa)",
+    "icon": "lisa/lisa.png",
+    "mimeType": "text/x-ext-lisa",
+    "debugger": false
+  },
+  {
+    "id": "lisp",
+    "extensions": "lisp LISP lsp LSP asd ASD asdf ASDF cl CL ros ROS",
+    "syntaxGrammar": "lisp/lisp.tmLanguage.xml",
+    "languageServer": "",
+    "name": "LISP Files (.asd, .asdf, .cl, .lisp, .lsp & .ros)",
+    "icon": "lisp/lisp.png",
+    "mimeType": "text/x-ext-lisp",
+    "debugger": false
+  },
+  {
+    "id": "lsc",
+    "extensions": "lsc LSC",
+    "syntaxGrammar": "livescript/livescript.tmLanguage.json",
+    "languageServer": "",
+    "name": "LiveScript Files (.lsc)",
+    "icon": "livescript/livescript.png",
+    "mimeType": "text/x-ext-lsc",
+    "debugger": false
+  },
+  {
+    "id": "llvm",
+    "extensions": "ll LL",
+    "syntaxGrammar": "llvm/llvm.tmLanguage.xml",
+    "languageServer": "",
+    "name": "LLVM Files (.ll)",
+    "icon": "",
+    "mimeType": "text/x-ext-llvm",
+    "debugger": false
+  },
+  {
+    "id": "log",
+    "extensions": "log LOG",
+    "syntaxGrammar": "log/log.tmLanguage.json",
+    "languageServer": "",
+    "name": "LOG Files (.log)",
+    "icon": "log/log.png",
+    "mimeType": "text/x-ext-log",
+    "debugger": false
+  },
+  {
+    "id": "lol",
+    "extensions": "lol LOL",
+    "syntaxGrammar": "lolcode/lolcode.tmLanguage.xml",
+    "languageServer": "",
+    "name": "LOLCode Files (.lol)",
+    "icon": "lolcode/lol.png",
+    "mimeType": "text/x-ext-lol",
+    "debugger": false
+  },
+  {
+    "id": "lua",
+    "extensions": "lua LUA",
+    "syntaxGrammar": "lua/lua.tmLanguage.json",
+    "languageServer": "",
+    "name": "Lua Files (.lua)",
+    "icon": "lua/lua.png",
+    "mimeType": "text/x-ext-lua",
+    "debugger": false
+  },
+  {
+    "id": "md",
+    "extensions": "md MD markdown MARKDOWN",
+    "syntaxGrammar": "markdown/markdown.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Markdown Files (.markdown & .md)",
+    "icon": "markdown/md.png",
+    "mimeType": "text/x-ext-md",
+    "debugger": false
+  },
+  {
+    "id": "ndjson",
+    "extensions": "db DB ndjson NDJSON jsonl JSONL njson NJSON",
+    "syntaxGrammar": "ndjson/ndjson.tmLanguage.json",
+    "languageServer": "",
+    "name": "NDJSON (.db, .ndjson, .jsonl & .njson)",
+    "icon": "",
+    "mimeType": "text/x-ext-ndjson",
+    "debugger": false
+  },
+  {
+    "id": "nim",
+    "extensions": "nim NIM nims NIMS nim.cfg NIM.CFG",
+    "syntaxGrammar": "nim/nim.tmLanguage.json",
+    "languageServer": "",
+    "name": "Nim Files (.nim, .nims & .nim.cfg)",
+    "icon": "nim/nim.png",
+    "mimeType": "text/x-ext-nim",
+    "debugger": false
+  },
+  {
+    "id": "nix",
+    "extensions": "nix NIX",
+    "syntaxGrammar": "nix/nix.tmLanguage.json",
+    "languageServer": "",
+    "name": "Nix Files (.nix)",
+    "icon": "nix/nix.png",
+    "mimeType": "text/x-ext-nix",
+    "debugger": false
+  },
+  {
+    "id": "m",
+    "extensions": "m M",
+    "syntaxGrammar": "objective-c/objective-c.tmLanguage.json",
+    "languageServer": "",
+    "name": "Objective-C Files (.m)",
+    "icon": "objective-c/m.png",
+    "mimeType": "text/x-ext-m",
+    "debugger": false
+  },
+  {
+    "id": "mm",
+    "extensions": "mm MM",
+    "syntaxGrammar": "objective-c/objective-cpp.tmLanguage.json",
+    "languageServer": "",
+    "name": "Objective-C++ Files (.mm)",
+    "icon": "objective-c/mm.png",
+    "mimeType": "text/x-ext-mm",
+    "debugger": false
+  },
+  {
+    "id": "ml",
+    "extensions": "ml ML mli MLI",
+    "syntaxGrammar": "ocaml/ocaml.tmLanguage.json",
+    "languageServer": "",
+    "name": "OCaml Files (.ml & .mli)",
+    "icon": "ocaml/ml.png",
+    "mimeType": "text/x-ext-ml",
+    "debugger": false
+  },
+  {
+    "id": "odata",
+    "extensions": "odata ODATA",
+    "syntaxGrammar": "odata/odata.tmLanguage.json",
+    "languageServer": "",
+    "name": "OData Files (.odata)",
+    "icon": "odata/odata.png",
+    "mimeType": "text/x-ext-odata",
+    "debugger": false
+  },
+  {
+    "id": "qasm",
+    "extensions": "qasm QASM inc INC",
+    "syntaxGrammar": "openqasm/openqasm.tmLanguage.json",
+    "languageServer": "",
+    "name": "OpenQASM (.qasm & .inc)",
+    "icon": "",
+    "mimeType": "text/x-ext-qasm",
+    "debugger": false
+  },
+  {
+    "id": "org",
+    "extensions": "org ORG",
+    "syntaxGrammar": "org/org.tmLanguage.json",
+    "languageServer": "",
+    "name": "Org Mode Files (.org)",
+    "icon": "org/org.png",
+    "mimeType": "text/x-ext-org",
+    "debugger": false
+  },
+  {
+    "id": "scad",
+    "extensions": "scad SCAD",
+    "syntaxGrammar": "openscad/scad.tmLanguage.xml",
+    "languageServer": "",
+    "name": "OpenSCAD Files (.scad)",
+    "icon": "",
+    "mimeType": "text/x-ext-scad",
+    "debugger": false
+  },
+  {
+    "id": "pl",
+    "extensions": "pl PL pm PM pod POD t T psgi PSGI",
+    "syntaxGrammar": "perl/perl.tmLanguage.json",
+    "languageServer": "",
+    "name": "Perl Files (.pl, .pm, .pod, .psgi & .t)",
+    "icon": "perl/pl.png",
+    "mimeType": "text/x-ext-pl",
+    "debugger": false
+  },
+  {
+    "id": "pl6",
+    "extensions": "p6 P6 pl6 PL6 pm6 PM6 nqp NQP",
+    "syntaxGrammar": "perl6/perl6.tmLanguage.json",
+    "languageServer": "",
+    "name": "Perl6 Files (.nqp, .p6, .pl6 & .pm6)",
+    "icon": "perl6/pl6.png",
+    "mimeType": "text/x-ext-pl6",
+    "debugger": false
+  },
+  {
+    "id": "ps1",
+    "extensions": "ps1 PS1 psd1 PSD1 psm1 PSM1 psrc PSRC pssc PSSC",
+    "syntaxGrammar": "powershell/powershell.tmLanguage.json",
+    "languageServer": "",
+    "name": "Powershell Files (.ps1, .psd1, .psm1, .psrc & .pssc)",
+    "icon": "powershell/ps1.png",
+    "mimeType": "text/x-ext-ps1",
+    "debugger": false
+  },
+  {
+    "id": "purs",
+    "extensions": "purs PURS",
+    "syntaxGrammar": "purescript/purs.tmLanguage.json",
+    "languageServer": "",
+    "name": "PureScript Files (.purs)",
+    "icon": "purescript/purs.png",
+    "mimeType": "text/x-ext-purescript",
+    "debugger": false
+  },
+  {
+    "id": "py",
+    "extensions": "gyp GYP gypi GYPI ipy IPY py PY pyi PYI pyw PYW rpy RPY",
+    "syntaxGrammar": "python/python.tmLanguage.json",
+    "languageServer": "",
+    "name": "Python Files (.gyp, .gypi, .ipy, .py, .pyi, .pyw & .rpy)",
+    "icon": "python/py.png",
+    "mimeType": "text/x-ext-py",
+    "debugger": false
+  },
+  {
+    "id": "qs",
+    "extensions": "qs QS",
+    "syntaxGrammar": "qsharp/qsharp.tmLanguage.json",
+    "languageServer": "",
+    "name": "Q# Files (.qs)",
+    "icon": "qsharp/qs.png",
+    "mimeType": "text/x-ext-qs",
+    "debugger": false
+  },
+  {
+    "id": "r",
+    "extensions": "r R Rprofile s S",
+    "syntaxGrammar": "r/r.tmLanguage.xml",
+    "languageServer": "",
+    "name": "R Files (.r, .Rprofile & .s)",
+    "icon": "r/r.png",
+    "mimeType": "text/x-ext-r",
+    "debugger": false
+  },
+  {
+    "id": "cshtml",
+    "extensions": "cshtml CSHTML",
+    "syntaxGrammar": "razor/cshtml.tmLanguage.json",
+    "languageServer": "",
+    "name": "Razor Files (.cshtml)",
+    "icon": "razor/cshtml.png",
+    "mimeType": "text/x-ext-cshtml",
+    "debugger": false
+  },
+  {
+    "id": "re",
+    "extensions": "re RE rei REI",
+    "syntaxGrammar": "reasonml/reasonml.tmLanguage.json",
+    "languageServer": "",
+    "name": "ReasonML Files (.re & .rei)",
+    "icon": "reasonml/re.png",
+    "mimeType": "text/x-ext-re",
+    "debugger": false
+  },
+  {
+    "id": "opam",
+    "extensions": "opam OPAM",
+    "syntaxGrammar": "reasonml/opam.tmLanguage.json",
+    "languageServer": "",
+    "name": "ReasonML Opam Files (.opam)",
+    "icon": "reasonml/re.png",
+    "mimeType": "text/x-ext-opam",
+    "debugger": false
+  },
+  {
+    "id": "res",
+    "extensions": "res RES resi RESI",
+    "syntaxGrammar": "rescript/rescript.tmLanguage.json",
+    "languageServer": "",
+    "name": "ReSript Files (.res & .resi)",
+    "icon": "rescript/rescript.png",
+    "mimeType": "text/x-ext-res",
+    "debugger": false
+  },
+  {
+    "id": "rho",
+    "extensions": "rho RHO",
+    "syntaxGrammar": "rholang/rho.tmLanguage.json",
+    "languageServer": "",
+    "name": "Rholang Files (.rho)",
+    "icon": "",
+    "mimeType": "text/x-ext-rho",
+    "debugger": false
+  },
+  {
+    "id": "rb",
+    "extensions": "rb RB rbx RBX rjs RJX gemspec GEMSPEC rake RAKE ru RU erb ERB podspec PODSPEC rbi RBI",
+    "syntaxGrammar": "ruby/ruby.tmLanguage.json",
+    "languageServer": "",
+    "name": "Ruby Files (.erb, .gemspec, .podspec, .rake, .rb, .rbi, .rbx, .rjs & .ru)",
+    "icon": "ruby/rb.png",
+    "mimeType": "text/x-ext-rb",
+    "debugger": false
+  },
+  {
+    "id": "rs",
+    "extensions": "rs RS",
+    "syntaxGrammar": "rust/rust.tmLanguage.json",
+    "languageServer": "",
+    "name": "Rust Files (.rs)",
+    "icon": "rust/rs.png",
+    "mimeType": "text/x-ext-rs",
+    "debugger": false
+  },
+  {
+    "id": "salt",
+    "extensions": "salt SALT",
+    "syntaxGrammar": "salt/salt.tmLanguage.json",
+    "languageServer": "",
+    "name": "Salt Files (.salt)",
+    "icon": "",
+    "mimeType": "text/x-ext-salt",
+    "debugger": false
+  },
+  {
+    "id": "sls",
+    "extensions": "sls SLS",
+    "syntaxGrammar": "saltstack/saltstack.tmLanguage.json",
+    "languageServer": "",
+    "name": "SaltStack Files (.sls)",
+    "icon": "saltstack/sls.png",
+    "mimeType": "text/x-ext-sls",
+    "debugger": false
+  },
+  {
+    "id": "abap",
+    "extensions": "abap ABAP",
+    "syntaxGrammar": "abap/abap.tmLanguage.xml",
+    "languageServer": "",
+    "name": "SAP ABAP Files (.abap)",
+    "icon": "",
+    "mimeType": "text/x-ext-abap",
+    "debugger": false
+  },
+  {
+    "id": "sass",
+    "extensions": "sass SASS",
+    "syntaxGrammar": "sass/sass.tmLanguage.json",
+    "languageServer": "",
+    "name": "SASS Files (.sass)",
+    "icon": "sass/sass.png",
+    "mimeType": "text/x-ext-sass",
+    "debugger": false
+  },
+  {
+    "id": "scala",
+    "extensions": "sbt SBT scala SCALA",
+    "syntaxGrammar": "scala/scala.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Scala Files (.sbt & .scala)",
+    "icon": "scala/scala.png",
+    "mimeType": "text/x-ext-scala",
+    "debugger": false
+  },
+  {
+    "id": "scm",
+    "extensions": "rkt RKT sch SCH scm SCM",
+    "syntaxGrammar": "scheme/scheme.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Scheme Files (.rkt, .sch & .scm)",
+    "icon": "",
+    "mimeType": "text/x-ext-scm",
+    "debugger": false
+  },
+  {
+    "id": "ss",
+    "extensions": "ss SS",
+    "syntaxGrammar": "silverstripe/silverstripe.tmLanguage.json",
+    "languageServer": "",
+    "name": "SilverStripe Files (.ss)",
+    "icon": "silverstripe/ss.png",
+    "mimeType": "text/x-ext-ss",
+    "debugger": false
+  },
+  {
+    "id": "st",
+    "extensions": "st ST",
+    "syntaxGrammar": "smalltalk/smalltalk.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Smalltalk Files (.st)",
+    "icon": "",
+    "mimeType": "text/x-ext-st",
+    "debugger": false
+  },
+  {
+    "id": "snort",
+    "extensions": "snort SNORT rules RULES",
+    "syntaxGrammar": "snort/snort.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Snort Infosec Files (.snort & .rules)",
+    "icon": "snort/rules.png",
+    "mimeType": "text/x-ext-snort",
+    "debugger": false
+  },
+  {
+    "id": "sol",
+    "extensions": "sol SOL",
+    "syntaxGrammar": "solidity/solidity.tmLanguage.json",
+    "languageServer": "",
+    "name": "Solidity Files (.sol)",
+    "icon": "solidity/sol.png",
+    "mimeType": "text/x-ext-sol",
+    "debugger": false
+  },
+  {
+    "id": "swift",
+    "extensions": "swift SWIFT",
+    "syntaxGrammar": "swift/swift.tmLanguage.json",
+    "languageServer": "",
+    "name": "Swift Files (.swift)",
+    "icon": "swift/swift.png",
+    "mimeType": "text/x-ext-swift",
+    "debugger": false
+  },
+  {
+    "id": "tcl",
+    "extensions": "tcl TCL",
+    "syntaxGrammar": "tcl/tcl.tmLanguage.xml",
+    "languageServer": "",
+    "name": "TCL Files (.tcl)",
+    "icon": "tcl/tcl.png",
+    "mimeType": "text/x-ext-tcl",
+    "debugger": false
+  },
+  {
+    "id": "ltx",
+    "extensions": "bbx BBX cbx CBX cls CLS ltx LTX sty STY",
+    "syntaxGrammar": "tex/tex.tmLanguage.json",
+    "languageServer": "",
+    "name": "TeX Files (.bbx, .cbx, .cls, .ltx & .sty)",
+    "icon": "tex/tex.png",
+    "mimeType": "text/x-ext-ltx",
+    "debugger": false
+  },
+  {
+    "id": "toit",
+    "extensions": "toit TOIT",
+    "syntaxGrammar": "toit/toit.tmLanguage.json",
+    "languageServer": "",
+    "name": "Toit (IoT) Files (.toit)",
+    "icon": "toit/toit.png",
+    "mimeType": "text/x-ext-toit",
+    "debugger": false
+  },
+  {
+    "id": "toml",
+    "extensions": "toml TOML",
+    "syntaxGrammar": "toml/toml.tmLanguage.json",
+    "languageServer": "",
+    "name": "Toml Files (.toml)",
+    "icon": "toml/toml.png",
+    "mimeType": "text/x-ext-toml",
+    "debugger": false
+  },
+  {
+    "id": "shell",
+    "extensions": "sh SH bash BASH bashrc BASHRC bash_aliases BASH_ALIASES bash_profile BASH_PROFILE bash_login BASH_LOGIN ebuild EBUILD install INSTALL profile PROFILE bash_logout BASH_LOGOUT zsh ZSH zshrc ZSHRC zprofile ZPROFILE zlogin ZLOGIN zlogout ZLOGOUT zshenv ZSHENV zsh-theme ZSH-THEME ksh KSH csh CSH cshrc CSHRC tcshrc TCSHRC yashrc YASHRC yash_profile YASH_PROFILE",
+    "syntaxGrammar": "shell/shell.tmLanguage.json",
+    "languageServer": "",
+    "name": "Unix Shell Files (.bash, .bashrc, .bash_aliases, .bash_profile, .bash_login, .bash_logout, .csh, .cshrc, .ebuild, .install, .ksh, .profile, .sh, .tcshrc, .yash_profile, .yashrc, .zlogin, .zlogout, .zprofile, .zsh, .zsh-theme, .zshenv & .zshrc)",
+    "icon": "shell/sh.png",
+    "mimeType": "text/x-ext-shell",
+    "debugger": false
+  },
+  {
+    "id": "v",
+    "extensions": "v V vh VH vsh VSH",
+    "syntaxGrammar": "v/v.tmLanguage.json",
+    "languageServer": "",
+    "name": "V Files (.v, .vh & .vsh)",
+    "icon": "v/v.png",
+    "mimeType": "text/x-ext-v",
+    "debugger": false
+  },
+  {
+    "id": "vb",
+    "extensions": "bas BAS vb VB vbs VBS",
+    "syntaxGrammar": "vb/vb.tmLanguage.json",
+    "languageServer": "",
+    "name": "Visual Basic Files (.bas, .vb & .vbs)",
+    "icon": "vb/vb.png",
+    "mimeType": "text/x-ext-vb",
+    "debugger": false
+  },
+  {
+    "id": "vue",
+    "extensions": "vue",
+    "syntaxGrammar": "vue/vue.tmLanguage.json",
+    "languageServer": "",
+    "name": "Vuejs Files (.vue)",
+    "icon": "vue/vue.png",
+    "mimeType": "text/x-ext-vue",
+    "debugger": false
+  },
+  {
+    "id": "wast",
+    "extensions": "wast WAST wat WAT",
+    "syntaxGrammar": "webassembly/webassembly.tmLanguage.json",
+    "languageServer": "",
+    "name": "WebAssembly Files (.wast & .wat)",
+    "icon": "webassembly/wast.png",
+    "mimeType": "text/x-ext-wast",
+    "debugger": false
+  },
+  {
+    "id": "reg",
+    "extensions": "reg REG",
+    "syntaxGrammar": "reg/reg.tmLanguage.xml",
+    "languageServer": "",
+    "name": "Windows Registry Files (.reg)",
+    "icon": "reg/reg.png",
+    "mimeType": "text/x-ext-reg",
+    "debugger": false
+  },
+  {
+    "id": "yara",
+    "extensions": "yar YAR yara YARA",
+    "syntaxGrammar": "yara/yara.tmLanguage.json",
+    "languageServer": "",
+    "name": "YARA Files (.yar & .yara)",
+    "icon": "",
+    "mimeType": "text/x-ext-yara",
+    "debugger": false
+  },
+  {
+    "id": "zig",
+    "extensions": "zig ZIG",
+    "syntaxGrammar": "zig/zig.tmLanguage.json",
+    "languageServer": "zls",
+    "name": "ZIG Files (.zig)",
+    "icon": "zig/zig.png",
+    "mimeType": "text/x-ext-zig",
+    "debugger": false
+  }
+]
