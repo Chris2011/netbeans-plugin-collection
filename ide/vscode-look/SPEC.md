@@ -440,7 +440,8 @@ Die Liste erscheint ab zwei Repositories (wie VS Code).
   dunkel, hell) und einem Demo-Projekt (Kopie der Quellen als Maven-Projekt mit eigenem Git-Repo und Änderungen).
   `DemoScenario` malt die Fenster offscreen (die IDE darf hinter anderen Fenstern liegen) nach `docs/media`:
   PNGs und langsame GIFs (Bildfolge mit Haltezeiten). Ein Video (MP4) bräuchte einen Encoder wie ffmpeg; nicht
-  eingebaut.
+  eingebaut. `DemoFeatures` nimmt die übrigen Funktionen auf, der Quick Editor sich selbst (`QuickEditorDemo`). Einzelne
+  Aufnahmen: `-PdemoStages=install,features -PdemoOnly=terminal,menus`.
 
 ## 2m. Runde: Explorer wie NetBeans, getrennte Fenster, Options überall
 
@@ -705,7 +706,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   - Vorgabe des Nutzers: sprachunabhängig, Tree-sitter statt Reflection oder Kernmodule, JDK 17, keine Bindung eines
     einzelnen Entwicklers. Daher `io.github.tree-sitter:ktreesitter-jvm` (offiziell, MIT, Java-17-Bytecode). Das offizielle
     `jtreesitter` braucht JDK 22, `tree-sitter-ng` stammt von einem Einzelnen.
-  - 29 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars`, Commits und Lizenzen in
+  - 34 Grammatiken aus den Organisationen `tree-sitter` und `tree-sitter-grammars` (PowerShell: Runde 2zs), Commits und Lizenzen in
     `grammars/grammars.txt`, gebaut mit `grammars/build.py`. HTML, Vue und Svelte zeigen auch Skript und Style darin.
   - Je Sprache nur eine Abfrage (`structure/queries/<sprache>.scm`); der Java-Code kennt keine Sprache.
   - Andere Dateitypen: NetBeans' **öffentliche** Schnittstelle `org.netbeans.spi.lsp.StructureProvider`, die u. a. PHP, JS,
@@ -718,6 +719,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   CSS in SCSS/Sass/Less/Stylus, Map in CSS, JS und Tests in TypeScript, Angular-Teile in der Komponente, Lockfiles von
   Composer, Cargo, Go, Python, Ruby, `mvnw` in `pom.xml`, `gradlew` in `build.gradle`, `.env.*` in `.env` und mehr. Die Regeln
   stehen als Text in den Optionen. Select in Projects/Files findet auch verschachtelte Dateien.
+  Behoben: Beim Löschen einer verschachtelten Datei warf NetBeans eine `NullPointerException`, und sie blieb im Baum stehen.
 - [x] **Graph in Source Control** (`GitGraph`, `GraphView`): Commits mit Spuren für Abzweigungen und Merges, Marken für lokale und
   entfernte Branches und Tags, Zeilen „Outgoing/Incoming Changes“. Klick zeigt die Dateien eines Commits, Doppelklick deren
   Änderung. Kopf: aktueller Commit, Fetch, Pull, Push, Refresh; Auto oder alle Branches. Braucht das installierte `git`.
@@ -801,6 +803,9 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
   Grenzen: Beim erneuten Öffnen gilt wieder der Typ der Datei. Fenster, die NetBeans für den Dateityp hat (Navigator,
   Vorschau von Markdown), bleiben die des Dateityps.
   Die Statusleiste zeigt Name und Typ, z. B. „Java (text/x-java)“.
+  Vor jedem Namen steht das Icon, das Dateien des Typs haben (`FileIcons.of(String)`): über eine Endung des Typs
+  (`FileUtil.getMIMETypeExtensions`), sonst das beim Typ angemeldete (`Loaders/<Typ>/Factories`, `iconBase`). Typen ohne
+  eigenes Icon bleiben leer. Die Icons kommen im Hintergrund, nur für die sichtbaren Zeilen.
   Behoben: Wechsel mit dem Cursor weit hinten (z. B. Java → C++) warf `BadLocationException` in NetBeans'
   Zeilen-Highlighting: für einen Augenblick hat der Editor ein leeres Dokument. Der Cursor steht dabei jetzt auf 0 und kommt
   danach zurück. Ein Typ ohne eigenes Kit (C++ ohne sein Modul) bekommt NetBeans' Plain-Kit
@@ -1094,6 +1099,7 @@ Entscheidung des Nutzers: erst alles mit öffentlichen APIs; gepatchte Kernmodul
 - [x] **Seite eines Plugins** (`PluginPage`) im Editorbereich des Fensters, zu dem der Bereich gehört; ein Tab für alle. Kopf
   mit Name, Version, Autor, Kategorie, Zustand, Downloads und Install oder Update, Disable/Enable, Delete; darunter
   Beschreibung und Details mit Links. Enter in der Liste öffnet sie auch. Der Fokus bleibt in der Liste.
+  Eine lange Kurzbeschreibung wird abgeschnitten; vorher machte sie die Seite so breit, dass die Seitenleiste schmal wurde.
 - [x] Beschreibungen kommen aus dem Netz: Übrig bleiben Text, einfache Formatierung und http(s)-Links. Swings HTML-Ansicht
   würde sonst Klassen aus `<object>` erzeugen und fremde Bilder laden.
 
@@ -1151,6 +1157,9 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [x] **Navigator und „Go to Symbol in Editor“** finden wie die Palette (`Fuzzy`): Die Buchstaben müssen in ihrer Reihenfolge
   vorkommen, „bs“ findet `baseSize`. Die Reihenfolge der Knoten bleibt; ausgewählt ist der beste Treffer, der Text am Stück zählt
   mehr als verstreute Buchstaben.
+- [x] **Immer ist eine Zeile ausgewählt**, wie in der Palette: ohne Text die erste, auch in NetBeans' eigenem Panel, sobald das Feld den
+  Fokus hat (oder das Element am Cursor, wenn NetBeans es dort gewählt hat); mit Text der beste Treffer, auch in inneren Klassen. Enter
+  springt hin, Pfeile und Bild auf/ab wandern von dort weiter. Die Zeile hat dabei die Farbe der Auswahl in der Palette.
 - [x] **Getroffene Buchstaben** sind fett und in der Farbe der Palette (`FilteredNode.mark`), nur im Namen, nicht im Typ dahinter.
   Durchgestrichenes und Farben von NetBeans bleiben.
 
@@ -1167,6 +1176,8 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
   in Sprachen ohne Klammern (Python, YAML, HTML, Markdown …) alles, was nach seiner ersten Zeile weitergeht. Je Zeile eines.
 - [x] **Code Completion** (Strg+Leertaste, `structure.Words`): Symbole der Datei mit Parametern und Typ, Schlüsselwörter der
   Sprache, alle Wörter der Datei. Sucht wie die Palette, „bs“ findet `baseSize`.
+  Die Icons sind die der Vorschlagsliste in der IDE (Klasse, Methode, Feld …). Die für Schlüsselwörter liegen in den Modulen von
+  Java, JavaScript und PHP; `QuickEditorSetup` kopiert sie mit. Was dort keines hat, z. B. Überschriften, bleibt ohne.
 - [x] **Tippen** (`QuickTyping`): zweite Klammer und Anführungszeichen, Einrücken nach `{`, `(`, `[` und in Python und YAML nach `:`.
 - [x] **Kontextmenü** mit Bearbeiten, Suchen, Kommentar und Folding; das der IDE besteht aus Aktionen ihrer Fenster und Projekte.
 - [x] **Startzeit**: Einstellungen und Schrift laden neben dem Fenster. Das Klassenarchiv dazu siehe Runde 2zr.
@@ -1187,6 +1198,40 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [x] **Höchstens 3 Sekunden bis zum Fenster**: Ohne Klassenarchiv dauerte der erste Start 13 bis 29 Sekunden. Die IDE schreibt es jetzt selbst,
   zehn Sekunden nach ihrem Start und einmal je Version von Plugin, NetBeans und Java (`QuickEditorSetup.train`): Der Editor startet
   dafür einmal unsichtbar neben dem Bildschirm (`QuickTraining`). Gemessen danach: meist 1,5 Sekunden, unter Last bis 2,8.
+
+## 2zs. Runde: PowerShell
+
+- [x] `.ps1`, `.psm1` und `.psd1` haben Farben, Folding, Outline und Wortvorschläge, im Explorer ihre Funktionen und Klassen.
+- [x] Die Grammatik kommt von `airbus-cert/tree-sitter-powershell` (MIT), vom Nutzer erlaubt: Die beiden Organisationen haben keine,
+  und die von Microsoft ist seit 2019 unfertig.
+- Die Grammatik kennt `10mb`, aber nicht `10MB`; `Grammar.parse` gibt ihr die Einheit deshalb klein. Ein Pfad ohne Anführungszeichen
+  nach einer Variable (`Import-Module $PSScriptRoot\Utility.psm1`) ist für sie ein Fehler: Die Farben fehlen dann nur in dieser Zeile.
+
+## 2zt. Runde: Properties, CSV, Git-Attribute und Diffs
+
+- [x] `.properties`, `.csv`/`.tsv`, `.gitattributes` und `.diff`/`.patch` haben Farben und eine Outline: Schlüssel, Spalten der Kopfzeile,
+  Muster, Dateien mit ihren Stellen. Diffs lassen sich je Datei und Stelle falten; Hinzugefügtes und Entferntes hat die Farben von VS Code.
+- [x] Alle vier Grammatiken kommen aus `tree-sitter-grammars` (MIT). CSV und Git-Attribute vom letzten Commit: Die Fassungen von Anfang 2024
+  lesen Leerzeichen in Feldern und eine letzte Zeile ohne Umbruch nicht.
+- Die CSV-Grammatik kennt nur Kommas. `Grammar.parse` tauscht ihr Tab und Semikolon dagegen; welches Zeichen trennt, zeigt die Kopfzeile.
+  Farben haben nur Zahlen, `true` und `false`, nicht die Spalten.
+
+## 2zu. Runde: Unbenannte Dateien
+
+- [x] **File › New Untitled File** (Strg+Alt+N; Strg+N ist NetBeans' New File) öffnet sofort einen leeren Editor „Untitled-1“ im Fenster,
+  in dem man ist, ohne Assistenten (`NewUntitledFile`, `UntitledFile`).
+- [x] **Der Text bleibt von selbst** (`UntitledEditor`): Eine halbe Sekunde nach jeder Änderung und beim Beenden liegt er im Ordner
+  `untitled` des Benutzerverzeichnisses. Nicht im Temp- oder Cache-Ordner: Die leeren andere. Die Datei gilt nie als geändert, NetBeans
+  fragt beim Beenden nicht. Nach dem Start ist sie wieder offen, auch wenn NetBeans abgestürzt war. Formatieren beim Speichern läuft dabei nicht.
+- [x] **Sprache aus dem Text** (`LanguageGuess`): Aus Merkmalen wie `package …;` oder `def …:` ergibt sich ein Dateiname, dessen Typ
+  NetBeans nennt. Beim Tippen zählt die angefangene Zeile noch nicht. Lieber keine als eine falsche. Einmal erkannt oder in „Select Language
+  Mode“ gewählt, bleibt sie, auch nach einem Neustart.
+- [x] **Speichern** (Strg+S, Save As) fragt nach einer Datei, schlägt die Endung der Sprache vor und öffnet sie; die unbenannte verschwindet.
+- [x] **Schließen** fragt: Save…, Don't Save, Cancel. Eine leere schließt ohne Frage. Danach ist sie gelöscht.
+- [x] **Zeilennummern nach einem Sprachwechsel** (`LanguageMode.frame`): Sie fehlten danach in jeder Datei. Der Editor bekommt seinen Rahmen jetzt
+  neu, wie beim Öffnen (`NbDocument.CustomEditor`).
+- [ ] Grenzen: Outline und Navigator richten sich nach dem Dateinamen und bleiben leer. Was die Sprachmodule nur mit einem Projekt
+  wissen, fehlt wie in jeder Datei außerhalb eines Projekts.
 
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 

@@ -80,7 +80,7 @@ final class TerminalLinkSteps extends E2ESupport {
     }
 
     /** Where the mouse is over the link to {@code target}. */
-    private static Point find(com.jediterm.terminal.ui.TerminalPanel cells, String target) {
+    static Point find(com.jediterm.terminal.ui.TerminalPanel cells, String target) {
         for (int y = 3; y < cells.getHeight(); y += 6) {
             for (int x = 3; x < cells.getWidth(); x += 6) {
                 Point p = new Point(x, y);
@@ -93,7 +93,7 @@ final class TerminalLinkSteps extends E2ESupport {
         return null;
     }
 
-    private static MouseEvent event(com.jediterm.terminal.ui.TerminalPanel cells, int id, Point p, int modifiers, int button) {
+    static MouseEvent event(com.jediterm.terminal.ui.TerminalPanel cells, int id, Point p, int modifiers, int button) {
         return new MouseEvent(cells, id, System.currentTimeMillis(), modifiers, p.x, p.y, button == 0 ? 0 : 1, false, button);
     }
 }

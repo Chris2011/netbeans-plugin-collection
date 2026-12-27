@@ -334,10 +334,20 @@ final class TabSteps extends E2ESupport {
         String errors = onEdt(TabSteps::errors);
         ViewModeSteps.open(ViewModeSteps.longJava());
         JTextComponent e = editor("class Outline");
+        String all = "";
+        for (int i = 0; i < 4 && !all.contains("method399"); i++) { // while NetBeans scans
+            NavigatorView early = onEdt(GoToSymbol::open);
+            all = waitForValue(() -> onEdt(() -> early.probe("")), t -> t.contains("method399"));
+            onEdt(() -> {
+                javax.swing.MenuSelectionManager.defaultManager().clearSelectedPath();
+                return null;
+            });
+        }
         NavigatorView w = onEdt(GoToSymbol::open);
-        String all = waitForValue(() -> onEdt(() -> w.probe("")), t -> t.contains("method399"));
+        all = waitForValue(() -> onEdt(() -> w.probe("")), t -> t.contains("method399"));
         boolean same = onEdt(() -> w.probe("").equals(w.original()));
         Thread.sleep(500);
+        String first = onEdt(w::selected);
         snapshot(onEdt(() -> javax.swing.SwingUtilities.getWindowAncestor(symbols())), "go-to-symbol.png");
         String some = onEdt(() -> w.probe("MTHD37"));
         int off = onEdt(() -> { // from the middle of the window
@@ -359,11 +369,11 @@ final class TabSteps extends E2ESupport {
         boolean closed = onEdt(() -> symbols() == null);
         String there = waitForValue(() -> onEdt(() -> line(e)), t -> t.contains(next + "("));
         int rows = some.split("\n").length;
-        if (!all.contains("method399") || !same || rows != 23 || !some.contains("><b>37</b><") || off > 60 || !closed
+        if (!all.contains("method399") || !same || rows != 23 || !some.contains("><b>37</b><") || off > 60 || !closed || !first.startsWith("0 of ")
                 || !there.contains(next + "(")
                 || !errors.equals(onEdt(TabSteps::errors))) {
             throw new AssertionError("all: " + all.length() + " characters, as NetBeans' " + same + ", filtered " + rows + ": " + some + ", " + off
-                    + " px from the middle, closed " + closed + ", cursor at [" + there + "], exceptions " + errors + " then " + onEdt(TabSteps::errors));
+                    + " px from the middle, closed " + closed + ", selected at first " + first + ", cursor at [" + there + "], exceptions " + errors + " then " + onEdt(TabSteps::errors));
         }
         return true;
     }
@@ -430,10 +440,27 @@ final class TabSteps extends E2ESupport {
         if (!waitFor(() -> SideBar.isShowing("navigator") && !SideBar.isShowing("explorer"))) {
             bad.append("does not replace the Explorer; ");
         }
-        String java = waitForValue(() -> onEdt(() -> navigator().state() + "\n" + navigator().probe("")), t -> t.contains("method399"));
+        String java = "";
+        for (int i = 0; i < 4 && !java.contains("method399"); i++) { // while NetBeans scans
+            java = waitForValue(() -> onEdt(() -> navigator().state() + "\n" + navigator().probe("")), t -> t.contains("method399"));
+        }
         Thread.sleep(500);
         snapshot(main(), "navigator-view.png");
+        String down = onEdt(() -> { // in NetBeans' panel, without a text
+            String before = navigator().selected();
+            navigator().press(KeyEvent.VK_DOWN);
+            return before + " > " + navigator().selected();
+        });
+        // NetBeans may have selected the member at the cursor
+        if (!down.matches("none > 1 of 40\\d Outline|(\\d+) of 40\\d \\w+ > (?!\\1 )\\d+ of 40\\d \\w+")) {
+            bad.append("Down without a text: ").append(down).append("; ");
+        }
         String some = onEdt(() -> navigator().probe("MTHD37"));
+        onEdt(() -> {
+            navigator().focusFilter();
+            return null;
+        });
+        Thread.sleep(500);
         snapshot(main(), "navigator-view-filter.png");
         onEdt(() -> navigator().probe(""));
         List<String> column = onEdt(TabSteps::column);

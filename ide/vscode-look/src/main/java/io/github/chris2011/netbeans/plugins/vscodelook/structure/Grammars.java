@@ -2,8 +2,11 @@ package io.github.chris2011.netbeans.plugins.vscodelook.structure;
 
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Pointer;
+import io.github.treesitter.ktreesitter.InputEncoding;
 import io.github.treesitter.ktreesitter.Language;
+import io.github.treesitter.ktreesitter.Parser;
 import io.github.treesitter.ktreesitter.Query;
+import io.github.treesitter.ktreesitter.Tree;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,11 +19,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 import java.util.zip.CRC32;
 import org.openide.modules.Places;
 
 /**
- * The tree-sitter grammars of the plugin (built from the official repositories, see grammars/grammars.txt) and what is
+ * The tree-sitter grammars of the plugin (where they come from: grammars/README.md) and what is
  * looked for in each language (queries/*.scm). A new language needs a library, a query and its file names here.
  */
 public final class Grammars {
@@ -52,6 +56,7 @@ public final class Grammars {
         files("go", "go");
         files("ruby", "rb", "rake", "gemspec", "rakefile", "gemfile");
         files("bash", "sh", "bash");
+        files("powershell", "ps1", "psm1", "psd1");
         files("scala", "scala", "sc", "sbt");
         files("kotlin", "kt", "kts");
         files("lua", "lua");
@@ -62,6 +67,10 @@ public final class Grammars {
         files("xml", "xml", "xsd", "xsl", "xslt", "wsdl", "svg", "fxml");
         files("markdown", "md", "markdown");
         files("make", "mk", "makefile", "gnumakefile");
+        files("properties", "properties");
+        files("csv", "csv", "tsv");
+        files("gitattributes", "gitattributes");
+        files("diff", "diff", "patch");
         files("vue", "vue");
         files("svelte", "svelte");
     }
@@ -80,6 +89,8 @@ public final class Grammars {
 
     /** A language ready to be parsed. */
     static final class Grammar {
+        private static final Pattern SIZE = Pattern.compile("(?<=\\d)(?i:[kmgtp]b)\\b");
+        private final String name;
         /** Held for good: JNA unloads a library nobody refers to, and the language lies in its memory. */
         private final NativeLibrary library;
         final Language language;
@@ -89,11 +100,23 @@ public final class Grammars {
         /** What {@link SyntaxColors} knows about each symbol of the language, 0: not asked yet. */
         final byte[] colors = new byte[1 << 16];
 
-        Grammar(NativeLibrary library, Language language, String query) {
+        Grammar(String name, NativeLibrary library, Language language, String query) {
+            this.name = name;
             this.library = library;
             this.language = language;
             this.query = new Query(language, query);
             this.injects = query.contains("@inject.");
+        }
+
+        Tree parse(String text) {
+            if (name.equals("powershell")) { // knows 10mb, but not 10MB: a whole line would be lost
+                text = SIZE.matcher(text).replaceAll(m -> m.group().toLowerCase(Locale.ROOT));
+            } else if (name.equals("csv")) { // knows only commas; in the others a comma may be that of a number
+                String header = text.lines().findFirst().orElse("");
+                char separator = header.indexOf('\t') >= 0 ? '\t' : header.indexOf(';') >= 0 ? ';' : ',';
+                text = separator == ',' ? text : text.replace(',', '.').replace(separator, ',');
+            }
+            return new Parser(language).parse(text, InputEncoding.UTF_16LE, null);
         }
     }
 
@@ -135,7 +158,7 @@ public final class Grammars {
                 NativeLibrary library = NativeLibrary.getInstance(unpack(grammar).getPath());
                 Pointer p = library.getFunction("tree_sitter_" + grammar).invokePointer(new Object[0]);
                 Language language = new Language(Pointer.nativeValue(p));
-                g = new Grammar(library, language, query(grammar));
+                g = new Grammar(grammar, library, language, query(grammar));
             } catch (IOException | RuntimeException | LinkageError ex) {
                 LOG.log(Level.WARNING, "Grammar " + grammar + " cannot be used", ex);
             }

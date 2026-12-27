@@ -186,8 +186,10 @@ public final class StructureNodes {
                     }
                 }
             }
-            again.forEach(this::refreshKey);
-        }
+            MUTEX.postWriteRequest(() -> {
+                again.retainAll(original.getChildren().snapshot()); // NetBeans fails for a node that is gone
+                again.forEach(this::refreshKey);
+            });        }
 
         @Override
         protected void filterChildrenAdded(org.openide.nodes.NodeMemberEvent ev) {

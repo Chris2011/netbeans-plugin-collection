@@ -1,9 +1,10 @@
 # Tree-sitter grammars
 
 The explorer shows classes, functions and keys of files with [tree-sitter](https://tree-sitter.github.io). The binding is
-the project's own `io.github.tree-sitter:ktreesitter-jvm` (MIT, JDK 17). Grammars come only from the organizations
+the project's own `io.github.tree-sitter:ktreesitter-jvm` (MIT, JDK 17). Grammars come from the organizations
 [tree-sitter](https://github.com/tree-sitter) and [tree-sitter-grammars](https://github.com/tree-sitter-grammars), at the
-commits in `grammars.txt` (licenses there, too).
+commits in `grammars.txt` (licenses there, too). They have none for PowerShell: that one comes from
+[Airbus CERT](https://github.com/airbus-cert/tree-sitter-powershell).
 
 ```
 python grammars/build.py <folder for the sources>

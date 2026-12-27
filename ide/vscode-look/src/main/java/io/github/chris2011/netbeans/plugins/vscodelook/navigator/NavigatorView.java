@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.navigator;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import io.github.chris2011.netbeans.plugins.vscodelook.project.ProjectScope;
 import io.github.chris2011.netbeans.plugins.vscodelook.structure.StructureNodes;
 import io.github.chris2011.netbeans.plugins.vscodelook.theme.Zoom;
@@ -7,6 +8,8 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.event.ActionEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.HierarchyEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -28,13 +31,19 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JTree;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.event.TreeModelEvent;
+import javax.swing.event.TreeModelListener;
+import javax.swing.tree.TreeCellRenderer;
 import org.netbeans.spi.navigator.NavigatorLookupHint;
 import org.netbeans.spi.navigator.NavigatorPanel;
 import org.netbeans.spi.navigator.NavigatorPanelWithToolbar;
+import org.openide.awt.HtmlRenderer;
 import org.openide.explorer.ExplorerManager;
 import org.openide.explorer.view.BeanTreeView;
+import org.openide.explorer.view.Visualizer;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.nodes.AbstractNode;
@@ -149,6 +158,11 @@ public final class NavigatorView extends JPanel {
         });
         active = true;
         show(file, null, null);
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                fill(); // a tree in no window does not open its nodes
+            }
+        });
     }
 
     private NavigatorView(ProjectScope scope, Runnable opened) {
@@ -195,7 +209,11 @@ public final class NavigatorView extends JPanel {
         filter.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                JTree t = find(tree.view, JTree.class);
+                JTree t = shown();
+                if (t == null) {
+                    return;
+                }
+                selectFirst();
                 int page = Math.max(1, t.getVisibleRect().height / Math.max(1, t.getRowHeight() > 0 ? t.getRowHeight() : 20) - 1);
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_DOWN -> move(t, 1);
@@ -208,6 +226,40 @@ public final class NavigatorView extends JPanel {
                     }
                 }
                 e.consume();
+            }
+        });
+        find(tree.view, JTree.class).getModel().addTreeModelListener(new TreeModelListener() {
+            @Override
+            public void treeNodesInserted(TreeModelEvent e) { // our symbols come after the file was read
+                SwingUtilities.invokeLater(() -> {
+                    if (shown() != null && shown().getMinSelectionRow() < 0) {
+                        openNodes(filter.getText().trim());
+                    }
+                });
+            }
+
+            @Override
+            public void treeNodesChanged(TreeModelEvent e) {
+            }
+
+            @Override
+            public void treeNodesRemoved(TreeModelEvent e) {
+            }
+
+            @Override
+            public void treeStructureChanged(TreeModelEvent e) {
+            }
+        });
+        filter.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                selectFirst();
+                highlight();
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                highlight();
             }
         });
     }
@@ -355,30 +407,35 @@ public final class NavigatorView extends JPanel {
             tools.add(bar);
         }
         Component before = center.getComponentCount() == 0 ? null : center.getComponent(0);
-        Component now;
-        if (whole && text.isEmpty()) {
-            now = panel.getComponent();
-        } else {
-            now = nodes(text);
-        }
-        if (now != before) {
+        boolean own = !whole || !text.isEmpty();
+        Node from = !own ? null : source != null ? source.getRootContext() : file == null ? null : StructureNodes.symbols(file.getPrimaryFile());
+        Component now = !own ? panel.getComponent() : from == null ? none : tree;
+        if (now != before) { // before the nodes: a tree in no window does not open them
             center.removeAll();
             center.add(now);
             center.revalidate();
         }
+        if (now == tree) {
+            nodes(from, text);
+        } else if (now == none) {
+            tree.manager.setRootContext(new AbstractNode(Children.LEAF));
+            none.setText(file == null ? "No file is open" : "Nothing to show for this file");
+        }
+        if (filter.isFocusOwner()) { // else not in NetBeans' panel: that of the designer selects in the form, too
+            selectFirst();
+        }
+        highlight();
         center.repaint();
     }
 
-    private Component nodes(String text) {
-        Node from = source != null ? source.getRootContext() : file == null ? null : StructureNodes.symbols(file.getPrimaryFile());
-        if (from == null) {
-            tree.manager.setRootContext(new AbstractNode(Children.LEAF));
-            none.setText(file == null ? "No file is open" : "Nothing to show for this file");
-            return none;
-        }
+    private void nodes(Node from, String text) {
         JTree theirs = panel == null || source == null ? null : find(panel.getComponent(), JTree.class);
         tree.view.setRootVisible(theirs != null && theirs.isRootVisible());
         tree.manager.setRootContext(new FilteredNode(from, text));
+        openNodes(text);
+    }
+
+    private void openNodes(String text) {
         if (text.isEmpty()) {
             for (Node n : tree.manager.getRootContext().getChildren().getNodes()) {
                 tree.view.expandNode(n);
@@ -387,7 +444,53 @@ public final class NavigatorView extends JPanel {
             tree.view.expandAll();
             select(FilteredNode.best(tree.manager.getRootContext(), text));
         }
-        return tree;
+        selectFirst();
+    }
+
+    /** The tree in the view now: ours or that of NetBeans' panel; null: there is none. */
+    private JTree shown() {
+        return center.getComponentCount() == 0 ? null : find(center.getComponent(0), JTree.class);
+    }
+
+    /** As in the command palette a row is always selected, for Enter and the arrow keys. */
+    private void selectFirst() {
+        JTree t = shown();
+        if (t != null && t.getMinSelectionRow() < 0 && t.getRowCount() > 0) {
+            t.setSelectionRow(0);
+        }
+    }
+
+    /** While the field has the focus the selected row looks as in the command palette, not as one of a tree that is not in use. */
+    private void highlight() {
+        JTree t = shown();
+        if (t != null) {
+            t.putClientProperty(FlatClientProperties.STYLE, !filter.isFocusOwner() ? null
+                    : Map.of("selectionInactiveBackground", UIManager.getColor("List.selectionBackground"),
+                            "selectionInactiveForeground", UIManager.getColor("List.selectionForeground")));
+            TreeCellRenderer r = t.getCellRenderer();
+            if (filter.isFocusOwner() != r instanceof InUse) {
+                t.setCellRenderer(r instanceof InUse ? ((InUse) r).of : new InUse(r));
+            }
+        }
+    }
+
+    /** The rows of a tree as if it had the focus: NetBeans' renderer has a color of its own for the selection of others. */
+    private static final class InUse implements TreeCellRenderer {
+        final TreeCellRenderer of;
+
+        InUse(TreeCellRenderer of) {
+            this.of = of;
+        }
+
+        @Override
+        public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row,
+                boolean focused) {
+            Component c = of.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, focused);
+            if (c instanceof HtmlRenderer.Renderer) {
+                ((HtmlRenderer.Renderer) c).setParentFocused(true);
+            }
+            return c;
+        }
     }
 
     private void select(Node n) {
@@ -409,7 +512,7 @@ public final class NavigatorView extends JPanel {
 
     /** As a double click: to the place in the file. */
     private void open() {
-        for (Node n : tree.manager.getSelectedNodes()) {
+        for (Node n : (center.getComponent(0) == tree || source == null ? tree.manager : source).getSelectedNodes()) {
             Action a = n.getPreferredAction();
             a = a instanceof ContextAwareAction ? ((ContextAwareAction) a).createContextAwareInstance(n.getLookup()) : a;
             if (a != null && a.isEnabled()) {
@@ -457,6 +560,13 @@ public final class NavigatorView extends JPanel {
             out.append(c.getHtmlDisplayName() == null ? c.getDisplayName() : c.getHtmlDisplayName()).append('\n');
             rows(c, out);
         }
+    }
+
+    /** Number of the selected row, of all rows, and its name, as the tree shows them. */
+    public String selected() {
+        JTree t = shown();
+        return t == null || t.getMinSelectionRow() < 0 ? "none"
+                : t.getLeadSelectionRow() + " of " + t.getRowCount() + " " + Visualizer.findNode(t.getSelectionPath().getLastPathComponent()).getDisplayName();
     }
 
     /** Presses a key in the field. */

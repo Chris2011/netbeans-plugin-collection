@@ -108,6 +108,10 @@ public class FileStructureTest {
                 "interface I", "enum E", "  member A", "class A", "  property x", "  method go(a: Int) : String", "function main()");
         is("a.lua", "function go(a) end\nlocal function f() end\nM.run = function(x) end\n",
                 "function go(a)", "function f()", "function M.run(x)");
+        is("a.ps1", "$x = 1\n$x.y = 2\nfunction Get-It($a) { }\nfilter F { }\nenum E { A; B = 2 }\n"
+                + "class C {\n  [int]$n\n  C([int]$n) { }\n  static [void] Go([int]$a, $b) { }\n}\n",
+                "variable $x", "function Get-It($a)", "function F", "enum E", "  member A", "  member B", "class C",
+                "  field $n : [int]", "  method C([int]$n)", "  method Go([int]$a, $b) : [void]");
         is("a.sh", "NAME=x\ngo() { echo; }\nfunction run { echo; }\n", "variable NAME", "function go", "function run");
     }
 
@@ -121,6 +125,11 @@ public class FileStructureTest {
         is("a.css", ".a, .b { color: red }\n@media print { p { margin: 0 } }\n@keyframes k { from { top: 0 } }\n",
                 "rule .a, .b", "rule @media print", "  rule p", "rule k");
         is("a.scss", "$x: 1;\n@mixin go($a) { color: $a }\n.a { .b { top: 0 } }\n", "variable $x", "function go($a)", "rule .a", "  rule .b");
+        is("a.properties", "a.b=1\nc : x\n", "key a.b", "key c");
+        is("a.csv", "Name,Age\nx,1\n", "field Name", "field Age");
+        is(".gitattributes", "*.x text\n[attr]lfs -text\n", "rule *.x", "rule lfs");
+        is("a.patch", "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\ndiff --git a/y b/y\n--- a/y\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n",
+                "heading b/x", "  rule @@ -1 +1 @@", "heading a/y", "  rule @@ -1 +0,0 @@");
         is("a.md", "# One\ntext\n## Two\n# Three\n", "heading One", "  heading Two", "heading Three");
         is("Makefile", "X = 1\nall: a b\n\techo\n", "variable X", "function all");
     }

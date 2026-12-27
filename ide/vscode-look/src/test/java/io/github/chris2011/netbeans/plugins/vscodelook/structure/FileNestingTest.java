@@ -7,6 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.Test;
+import org.openide.filesystems.FileObject;
+import org.openide.filesystems.FileUtil;
+import org.openide.loaders.DataFolder;
+import org.openide.nodes.FilterNode;
+import org.openide.nodes.Node;
 
 /** Which files are shown in which. */
 public class FileNestingTest {
@@ -38,5 +43,23 @@ public class FileNestingTest {
         assertEquals("not below itself", "{}", nest("*: *", "a"));
         assertEquals("any case", "{PACKAGE-LOCK.JSON=Package.json}", nest("package.json: package-lock.json", "Package.json", "PACKAGE-LOCK.JSON"));
         assertTrue("nonsense is skipped", FileNesting.parents(List.of("a"), FileNesting.parse("a; : b;;")).equals(Map.of()));
+    }
+
+    /** NetBeans' folder throws an exception when it is to show a file again that is gone, and the tree keeps the file. */
+    @Test
+    public void deletedFileOfAnother() throws Exception {
+        FileObject web = FileUtil.createMemoryFileSystem().getRoot().createFolder("web");
+        web.createData("package.json");
+        FileObject lock = web.createData("package-lock.json");
+        Node folder = DataFolder.findFolder(web).getNodeDelegate();
+        Node shown = new FilterNode(folder, StructureNodes.of(folder));
+        assertEquals(1, shown.getChildren().getNodes(true).length);
+        assertEquals(1, StructureNodes.nested(shown.getChildren().getNodes(true)[0]).size());
+        lock.delete();
+        for (int i = 0; i < 100 && StructureNodes.nested(shown.getChildren().getNodes(true)[0]).size() > 0; i++) {
+            Thread.sleep(50);
+        }
+        assertEquals(1, shown.getChildren().getNodes(true).length);
+        assertEquals(List.of(), StructureNodes.nested(shown.getChildren().getNodes(true)[0]));
     }
 }

@@ -11,7 +11,7 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 
 | Source Control | Search |
 | --- | --- |
-| ![Changes as a folder tree](docs/media/source-control.png) | ![Search results with line numbers](docs/media/search.png) |
+| ![Changes of a file, and the files of a commit in the graph](docs/media/source-control.gif) | ![Search results with line numbers](docs/media/search.png) |
 
 | Dark and light without a restart | Themes of FlatLaf |
 | --- | --- |
@@ -20,6 +20,10 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 | A second project in a window of its own |
 | --- |
 | ![Open Project asks: this window or a new one](docs/media/project-window.gif) |
+
+| Quick Editor: a file at once, without the IDE |
+| --- |
+| ![Folding, completion, tabs and search in the Quick Editor](docs/media/quick-editor.gif) |
 
 | Project groups | A color for each window |
 | --- | --- |
@@ -32,6 +36,26 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 | Go to Symbol in Editor | Commit of the line |
 | --- | --- |
 | ![Members of the file, filtered while typing](docs/media/go-to-symbol.gif) | ![Who changed the line, with a card](docs/media/line-commit.gif) |
+
+| Classes and functions in the Explorer | Navigator |
+| --- | --- |
+| ![A file opens in the Explorer, a click goes to the method](docs/media/file-structure.gif) | ![Members filtered while typing; the view follows the editor](docs/media/navigator.gif) |
+
+| Terminal | Sticky scroll |
+| --- | --- |
+| ![A link to a line, a split terminal, its card](docs/media/terminal.gif) | ![Class, method and blocks stay at the top, parents in trees, too](docs/media/sticky-scroll.gif) |
+
+| Editor outline | Language of an open file |
+| --- | --- |
+| ![The preview next to the outline, a click goes there](docs/media/editor-outline.gif) | ![A text file becomes HTML, with its colors and completion](docs/media/language-mode.gif) |
+
+| Notifications | Plugins |
+| --- | --- |
+| ![Toasts, and Show Details](docs/media/notifications.gif) | ![The page of a plugin](docs/media/plugin-page.gif) |
+
+| Menus | Viewing modes and zoom |
+| --- | --- |
+| ![One button, as many as fit, all of them](docs/media/menus.gif) | ![Side bar and panel hidden, distraction-free, zoom](docs/media/view-modes.gif) |
 
 | Undo delete | Options |
 | --- | --- |
@@ -62,7 +86,8 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
   name, is on; with NetBeans' plain tabs it scrolls along.
 - **Go to Symbol in Editor** (Ctrl+Alt+F12 or Ctrl+Shift+F12): the members of the file in the middle of the window. Typing filters by
   letters in their order (`bs` finds `baseSize`) and marks them, Enter goes there and closes the list, Escape only closes it.
-- **Navigator** as a view of the side bar like the others: it follows the editor, has the same search in a field,
+- **Navigator** as a view of the side bar like the others: it follows the editor, has the same search in a field with Enter and
+  arrow keys,
   and its section can be dragged into another view.
 - **Project groups**: a section of the Explorer with every group and its projects. A project can be in several groups;
   a group can be empty, have projects that are not open, and be duplicated. *Workspace*, always there, has all open projects of
@@ -72,8 +97,10 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
 - **New window**: an empty project window (Ctrl+Shift+Alt+N, or the button in the header of Projects) to open projects in.
 - **Workspace colors** (*View › Workspace Color…*): title bar and activity bar of each window have a color of their own, by hand
   or from the project; the main window can stay without one. The window shows a color while the mouse is over it in the menu.
-- **Language mode** of an open file, as in VS Code: from the status bar, a Markdown file can be HTML without reopening it (name and MIME type shown);
+- **Language mode** of an open file, as in VS Code: from the status bar, a Markdown file can be HTML without reopening it (icon, name and MIME type shown);
   syntax colors and code completion follow at once, other files keep their own.
+- **Untitled files** (*File › New Untitled File*, Ctrl+Alt+N), as in VS Code: an empty editor at once. It finds the language of pasted
+  or typed code and keeps it until you choose another. The text is kept by itself, also over a restart; Ctrl+S makes a real file of it.
 - **Terminal card**: over a terminal's name, its process ID, command line and shell integration, with its environment and
   details.
 - **Sticky scroll** in every tree and editor: the parents of the first row, or the first lines of the class, method and blocks

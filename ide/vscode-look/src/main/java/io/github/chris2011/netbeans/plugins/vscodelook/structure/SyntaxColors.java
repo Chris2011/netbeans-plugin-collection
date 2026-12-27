@@ -1,8 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.structure;
 
-import io.github.treesitter.ktreesitter.InputEncoding;
 import io.github.treesitter.ktreesitter.Node;
-import io.github.treesitter.ktreesitter.Parser;
 import io.github.treesitter.ktreesitter.QueryCapture;
 import io.github.treesitter.ktreesitter.QueryMatch;
 import io.github.treesitter.ktreesitter.Tree;
@@ -32,6 +30,8 @@ public final class SyntaxColors {
     /** Values of {@link Grammars.Grammar#colors} besides the kinds + 1: nothing of its own, a name whose place decides. */
     private static final byte NONE = 20;
     private static final byte NAME = 21;
+    /** Begins with a word of the language that has no node: "class_statement" in PowerShell. */
+    private static final byte WORD = 22;
 
     private SyntaxColors() {
     }
@@ -53,7 +53,7 @@ public final class SyntaxColors {
         if (g == null) {
             return;
         }
-        Tree tree = new Parser(g.language).parse(text, InputEncoding.UTF_16LE, null);
+        Tree tree = g.parse(text);
         walk(g, tree, shift, out);
         if (g.injects) {
             for (Iterator<QueryMatch> it = g.query.exec(tree.getRootNode()).matches().iterator(); it.hasNext();) {
@@ -84,7 +84,10 @@ public final class SyntaxColors {
             if (kind == NAME) {
                 kind = byPlace(parents, cursor.getCurrentFieldName(), n.getType());
             }
-            if (kind != NONE) {
+            if (kind == WORD) {
+                int start = shift + n.getStartByte() / 2;
+                Arrays.fill(out, start, Math.min(out.length, start + n.getType().indexOf('_')), KEYWORD);
+            } else if (kind != NONE) {
                 Arrays.fill(out, Math.min(out.length, shift + n.getStartByte() / 2),
                         Math.min(out.length, shift + n.getEndByte() / 2), (byte) (kind - 1));
             }
@@ -111,37 +114,44 @@ public final class SyntaxColors {
         if (!named) {
             return (byte) (type.matches("[@#]?[A-Za-z][A-Za-z_]*!?") ? KEYWORD + 1 : NONE);
         }
+        if (type.matches("(class|enum)_statement")) {
+            return WORD;
+        }
         if (type.contains("comment") || type.equals("Comment")) {
             return COMMENT + 1;
         }
         if (type.matches("string_(content|fragment)")) { // as the string around it, which may be a key
             return NONE;
         }
-        if (type.matches(".*(substitution|interpolation|expansion).*")) {
+        if (type.matches(".*(substitution|interpolation|expansion).*|sub_expression")) {
             return TEXT + 1;
         }
         if (type.matches("identifier|name|word|variable_name|simple_identifier|constant|bare_key|quoted_key|dotted_key|"
                 + "Name|string|flow_node|(property|field|shorthand_property|namespace|package|private_property)_identifier.*"
-                + "|(plain|double_quote|single_quote|string)_scalar")) {
+                + "|(plain|double_quote|single_quote|string)_scalar|simple_name|member_name")) {
             return NAME;
         }
         if (type.matches(".*(string|char_literal|character|template_literal|heredoc|regex|quoted|attribute_value|AttValue"
-                + "|code_span|fenced_code_block|link_destination|block_scalar|system_lib).*")) {
+                + "|code_span|fenced_code_block|link_destination|block_scalar|system_lib).*|value|deletion|old_file")) { // removed lines as in VS Code
             return STRING + 1;
         }
         if (type.matches("(primitive|predefined|void|boolean|integral|floating_point|builtin)_type|this|self|super|true|false"
                 + "|null|nil|none|None|boolean|undefined|(null|boolean|nil|bool)(_literal|_scalar|_lit)?|tag_name|atx_heading"
-                + "|setext_heading|modifier|property_modifier|visibility_modifier|important")) {
+                + "|setext_heading|modifier|property_modifier|visibility_modifier|important|class_attribute|block_name"
+                + "|boolean_value|macro_tag|change")) {
             return KEYWORD + 1;
         }
-        if (type.matches(".*(integer|float|number|decimal|hex_|octal|binary_int|numeric|int_lit|real_lit|color_value|unit).*")) {
+        if (type.matches(".*(integer|float|number|decimal|hex_|octal|binary_int|numeric|int_lit|real_lit|color_value|unit).*|addition|new_file")) { // added lines as in VS Code
             return NUMBER + 1;
         }
-        if (type.matches("type_identifier|class_name|id_name|annotation|marker_annotation|decorator|attribute_item")) {
+        if (type.matches("type_identifier|class_name|id_name|annotation|marker_annotation|decorator|attribute_item|location")) {
             return TYPE + 1;
         }
-        if (type.matches("attribute_name|property_name|feature_name")) {
+        if (type.matches("attribute_name|property_name|feature_name|variable|key|attr_name")) {
             return FIELD + 1;
+        }
+        if (type.matches("function_name|command_name|path_command_name")) {
+            return FUNCTION + 1;
         }
         return NONE;
     }
@@ -159,6 +169,10 @@ public final class SyntaxColors {
                 return FIELD + 1;
             }
             return (byte) (type.equals("flow_node") ? NONE : STRING + 1);
+        }
+        if (type.matches("simple_name|member_name")) { // PowerShell gives them no field
+            return (byte) (parent.matches("class_method_definition|invokation_expression") ? FUNCTION + 1
+                    : parent.matches("(class|enum)_statement") ? TYPE + 1 : FIELD + 1);
         }
         if (parent.matches("STag|ETag|EmptyElemTag")) {
             return KEYWORD + 1;

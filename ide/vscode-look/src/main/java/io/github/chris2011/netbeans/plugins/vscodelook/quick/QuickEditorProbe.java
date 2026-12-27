@@ -19,6 +19,7 @@ import javax.swing.JList;
 import org.netbeans.api.editor.fold.Fold;
 import org.netbeans.api.editor.fold.FoldHierarchy;
 import org.netbeans.editor.ext.ExtKit;
+import org.openide.util.ImageUtilities;
 
 /**
  * Looks at the Quick Editor from inside its own program, for the E2E step: the arguments are the file, a Java class that
@@ -27,7 +28,7 @@ import org.netbeans.editor.ext.ExtKit;
  */
 public final class QuickEditorProbe {
 
-    private static PrintStream report;
+    static PrintStream report = System.out;
     private static int failed;
 
     private QuickEditorProbe() {
@@ -95,6 +96,9 @@ public final class QuickEditorProbe {
             return list[0] != null && list[0].isShowing() && list[0].getModel().getSize() > 0;
         });
         picture(e[0], new File(dir, "completion.png"));
+        for (String kind : new String[] {"class", "interface", "enum", "constructor", "method", "field", "constant", "variable", "keyword"}) {
+            check("icon of a " + kind, () -> ImageUtilities.loadImage(QuickCompletion.icon(kind, "text/x-java")) != null);
+        }
         press(text, KeyEvent.VK_ENTER, 0, '\n');
         check("completed", () -> QuickCode.text(text.getDocument()).contains("return baseSize;"));
 
@@ -179,7 +183,7 @@ public final class QuickEditorProbe {
         }
     }
 
-    private static void check(String what, BooleanSupplier ok) throws Exception {
+    static void check(String what, BooleanSupplier ok) throws Exception {
         boolean[] is = {false};
         for (long end = System.currentTimeMillis() + 8000; !is[0] && System.currentTimeMillis() < end; Thread.sleep(20)) {
             EventQueue.invokeAndWait(() -> is[0] = ok.getAsBoolean());
@@ -188,7 +192,7 @@ public final class QuickEditorProbe {
         report.println((is[0] ? "ok " : "FAILED ") + what);
     }
 
-    private static void press(Component c, int code, int modifiers, char typed) {
+    static void press(Component c, int code, int modifiers, char typed) {
         Runnable r = () -> {
             c.dispatchEvent(new KeyEvent(c, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), modifiers, code, typed));
             if (modifiers == 0 && typed != KeyEvent.CHAR_UNDEFINED) {
@@ -203,14 +207,14 @@ public final class QuickEditorProbe {
         }
     }
 
-    private static void type(Component c, String text) {
+    static void type(Component c, String text) {
         for (char k : text.toCharArray()) {
             press(c, KeyEvent.getExtendedKeyCodeForChar(k), 0, k);
         }
     }
 
     /** By the simple name of its class. */
-    private static Component find(Container in, String name) {
+    static Component find(Container in, String name) {
         for (Component c : in.getComponents()) {
             if (c.getClass().getSimpleName().equals(name)) {
                 return c;
@@ -226,18 +230,23 @@ public final class QuickEditorProbe {
     private static void picture(QuickEditor e, File file) throws Exception {
         Thread.sleep(600); // the outline is painted in parts
         EventQueue.invokeAndWait(() -> {
-            BufferedImage img = new BufferedImage(e.getWidth(), e.getHeight(), BufferedImage.TYPE_INT_RGB);
-            e.paint(img.getGraphics());
-            for (Window w : Window.getWindows()) {
-                if (w != e && w.isShowing()) {
-                    w.paint(img.getGraphics().create(w.getX() - e.getX(), w.getY() - e.getY(), w.getWidth(), w.getHeight()));
-                }
-            }
             try {
-                ImageIO.write(img, "png", file);
+                ImageIO.write(picture(e), "png", file);
             } catch (java.io.IOException ex) {
                 ex.printStackTrace(report);
             }
         });
+    }
+
+    /** The window with the lists over it. On the EDT. */
+    static BufferedImage picture(QuickEditor e) {
+        BufferedImage img = new BufferedImage(e.getWidth(), e.getHeight(), BufferedImage.TYPE_INT_RGB);
+        e.paint(img.getGraphics());
+        for (Window w : Window.getWindows()) {
+            if (w != e && w.isShowing()) {
+                w.paint(img.getGraphics().create(w.getX() - e.getX(), w.getY() - e.getY(), w.getWidth(), w.getHeight()));
+            }
+        }
+        return img;
     }
 }

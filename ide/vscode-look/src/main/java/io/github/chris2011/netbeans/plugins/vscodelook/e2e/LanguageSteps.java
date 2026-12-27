@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.e2e;
 
+import io.github.chris2011.netbeans.plugins.vscodelook.common.FileIcons;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageMode;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguagePicker;
 import java.awt.Component;
@@ -72,6 +73,22 @@ final class LanguageSteps extends E2ESupport {
         return out;
     }
 
+    /** Colors beside the first lines: only some of the background if there are no numbers. */
+    static int lineNumbers(JTextComponent editor) throws Exception {
+        return onEdt(() -> {
+            javax.swing.JViewport beside = ((javax.swing.JScrollPane) javax.swing.SwingUtilities.getAncestorOfClass(
+                    javax.swing.JScrollPane.class, editor)).getRowHeader();
+            if (beside == null) {
+                return 0;
+            }
+            BufferedImage i = new BufferedImage(Math.max(1, beside.getWidth()), 40, BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = i.createGraphics();
+            beside.paint(g);
+            g.dispose();
+            return (int) java.util.Arrays.stream(i.getRGB(0, 0, i.getWidth(), 40, null, 0, i.getWidth())).distinct().count();
+        });
+    }
+
     /** What the shown completion offers. */
     private static String completion() {
         Set<String> out = new TreeSet<>();
@@ -110,6 +127,12 @@ final class LanguageSteps extends E2ESupport {
             return source instanceof DataObject && fo.equals(((DataObject) source).getPrimaryFile());
         });
         return onEdt(EditorRegistry::lastFocusedComponent);
+    }
+
+    /** The icon of the first row. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static javax.swing.Icon icon(JList list) {
+        return ((javax.swing.JLabel) list.getCellRenderer().getListCellRendererComponent(list, list.getModel().getElementAt(0), 0, false, false)).getIcon();
     }
 
     private static String phase = "";
@@ -197,8 +220,12 @@ final class LanguageSteps extends E2ESupport {
             Object v = ((JList<?>) ToastSteps.named(popup, "language.list")).getSelectedValue();
             return v == null ? "none" : ((LanguageMode.Lang) v).mime();
         });
-        Thread.sleep(300);
+        JList<?> languages = (JList<?>) ToastSteps.named(popup, "language.list");
+        boolean icon = waitFor(() -> icon(languages) != null && icon(languages) == FileIcons.of(new File("x.html")));
         snapshot(main, "language-picker.png");
+        if (!icon) {
+            throw new AssertionError("not the icon of HTML files: " + onEdt(() -> icon(languages)));
+        }
         phase = "enter";
         onEdt(() -> {
             JTextField f = (JTextField) ToastSteps.named(popup, "language.filter");
@@ -212,6 +239,10 @@ final class LanguageSteps extends E2ESupport {
         Set<Integer> htmlColors = onEdt(() -> colors(editor));
         int htmlFailed = failedPaints - mdFailed;
         snapshot(main, "language-html.png");
+        int numbers = lineNumbers(editor);
+        if (numbers < 4) {
+            throw new AssertionError("no line numbers after the switch, colors beside the text: " + numbers);
+        }
         boolean sameFile = onEdt(() -> editor.isShowing() && editor.getDocument() == doc);
         String kit = onEdt(() -> ((javax.swing.JEditorPane) editor).getEditorKit().getContentType());
 

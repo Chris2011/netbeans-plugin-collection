@@ -29,19 +29,12 @@ import java.awt.Frame;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
-import javax.imageio.ImageTypeSpecifier;
-import javax.imageio.ImageWriter;
-import javax.imageio.metadata.IIOMetadata;
-import javax.imageio.metadata.IIOMetadataNode;
-import javax.imageio.stream.ImageOutputStream;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.RootPaneContainer;
@@ -64,19 +57,17 @@ import org.openide.windows.WindowManager;
 public final class DemoScenario extends E2ESupport {
 
     static final String PROP = "vscodelook.demo";
-    private static final int WIDTH = 1440, HEIGHT = 900, GIF_WIDTH = 1200;
+    private static final int WIDTH = 1440, HEIGHT = 900;
 
     private final File out = new File(System.getProperty(PROP));
-    private final List<BufferedImage> frames = new ArrayList<>();
-    private final List<Integer> holds = new ArrayList<>();
+    final Gif gif = new Gif();
     /** The part of the window in the pictures; null: all of it. */
-    private Rectangle part;
+    Rectangle part;
     /** The part of the screen in the pictures, with the project windows; null: the main window. */
     private Rectangle desk;
 
     public static void runIfRequested() {
         if (System.getProperty(PROP) != null) {
-            Settings.setExpanded("explorer.favorites", false); // it shows the home folder with the user's name
             RequestProcessor.getDefault().post(() -> {
                 try {
                     new DemoScenario().run(System.getProperty(PROP + ".stage", "dark"));
@@ -154,7 +145,7 @@ public final class DemoScenario extends E2ESupport {
         options("options.png", "Editor");
     }
 
-    private static final String CODE = "src/main/java/io/github/chris2011/netbeans/plugins/vscodelook/";
+    static final String CODE = "src/main/java/io/github/chris2011/netbeans/plugins/vscodelook/";
 
     /** One GIF for each: focus mode, commit of the line, editor tabs, Navigator, undo delete, workspace colors, themes. */
     private void features() throws Exception {
@@ -169,6 +160,19 @@ public final class DemoScenario extends E2ESupport {
         only("editorTabs", this::editorTabs);
         only("goToSymbol", this::goToSymbol);
         only("undoDelete", this::undoDelete);
+        DemoFeatures more = new DemoFeatures(this);
+        only("stickyScroll", more::stickyScroll);
+        only("outline", more::outline);
+        only("languageMode", more::languageMode);
+        only("navigator", more::navigator);
+        only("fileStructure", more::fileStructure);
+        only("terminal", more::terminal);
+        only("sourceControl", more::sourceControl);
+        only("toasts", more::toasts);
+        only("menus", more::menus);
+        only("viewModes", more::viewModes);
+        only("pluginPage", more::pluginPage);
+        only("quickEditor", more::quickEditor);
         only("workspaceColors", this::workspaceColors);
         only("themeSwitch", this::themeSwitch);
         only("colorThemes", this::colorThemes);
@@ -189,19 +193,26 @@ public final class DemoScenario extends E2ESupport {
     }
 
     /** {@code -PdemoOnly=themeSwitch,projectGroups}: only these of the features. */
-    private static void only(String name, Recording r) throws Exception {
+    private void only(String name, Recording r) {
         String wanted = System.getProperty(PROP + ".only", "");
         if (wanted.isEmpty() || List.of(wanted.split(",")).contains(name)) {
-            r.run();
+            try {
+                r.run();
+            } catch (Exception | AssertionError ex) { // the others are still worth it
+                new IllegalStateException("no recording of " + name, ex).printStackTrace();
+                gif.clear();
+                part = null;
+                desk = null;
+            }
         }
     }
 
-    private static FileObject demoFile(String path) {
+    static FileObject demoFile(String path) {
         return FileUtil.toFileObject(FileUtil.normalizeFile(new File(System.getProperty(PROP + ".project"), path)));
     }
 
     /** Opens a file of the demo project; its editor. */
-    private static JTextComponent open(String path) throws Exception {
+    static JTextComponent open(String path) throws Exception {
         FileObject file = demoFile(path);
         ViewModeSteps.open(file);
         if (!waitFor(() -> editor(file) != null)) {
@@ -224,7 +235,7 @@ public final class DemoScenario extends E2ESupport {
     }
 
     /** The editors with their tabs, {@code height} pixels from the top; 0: all of them. */
-    private void onlyEditors(int height) throws Exception {
+    void onlyEditors(int height) throws Exception {
         part = onEdt(() -> {
             Window main = WindowManager.getDefault().getMainWindow();
             TopComponent tc = TopComponent.getRegistry().getOpened().stream() // not the active one: that may be the side bar
@@ -288,8 +299,7 @@ public final class DemoScenario extends E2ESupport {
                 card[0] = onEdt(() -> HoverCard.shown() == null ? null : captureNow());
             }
         }
-        frames.add(card[0]);
-        holds.add(5000);
+        gif.add(card[0], 5000);
         ImageIO.write(card[0], "png", new File(out, "line-commit.png"));
         gif("line-commit.gif");
     }
@@ -657,6 +667,7 @@ public final class DemoScenario extends E2ESupport {
         }
         Thread.sleep(45000); // Maven loads the project, the index is built
         onEdt(() -> { // no start page or other documents
+            SectionLayout.move("explorer.favorites", "services", Integer.MAX_VALUE); // it shows the home folder with the user's name
             for (TopComponent tc : new ArrayList<>(TopComponent.getRegistry().getOpened())) {
                 if (WindowManager.getDefault().isEditorTopComponent(tc)) {
                     tc.close();
@@ -742,7 +753,7 @@ public final class DemoScenario extends E2ESupport {
         return onEdt(this::captureNow);
     }
 
-    private BufferedImage captureNow() {
+    BufferedImage captureNow() {
         Window main = WindowManager.getDefault().getMainWindow();
         Rectangle area = desk != null ? desk : main.getBounds();
         BufferedImage img = new BufferedImage(area.width, area.height, BufferedImage.TYPE_INT_RGB);
@@ -776,73 +787,17 @@ public final class DemoScenario extends E2ESupport {
         }
     }
 
-    private void frame(int holdMs) throws Exception {
-        frames.add(capture());
-        holds.add(holdMs);
+    void frame(int holdMs) throws Exception {
+        gif.add(capture(), holdMs);
     }
 
     private void png(String name) throws Exception {
         ImageIO.write(capture(), "png", new File(out, name));
     }
 
-    private void gif(String name) throws Exception {
-        ImageWriter w = ImageIO.getImageWritersByFormatName("gif").next();
-        try (ImageOutputStream ios = ImageIO.createImageOutputStream(new File(out, name))) {
-            w.setOutput(ios);
-            w.prepareWriteSequence(null);
-            for (int i = 0; i < frames.size(); i++) {
-                BufferedImage img = scale(frames.get(i));
-                IIOMetadata md = w.getDefaultImageMetadata(ImageTypeSpecifier.createFromRenderedImage(img), null);
-                String format = md.getNativeMetadataFormatName();
-                IIOMetadataNode root = (IIOMetadataNode) md.getAsTree(format);
-                IIOMetadataNode gce = child(root, "GraphicControlExtension");
-                gce.setAttribute("disposalMethod", "none");
-                gce.setAttribute("userInputFlag", "FALSE");
-                gce.setAttribute("transparentColorFlag", "FALSE");
-                gce.setAttribute("transparentColorIndex", "0");
-                gce.setAttribute("delayTime", Integer.toString(holds.get(i) / 10));
-                if (i == 0) { // loop forever
-                    IIOMetadataNode app = new IIOMetadataNode("ApplicationExtension");
-                    app.setAttribute("applicationID", "NETSCAPE");
-                    app.setAttribute("authenticationCode", "2.0");
-                    app.setUserObject(new byte[] {1, 0, 0});
-                    child(root, "ApplicationExtensions").appendChild(app);
-                }
-                md.setFromTree(format, root);
-                w.writeToSequence(new IIOImage(img, null, md), null);
-            }
-            w.endWriteSequence();
-        } finally {
-            w.dispose();
-        }
-        frames.clear();
-        holds.clear();
+    void gif(String name) throws Exception {
+        gif.write(new File(out, name));
         part = null;
         desk = null;
-    }
-
-    private static IIOMetadataNode child(IIOMetadataNode root, String name) {
-        for (int i = 0; i < root.getLength(); i++) {
-            if (root.item(i).getNodeName().equals(name)) {
-                return (IIOMetadataNode) root.item(i);
-            }
-        }
-        IIOMetadataNode n = new IIOMetadataNode(name);
-        root.appendChild(n);
-        return n;
-    }
-
-    private static BufferedImage scale(BufferedImage src) {
-        if (src.getWidth() <= GIF_WIDTH) {
-            return src;
-        }
-        int h = Math.round(src.getHeight() * (GIF_WIDTH / (float) src.getWidth()));
-        BufferedImage dst = new BufferedImage(GIF_WIDTH, h, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = dst.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        g.drawImage(src, 0, 0, GIF_WIDTH, h, null);
-        g.dispose();
-        return dst;
     }
 }

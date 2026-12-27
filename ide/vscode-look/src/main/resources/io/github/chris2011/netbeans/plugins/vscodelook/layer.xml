@@ -439,6 +439,18 @@
     </folder>
     <!-- one "Open in Terminal" in every menu: of folders at the top, of files under Tools, as NetBeans has it -->
     <folder name="Loaders">
+        <folder name="text">
+            <folder name="x-vscodelook-untitled">
+                <folder name="Factories">
+                    <file name="io-github-chris2011-netbeans-plugins-vscodelook-untitled-UntitledFile.instance">
+                        <attr name="instanceCreate" methodvalue="org.openide.loaders.DataLoaderPool.factory"/>
+                        <attr name="dataObjectClass" stringvalue="io.github.chris2011.netbeans.plugins.vscodelook.untitled.UntitledFile"/>
+                        <attr name="mimeType" stringvalue="text/x-vscodelook-untitled"/>
+                        <attr name="position" intvalue="100"/>
+                    </file>
+                </folder>
+            </folder>
+        </folder>
         <folder name="folder">
             <folder name="any">
                 <folder name="Actions">

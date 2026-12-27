@@ -43,6 +43,7 @@ import org.openide.modules.ModuleInfo;
 import org.openide.modules.Modules;
 import org.openide.modules.Places;
 import org.openide.util.BaseUtilities;
+import org.openide.util.Lookup;
 import org.openide.util.RequestProcessor;
 
 /**
@@ -325,6 +326,15 @@ public final class QuickEditorSetup {
                 if (!e.isDirectory() && !e.getName().startsWith("META-INF/")) {
                     out.putNextEntry(new ZipEntry(e.getName()));
                     try (InputStream s = in.getInputStream(e)) {
+                        s.transferTo(out);
+                    }
+                }
+            }
+            ClassLoader ide = Lookup.getDefault().lookup(ClassLoader.class);
+            for (String icon : QuickPlatform.KEYWORD_ICONS.values()) {
+                try (InputStream s = ide == null ? null : ide.getResourceAsStream(icon)) {
+                    if (s != null) { // else the module of the language is off
+                        out.putNextEntry(new ZipEntry(icon));
                         s.transferTo(out);
                     }
                 }

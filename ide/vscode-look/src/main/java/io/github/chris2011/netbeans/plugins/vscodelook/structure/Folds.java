@@ -1,8 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.structure;
 
-import io.github.treesitter.ktreesitter.InputEncoding;
 import io.github.treesitter.ktreesitter.Node;
-import io.github.treesitter.ktreesitter.Parser;
 import io.github.treesitter.ktreesitter.QueryCapture;
 import io.github.treesitter.ktreesitter.QueryMatch;
 import io.github.treesitter.ktreesitter.Tree;
@@ -30,11 +28,11 @@ public final class Folds {
 
     private static final String COMMENT = "/*...*/";
     private static final Set<String> BY_LINES = Set.of("python", "yaml", "ruby", "bash", "lua", "make", "markdown", "html", "xml",
-            "vue", "svelte", "toml");
+            "vue", "svelte", "toml", "diff");
     /** Nodes that only hold others: their first line is that of their first part. */
     private static final String HOLDERS = "block|body|.*_body|module|document|stream|program|source_file|chunk|fragment|content"
             + "|list|.*_list|statements|block_node|block_mapping|block_sequence|do_group|paragraph|inline|text|raw_text|CharData"
-            + "|prolog|component|makefile|pipe_table_.*|.*_content";
+            + "|prolog|component|makefile|hunks|changes|pipe_table_.*|.*_content";
 
     private Folds() {
     }
@@ -65,7 +63,7 @@ public final class Folds {
         if (g == null) {
             return;
         }
-        Tree tree = new Parser(g.language).parse(text, InputEncoding.UTF_16LE, null);
+        Tree tree = g.parse(text);
         walk(text, tree, BY_LINES.contains(grammar), shift, out);
         if (g.injects) {
             for (Iterator<QueryMatch> it = g.query.exec(tree.getRootNode()).matches().iterator(); it.hasNext();) {
@@ -91,9 +89,9 @@ public final class Folds {
             int lineEnd = text.indexOf('\n', start);
             boolean lines = lineEnd >= 0 && lineEnd < end;
             String type = n.getType();
-            if (!n.isNamed() && !open.isEmpty() && end - start == 1) {
-                if ("{[(".contains(type)) {
-                    open.peek()[0] = start;
+            if (!n.isNamed() && !open.isEmpty() && (end - start == 1 || type.matches("[@$][{(]"))) {
+                if (type.matches("[@$]?[{\\[(]")) { // PowerShell: @{ and $(
+                    open.peek()[0] = end - 1;
                 } else if ("}])".contains(type) && open.peek()[0] >= 0) {
                     int from = open.peek()[0];
                     if (text.substring(from, start).indexOf('\n') >= 0) {
@@ -110,7 +108,8 @@ public final class Folds {
                 }
                 if (last > lineEnd && comment) {
                     out.add(new Fold(shift + start, shift + last, text.startsWith("/*", start) ? COMMENT : "..."));
-                } else if (last > lineEnd && byLines && !type.matches(HOLDERS)) {
+                } else if (last > lineEnd && byLines && (!type.matches(HOLDERS)
+                        || type.equals("block") && open.size() == 1)) { // a file in a diff
                     out.add(new Fold(shift + lineEnd, shift + last, "..."));
                 }
             }

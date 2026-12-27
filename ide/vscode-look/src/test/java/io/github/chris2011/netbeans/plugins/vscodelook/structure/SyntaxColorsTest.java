@@ -33,6 +33,17 @@ public class SyntaxColorsTest {
         check("a.html", "<p class=\"x\"><script>let a = 1</script>", "-k-aaaaa-sss--kkkkkk-kkk-----n--kkkkkk-");
         check("a.xml", "<a b=\"c\"/><!-- x -->", "-k-a-sss--cccccccccc");
         check("a.css", "p { color: #fff; } /* x */", "k---aaaaa--nnnn----ccccccc");
+        check("a.ps1", "function Get-It([int]$n) { # x", "kkkkkkkk-ffffff--ttt-aa----ccc");
+        check("a.ps1", "$a = @{ k = 1 }; $a.Go(\"x$($a.b)y\") | & git -C .",
+                "aa------a---n----aa-aa-ss--aa-a-ss------fff-----");
+        check("a.ps1", "class A { static [int]$x; [void] Go() { return } }",
+                "kkkkk-t---kkkkkk--ttt-aa---tttt--ff-----kkkkkk----");
+        check("a.ps1", "$a = 10MB; $b", "aa---nnnn--aa");
+        check("a.properties", "# c\na.b=x ${k}\n", "ccc-aaa-ss--a--");
+        check("a.csv", "a,b\nx y,1.5\n", "--------nnn-");
+        check("a.csv", "a;b\nx;1,5\n", "------nnn-");
+        check(".gitattributes", "*.x text my=1", "----kkkk-aa-s");
+        check("a.diff", "@@ -1 +1 @@\n a\n-b\n+c\n", "ttttttttttt----ss-nn-");
         check("a.py", "def go(a): return 'x' # y", "kkk-ff-----kkkkkk-sss-ccc");
     }
 
