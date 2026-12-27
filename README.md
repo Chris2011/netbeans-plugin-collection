@@ -37,6 +37,26 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 | --- | --- |
 | ![Members of the file, filtered while typing](docs/media/go-to-symbol.gif) | ![Who changed the line, with a card](docs/media/line-commit.gif) |
 
+| Classes and functions in the Explorer | Navigator |
+| --- | --- |
+| ![A file opens in the Explorer, a click goes to the method](docs/media/file-structure.gif) | ![Members filtered while typing; the view follows the editor](docs/media/navigator.gif) |
+
+| Terminal | Sticky scroll |
+| --- | --- |
+| ![A link to a line, a split terminal, its card](docs/media/terminal.gif) | ![Class, method and blocks stay at the top, parents in trees, too](docs/media/sticky-scroll.gif) |
+
+| Editor outline | Language of an open file |
+| --- | --- |
+| ![The preview next to the outline, a click goes there](docs/media/editor-outline.gif) | ![A text file becomes HTML, with its colors and completion](docs/media/language-mode.gif) |
+
+| Notifications | Plugins |
+| --- | --- |
+| ![Toasts, and Show Details](docs/media/notifications.gif) | ![The page of a plugin](docs/media/plugin-page.gif) |
+
+| Menus | Viewing modes and zoom |
+| --- | --- |
+| ![One button, as many as fit, all of them](docs/media/menus.gif) | ![Side bar and panel hidden, distraction-free, zoom](docs/media/view-modes.gif) |
+
 | Undo delete | Options |
 | --- | --- |
 | ![A deleted file comes back from a notification](docs/media/undo-delete.gif) | ![All NetBeans options as a tree](docs/media/options.png) |
