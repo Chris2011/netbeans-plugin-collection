@@ -118,13 +118,13 @@ final class PluginPageSteps extends E2ESupport {
         return ProjectScope.windows().values().stream().filter(s -> s != ProjectScope.MAIN && s.editors() == mode).findFirst().orElse(null);
     }
 
-    private static int rows(Container panel) {
+    static int rows(Container panel) {
         JList<?> list = find(panel, JList.class);
         return list == null ? 0 : list.getModel().getSize();
     }
 
     /** Clicks the name of a plugin (null: of the first); the buttons and texts of the page then. On the EDT. */
-    private static String open(PluginsView view, Container panel, String codeName) {
+    static String open(PluginsView view, Container panel, String codeName) {
         JList<?> list = find(panel, JList.class);
         int row = 0;
         while (codeName != null && !codeName.equals(((PluginModel.Entry) list.getModel().getElementAt(row)).codeName)) {

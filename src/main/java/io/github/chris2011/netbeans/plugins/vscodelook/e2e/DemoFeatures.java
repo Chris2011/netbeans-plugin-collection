@@ -1,30 +1,59 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.e2e;
 
+import com.jediterm.terminal.ui.JediTermWidget;
 import io.github.chris2011.netbeans.plugins.vscodelook.explorer.Reveal;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguagePicker;
+import io.github.chris2011.netbeans.plugins.vscodelook.menu.BurgerMenu;
 import io.github.chris2011.netbeans.plugins.vscodelook.navigator.NavigatorView;
+import io.github.chris2011.netbeans.plugins.vscodelook.panel.Toasts;
+import io.github.chris2011.netbeans.plugins.vscodelook.plugins.PluginsView;
 import io.github.chris2011.netbeans.plugins.vscodelook.project.ProjectScope;
+import io.github.chris2011.netbeans.plugins.vscodelook.scm.GitChanges;
+import io.github.chris2011.netbeans.plugins.vscodelook.scm.GraphView;
+import io.github.chris2011.netbeans.plugins.vscodelook.scm.ScmOpen;
+import io.github.chris2011.netbeans.plugins.vscodelook.scm.ScmView;
+import io.github.chris2011.netbeans.plugins.vscodelook.settings.Settings;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.SideBar;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.sections.SectionLayout;
+import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalCard;
+import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalPanel;
+import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalProfiles;
+import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalSession;
+import io.github.chris2011.netbeans.plugins.vscodelook.theme.Zoom;
+import io.github.chris2011.netbeans.plugins.vscodelook.viewmode.MainWindowView;
+import io.github.chris2011.netbeans.plugins.vscodelook.viewmode.ViewMode;
+import io.github.chris2011.netbeans.plugins.vscodelook.viewmode.ViewModes;
+import io.github.chris2011.netbeans.plugins.vscodelook.viewmode.ViewWindow;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 import javax.swing.JPopupMenu;
 import javax.swing.JTextField;
 import javax.swing.JTree;
 import javax.swing.JViewport;
+import javax.swing.MenuSelectionManager;
 import javax.swing.SwingUtilities;
 import javax.swing.text.JTextComponent;
 import org.netbeans.api.editor.completion.Completion;
+import org.openide.awt.Notification;
+import org.openide.awt.NotificationDisplayer;
+import org.openide.awt.NotificationDisplayer.Category;
+import org.openide.awt.NotificationDisplayer.Priority;
 import org.openide.filesystems.FileUtil;
 import org.openide.loaders.DataObject;
 import org.openide.nodes.Node;
+import org.openide.windows.TopComponent;
+import org.openide.windows.WindowManager;
 
 /** More GIFs of {@link DemoScenario}: views, terminal, editor, title bar, and the Quick Editor. */
 final class DemoFeatures extends E2ESupport {
@@ -205,5 +234,184 @@ final class DemoFeatures extends E2ESupport {
 
     private static Node child(Node of, String name) {
         return Arrays.stream(of.getChildren().getNodes()).filter(n -> n.getShortDescription().startsWith(name)).findFirst().orElse(null);
+    }
+
+    /** Output with a link, the file it opens, a second terminal beside it, the card. */
+    void terminal() throws Exception {
+        DemoScenario.open(FUZZY);
+        TerminalPanel panel = onEdt(TerminalPanel::get);
+        edt(() -> {
+            panel.open();
+            panel.killAll();
+            panel.newTerminal(TerminalProfiles.preferred(), PROJECT);
+        });
+        waitFor(() -> panel.sessions().size() == 1 && panel.sessions().get(0).screenText().contains(PROJECT.getName()));
+        TerminalSession first = onEdt(() -> panel.sessions().get(0));
+        String enter = TerminalProfiles.isWindows() ? "\r" : "\n";
+        first.send("git log --oneline -4" + enter);
+        waitFor(() -> first.screenText().contains("Initial import"));
+        Thread.sleep(500);
+        demo.frame(1800);
+        first.send("echo scripts/release.go:12: undefined: version" + enter);
+        waitFor(() -> first.screenText().lines().anyMatch(l -> l.startsWith("scripts/release.go:12")));
+        Thread.sleep(500);
+        com.jediterm.terminal.ui.TerminalPanel cells = ((JediTermWidget) first.component).getTerminalPanel();
+        Point link = onEdt(() -> TerminalLinkSteps.find(cells, "release.go:12"));
+        frame(() -> cells.dispatchEvent(TerminalLinkSteps.event(cells, MouseEvent.MOUSE_MOVED, link, InputEvent.CTRL_DOWN_MASK, 0)), 300, 2200);
+        edt(() -> {
+            for (int id : new int[] {MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED}) {
+                cells.dispatchEvent(TerminalLinkSteps.event(cells, id, link, InputEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1));
+            }
+        });
+        Thread.sleep(3000);
+        demo.frame(2200);
+        edt(panel::split);
+        waitFor(() -> panel.sessions().size() == 2 && panel.sessions().get(1).screenText().contains(PROJECT.getName()));
+        TerminalSession second = onEdt(() -> panel.sessions().get(1));
+        second.send("git branch" + enter);
+        waitFor(() -> second.screenText().contains("* main"));
+        Thread.sleep(500);
+        demo.frame(2000);
+        demo.gif.add(onEdt(() -> { // it goes at once while the mouse is elsewhere
+            TerminalCard.show(panel, second, new Rectangle(panel.getWidth() / 2 + 20, 4, 120, 20));
+            return demo.captureNow();
+        }), 4000);
+        demo.gif("terminal.gif");
+        edt(() -> {
+            TerminalCard.hide();
+            panel.killAll();
+            panel.close();
+        });
+    }
+
+    /** The changes of a file, the files of a commit. */
+    void sourceControl() throws Exception {
+        DemoScenario.open(FUZZY);
+        edt(() -> SideBar.show("scm", false));
+        GraphView graph = onEdt(() -> ScmView.instance().graph);
+        waitForValue(() -> onEdt(graph::report), r -> r.contains("Initial import"));
+        Thread.sleep(2500);
+        demo.frame(2000);
+        GitChanges.Entry changed = GitChanges.read(PROJECT).changes.stream().filter(e -> e.path.endsWith("Palette.java")).findFirst().orElseThrow();
+        frame(() -> ScmOpen.diff(PROJECT, changed), 4000, 3000);
+        edt(() -> graph.openRow(1));
+        waitForValue(() -> onEdt(graph::report), r -> r.contains("file "));
+        Thread.sleep(1000);
+        demo.frame(2800);
+        demo.gif("source-control.gif");
+        edt(() -> {
+            for (TopComponent tc : new ArrayList<>(TopComponent.getRegistry().getOpened())) {
+                if (String.valueOf(tc.getDisplayName()).endsWith("(Working Tree)")) {
+                    tc.close();
+                }
+            }
+            SideBar.show("explorer", false);
+        });
+    }
+
+    void toasts() throws Exception {
+        DemoScenario.open(FUZZY);
+        demo.frame(1000);
+        NotificationDisplayer all = NotificationDisplayer.getDefault();
+        javax.swing.Icon none = new javax.swing.ImageIcon(new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB));
+        List<Notification> notes = new ArrayList<>();
+        notes.add(all.notify("Tests passed", none, "vscode-look: 412 tests in 38 s", null, Priority.NORMAL));
+        Thread.sleep(1200);
+        demo.frame(1300);
+        notes.add(all.notify("Dependency updates", none, "Three libraries have a newer version.", e -> {
+        }, Priority.NORMAL, Category.WARNING));
+        Thread.sleep(1200);
+        demo.frame(1300);
+        notes.add(all.notify("Build failed", none, "release.go:12: undefined: version. ".repeat(8), null, Priority.HIGH, Category.ERROR));
+        Thread.sleep(1200);
+        demo.frame(2600);
+        frame(() -> ((AbstractButton) ToastSteps.named(Toasts.components().get(0), "toast.close")).doClick(), 800, 1300);
+        frame(() -> ((AbstractButton) ToastSteps.named(Toasts.components().get(1), "toast.showDetails")).doClick(), 1500, 3000);
+        demo.gif("notifications.gif");
+        edt(() -> {
+            notes.forEach(Notification::clear);
+            TopComponent center = WindowManager.getDefault().findTopComponent("NotificationCenterTopComponent");
+            if (center != null) {
+                center.close();
+            }
+        });
+    }
+
+    /** One button, as many as fit, all of them. */
+    void menus() throws Exception {
+        DemoScenario.open(FUZZY);
+        demo.part = new Rectangle(0, 0, ViewModeSteps.main().getWidth(), 460);
+        demo.frame(1200);
+        try {
+            openMenus();
+            Settings.prefs().put(Settings.MENU, Settings.MENU_OVERFLOW);
+            Thread.sleep(1500);
+            demo.frame(1600);
+            openMenus();
+            Settings.prefs().put(Settings.MENU, Settings.MENU_FULL);
+            Thread.sleep(1500);
+            demo.frame(2400);
+            demo.gif("menus.gif");
+        } finally {
+            Settings.prefs().remove(Settings.MENU);
+        }
+    }
+
+    private void openMenus() throws Exception {
+        frame(() -> ((BurgerMenu) Arrays.stream(BurgerMenu.Mode.mainMenuBar().getComponents()).filter(BurgerMenu.class::isInstance)
+                .findFirst().orElseThrow()).doClick(), 800, 2000);
+        edt(() -> MenuSelectionManager.defaultManager().clearSelectedPath());
+        Thread.sleep(300);
+    }
+
+    /** Parts of the window hidden and back, only the text, the whole IDE larger. */
+    void viewModes() throws Exception {
+        DemoScenario.open(FUZZY);
+        TopComponent output = onEdt(() -> WindowManager.getDefault().findTopComponent("output"));
+        frame(() -> {
+            output.open();
+            output.requestVisible();
+        }, 1500, 1600);
+        frame(() -> MainWindowView.INSTANCE.toggle(ViewWindow.Area.LEFT), 1500, 1500);
+        frame(() -> MainWindowView.INSTANCE.toggle(ViewWindow.Area.BOTTOM), 1500, 1500);
+        edt(() -> MainWindowView.INSTANCE.toggle(ViewWindow.Area.LEFT));
+        Thread.sleep(1500);
+        frame(() -> ViewModes.set(MainWindowView.INSTANCE, ViewMode.DISTRACTION_FREE), 2000, 2600);
+        frame(() -> ViewModes.set(MainWindowView.INSTANCE, null), 2000, 1200);
+        try {
+            for (int i = 0; i < 3; i++) {
+                frame(() -> Zoom.step(1), 2000, 1300);
+            }
+        } finally {
+            frame(() -> Zoom.step(0), 2000, 1500);
+        }
+        demo.gif("view-modes.gif");
+        edt(output::close);
+    }
+
+    /** The plugin with the most downloads, and an installed one. */
+    void pluginPage() throws Exception {
+        Settings.prefs().put("plugins.sort", "downloads");
+        SideBar.show("plugins", false);
+        PluginsView view = onEdt(PluginsView::instance);
+        try {
+            edt(() -> view.reload(true));
+            if (!waitFor(() -> PluginPageSteps.rows(view.availablePanel) > 5)) {
+                throw new AssertionError("no catalog");
+            }
+            Thread.sleep(8000); // the downloads come page by page
+            demo.frame(2000);
+            frame(() -> PluginPageSteps.open(view, view.availablePanel, null), 3000, 2800);
+            frame(() -> PluginPageSteps.open(view, view.installedPanel, ViewSteps.SELF), 2000, 2800);
+            demo.gif("plugin-page.gif");
+        } finally {
+            Settings.prefs().remove("plugins.sort");
+            edt(() -> {
+                if (view.page != null) {
+                    view.page.close();
+                }
+                SideBar.show("explorer", false);
+            });
+        }
     }
 }
