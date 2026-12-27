@@ -5,6 +5,7 @@ out/
 .gradle/
 .buildcache/
 *.nbm
+node_modules/
 
 # IDEs and tools
 /.idea/
