@@ -1216,6 +1216,23 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - Die CSV-Grammatik kennt nur Kommas. `Grammar.parse` tauscht ihr Tab und Semikolon dagegen; welches Zeichen trennt, zeigt die Kopfzeile.
   Farben haben nur Zahlen, `true` und `false`, nicht die Spalten.
 
+## 2zu. Runde: Unbenannte Dateien
+
+- [x] **File › New Untitled File** (Strg+Alt+N; Strg+N ist NetBeans' New File) öffnet sofort einen leeren Editor „Untitled-1“ im Fenster,
+  in dem man ist, ohne Assistenten (`NewUntitledFile`, `UntitledFile`).
+- [x] **Der Text bleibt von selbst** (`UntitledEditor`): Eine halbe Sekunde nach jeder Änderung und beim Beenden liegt er im Ordner
+  `untitled` des Benutzerverzeichnisses. Nicht im Temp- oder Cache-Ordner: Die leeren andere. Die Datei gilt nie als geändert, NetBeans
+  fragt beim Beenden nicht. Nach dem Start ist sie wieder offen, auch wenn NetBeans abgestürzt war. Formatieren beim Speichern läuft dabei nicht.
+- [x] **Sprache aus dem Text** (`LanguageGuess`): Aus Merkmalen wie `package …;` oder `def …:` ergibt sich ein Dateiname, dessen Typ
+  NetBeans nennt. Beim Tippen zählt die angefangene Zeile noch nicht. Lieber keine als eine falsche. Einmal erkannt oder in „Select Language
+  Mode“ gewählt, bleibt sie, auch nach einem Neustart.
+- [x] **Speichern** (Strg+S, Save As) fragt nach einer Datei, schlägt die Endung der Sprache vor und öffnet sie; die unbenannte verschwindet.
+- [x] **Schließen** fragt: Save…, Don't Save, Cancel. Eine leere schließt ohne Frage. Danach ist sie gelöscht.
+- [x] **Zeilennummern nach einem Sprachwechsel** (`LanguageMode.frame`): Sie fehlten danach in jeder Datei. Der Editor bekommt seinen Rahmen jetzt
+  neu, wie beim Öffnen (`NbDocument.CustomEditor`).
+- [ ] Grenzen: Outline und Navigator richten sich nach dem Dateinamen und bleiben leer. Was die Sprachmodule nur mit einem Projekt
+  wissen, fehlt wie in jeder Datei außerhalb eines Projekts.
+
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 
 - [x] **File → Open Project…** (`Ctrl+Shift+O`, Toolbar-Button) wird über den Layer durch eine eigene Action ersetzt.

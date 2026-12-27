@@ -99,6 +99,8 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
   or from the project; the main window can stay without one. The window shows a color while the mouse is over it in the menu.
 - **Language mode** of an open file, as in VS Code: from the status bar, a Markdown file can be HTML without reopening it (icon, name and MIME type shown);
   syntax colors and code completion follow at once, other files keep their own.
+- **Untitled files** (*File › New Untitled File*, Ctrl+Alt+N), as in VS Code: an empty editor at once. It finds the language of pasted
+  or typed code and keeps it until you choose another. The text is kept by itself, also over a restart; Ctrl+S makes a real file of it.
 - **Terminal card**: over a terminal's name, its process ID, command line and shell integration, with its environment and
   details.
 - **Sticky scroll** in every tree and editor: the parents of the first row, or the first lines of the class, method and blocks
