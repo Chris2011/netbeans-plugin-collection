@@ -3,6 +3,8 @@
 # A project is a folder <category>/<project>/ with a build.gradle. Everything outside of them is "collection".
 # Turn it on once per clone: git config core.hooksPath .githooks
 
+trap '' PIPE # Git for Windows takes a hook that dies of a closed output for a success
+
 types='feat|fix|refactor|test|docs|build|ci|chore|perf|style|revert'
 subject=$(grep -v '^#' "$1" | grep -m1 .)
 
