@@ -37,7 +37,9 @@ releases() {
 }
 
 affected() {
-  if git diff --name-only "$1" "$2" -- | grep -qE '^(gradle/|gradlew$|gradle\.properties$|(build|settings)\.gradle$|\.github/(workflows/plugins\.yml|scripts/plugins\.sh)$)'; then
+  local files
+  files=$(git diff --name-only "$1" "$2" --) # no pipe: grep -q would stop git in a long list, which pipefail counts as "no match"
+  if grep -qE '^(gradle/|gradlew$|gradle\.properties$|(build|settings)\.gradle$|\.github/(workflows/plugins\.yml|scripts/plugins\.sh)$)' <<< "$files"; then
     list
   else
     changed "$1" "$2"
