@@ -1,63 +1,25 @@
-https://www.liclipse.com/languages.html
+# TextMate Languages for Apache NetBeans
 
-# Apache NetBeans textmate files
-This repository is a collection of textmate files to add them easily to NetBeans, to add basic syntax highlighting for
-a lot of languages. Over 50 languages are supported. Apache NetBeans >= 12.0 is required. I know that the GUI was implemented earlier, so you can also try 11.3 but on your own risk.
+A plugin for Apache NetBeans that adds basic syntax highlighting for about 100 languages, from Ada to Zig, with TextMate
+grammars. It used to be a collection of files to set up by hand
+([netbeans-textmate-files](https://github.com/Chris2011/netbeans-textmate-files)); now the plugin does all of that.
 
-Those files where copied from differnet places, most of the time from the repos, that created similiar plugins for VS Code.
+The grammars come from different places, most of them from the plugins for VS Code. The [list](#collected-languages) names
+the source of each.
 
-## 🚀 Automated Installation with Gradle Plugin (Recommended)
+## Install
 
-**NEW:** This repository now includes a Gradle plugin that automates the entire installation process!
+1. Download the `.nbm` from the [releases](https://github.com/Chris2011/netbeans-plugin-collection/releases?q=netbeans-textmate-languages)
+   and install it in NetBeans with *Tools › Plugins › Downloaded › Add Plugins…*.
+2. Restart NetBeans. The languages are active after that and listed in *Tools › Options › Editor › Language Servers*.
 
-### Quick Start
+Languages you added there yourself stay, except those with the same id as one of the plugin. Uninstalling the plugin removes only its own languages.
 
-1. Create a `build.gradle` file:
-```groovy
-plugins {
-    id 'io.github.netbeans.textmate' version '1.0.0'
-}
+## Build
+
 ```
-
-2. Install to NetBeans:
-```bash
-./gradlew installTextMateToNetBeans
+gradlew :netbeans-textmate-languages:build    # NBM, from the root of the collection
 ```
-
-3. Restart NetBeans and activate the languages as shown in the output.
-
-For more information, see [PLUGIN_README.md](PLUGIN_README.md)
-
-## Manual Installation
-
-If you prefer manual installation or want to understand the process:
-1. Move the folder `supported languages` to whereever you want.
-2. Open the `textmate-description.json` file of this repository.
-3. Change the paths to the correct folders/files (Depends on your system).
-4. Take the JSON and minify it [e.g. here](https://www.browserling.com/tools/json-minify).
-5. If available, open the `client.properties` (NetBeans related) file which is located here:
-
-    Windows
-
-        %userprofile%\AppData\Roaming\NetBeans\YourNetBeansVersion\config\Preferences\org\netbeans\modules\lsp
-
-    Linux
-
-        $HOME/.netbeans/YourNetBeansVersion/config/Preferences/org/netbeans/modules/lsp
-        
-    MacOS
-    
-        $HOME/Library/Application\ Support/NetBeans/YourNetBeansVersion/config/Preferences/org/netbeans/modules/lsp
-6. If the folder and the file is not available (happens when you start NetBeans the first time and never touched the language server options), create the missing folder and the missing properties file and add this line to it `language.descriptions=[]`
-6. Replace the array with your minified version.
-7. Restart NetBeans.
-8. After restarting NetBeans, go to `Options` -> `Editors (You need to have one Project open to see this Tab)` -> `Language Servers`.
-9. You should see now all added languages.
-10. To apply them to NetBeans, select one language in the table, click on edit, click on ok.
-11. Click apply inside the options.
-12. Wait couple of seconds until NetBeans responded again.
-13. Click ok.
-14. Done.
 
 ## Screenshot
 ![screenshot](./screenshots/screenshot.png)
