@@ -172,6 +172,8 @@ public final class E2EScenario {
             step("explorer: Favorites lists NetBeans' favorites", sideBarSteps::favoritesShown);
             step("explorer: the Projects section shows how many projects are open", sideBarSteps::projectsCount);
             step("explorer: header Sort By re-sorts the projects", viewSteps::projectsSort);
+            step("explorer: Sort By Uncommitted Changes: a project moves up with a change and back with the commit",
+                    new ProjectSortSteps()::uncommittedChanges);
             step("explorer: project menu has Rename, Move, Copy enabled right away", sideBarSteps::projectActionsEnabled);
             step("explorer: project menu: every item enabled that NetBeans' Projects window enables", sideBarSteps::menusLikeNetBeans);
             step("explorer: every project in a Git repository shows its branch", sideBarSteps::branchesShown);
