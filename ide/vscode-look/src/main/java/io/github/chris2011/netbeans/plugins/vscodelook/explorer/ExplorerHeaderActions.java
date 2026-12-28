@@ -14,7 +14,8 @@ public final class ExplorerHeaderActions {
 
     /**
      * How the Projects and Files sections sort the open projects: name, touched (worked on last first, {@link
-     * LastTouched}), type (Maven, Gradle, Ant, ... then name), path or open (the order they were opened).
+     * LastTouched}), changes (those with uncommitted changes first, then name), type (Maven, Gradle, Ant, ... then name),
+     * path or open (the order they were opened).
      */
     public static final String SORT = "explorer.projects.sort";
 
@@ -54,8 +55,8 @@ public final class ExplorerHeaderActions {
     }
 
     private static Object sortMenu() {
-        return HeaderActions.sortBy(sort(), new String[] {"name", "touched", "type", "path", "open"},
-                new String[] {"Name", "Last Touched", "Project Type", "Path", "Open Order"}, v -> Settings.prefs().put(SORT, v));
+        return HeaderActions.sortBy(sort(), new String[] {"name", "touched", "changes", "type", "path", "open"},
+                new String[] {"Name", "Last Touched", "Uncommitted Changes", "Project Type", "Path", "Open Order"}, v -> Settings.prefs().put(SORT, v));
     }
 
     static String sort() {

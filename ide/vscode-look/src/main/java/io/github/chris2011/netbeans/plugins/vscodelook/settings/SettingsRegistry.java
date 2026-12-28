@@ -51,7 +51,8 @@ public final class SettingsRegistry {
         number("explorer", "undoDeleteSeconds", io.github.chris2011.netbeans.plugins.vscodelook.explorer.UndoDelete.SECONDS, "30",
                 "Undo Delete Time", "Seconds the notification of a delete offers the file back.", "10", "15", "30", "60", "120", "300");
         choice("explorer", "sortProjects", "explorer.projects.sort", "name", "Sort Projects By", "Order of the projects in the Explorer.",
-                "name", "Name", "touched", "Last Touched", "type", "Project Type", "path", "Path", "open", "Open Order");
+                "name", "Name", "touched", "Last Touched", "changes", "Uncommitted Changes", "type", "Project Type", "path", "Path",
+                "open", "Open Order");
         choice("sourceControl", "sortRepositories", "scm.repositories.sort", "discovery", "Sort Repositories By",
                 "Order of the repositories.", "discovery", "Discovery Time", "name", "Name", "path", "Path");
         choice("sideBar", "sortPlugins", "plugins.sort", "name", "Sort Plugins By", "Order of the lists in the Plugins view.",

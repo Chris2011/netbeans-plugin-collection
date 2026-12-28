@@ -4,7 +4,7 @@ ext {
     moduleName = 'io.github.chris2011.netbeans.plugins.vscodelook'
     moduleDisplayName = 'VS Code Look'
     moduleCategory = 'Appearance'
-    baseVersion = '1.1.0'
+    baseVersion = '1.2.0'
     moduleNeedsRestart = true
     moduleNetbeansVersion = 'RELEASE240'
 }

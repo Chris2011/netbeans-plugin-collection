@@ -15,7 +15,6 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import javax.swing.AbstractAction;
@@ -26,7 +25,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
-import org.netbeans.api.project.Project;
 import org.netbeans.api.project.ui.OpenProjects;
 import org.openide.DialogDisplayer;
 import org.openide.NotifyDescriptor;
@@ -154,8 +152,14 @@ public final class ScmView extends JPanel {
         return v == null ? 0 : v.changeCount;
     }
 
+    /** The states of its repositories, null until it was first shown. */
+    static java.util.Collection<GitChanges.State> known(ProjectScope scope) {
+        ScmView v = INSTANCES.get(scope);
+        return v == null ? null : v.known.values();
+    }
+
     private ScmView(ProjectScope scope) {
-        this(scope, () -> repositories(scope), GitChanges::read);
+        this(scope, () -> ProjectRepositories.of(scope), GitChanges::read);
     }
 
     ScmView(ProjectScope scope, java.util.function.Supplier<Set<File>> repositories, Reader reader) {
@@ -219,19 +223,6 @@ public final class ScmView extends JPanel {
         readAll = true;
         notBefore.clear();
         read.schedule(0);
-    }
-
-    /** The repositories of a window's projects. */
-    private static Set<File> repositories(ProjectScope scope) {
-        Set<File> out = new LinkedHashSet<>();
-        for (Project p : scope.projects()) {
-            File dir = FileUtil.toFile(p.getProjectDirectory());
-            File root = dir == null ? null : GitChanges.repositoryRoot(dir);
-            if (root != null) {
-                out.add(root);
-            }
-        }
-        return out;
     }
 
     /** Reads one repository (tests replace it). */
@@ -329,6 +320,7 @@ public final class ScmView extends JPanel {
             List<GitChanges.State> states = states();
             if (!shownOnce || !same(states, shownStates)) {
                 show(states);
+                ProjectRepositories.changed();
             }
         });
     }

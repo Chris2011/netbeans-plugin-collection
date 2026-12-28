@@ -566,6 +566,9 @@ Die Liste erscheint ab zwei Repositories (wie VS Code).
 - [x] **Sort By: Last Touched** (Projects/Files): zuletzt bearbeitetes Projekt zuerst. Es zählt die neueste Datei im Projekt
   (ohne `build`, `target`, `node_modules`, … und ohne Repositories darin), dazu ungespeicherte Änderungen. Bei
   Gleichstand das innere Projekt zuerst.
+- [x] **Sort By: Uncommitted Changes** (Projects/Files): Projekte mit offenen Änderungen in Git zuerst, beide Teile nach Name. Es zählt, was
+  Source Control kennt (`ProjectRepositories`), auch neue Dateien; ein Projekt um das geänderte herum hat die Änderung ebenso. Der erste
+  Stand kommt, sobald die Repositories gelesen sind.
 - [x] **Bäume noch 2 px flacher**: `Tree.rightChildIndent = 6` (13 statt 15 px je Ebene); der Pfeil bleibt, wo er ist.
 
 ## 2s. Runde: Geschwindigkeit

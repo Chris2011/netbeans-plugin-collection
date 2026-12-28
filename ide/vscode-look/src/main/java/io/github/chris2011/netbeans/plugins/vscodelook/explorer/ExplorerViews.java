@@ -2,6 +2,7 @@ package io.github.chris2011.netbeans.plugins.vscodelook.explorer;
 
 import io.github.chris2011.netbeans.plugins.vscodelook.common.Windows;
 import io.github.chris2011.netbeans.plugins.vscodelook.project.ProjectScope;
+import io.github.chris2011.netbeans.plugins.vscodelook.scm.ProjectRepositories;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.NodeTree;
 import io.github.chris2011.netbeans.plugins.vscodelook.structure.StructureNodes;
 
@@ -111,6 +112,12 @@ public final class ExplorerViews {
             }
         };
 
+        private final javax.swing.event.ChangeListener repositories = e -> {
+            if ("changes".equals(ExplorerHeaderActions.sort())) {
+                refresh(false);
+            }
+        };
+
         /** The sort order (header menu "Sort By") changed. */
         private final java.util.prefs.PreferenceChangeListener sortListener = e -> {
             if (ExplorerHeaderActions.SORT.equals(e.getKey())) {
@@ -123,6 +130,7 @@ public final class ExplorerViews {
             this.scope = scope;
             ProjectScope.addChangeListener(WeakListeners.change(windows, ProjectScope.class));
             LastTouched.addChangeListener(WeakListeners.change(windows, LastTouched.class));
+            ProjectRepositories.addChangeListener(WeakListeners.change(repositories, ProjectRepositories.class));
             OpenProjects.getDefault().addPropertyChangeListener(
                     WeakListeners.propertyChange(listener, OpenProjects.getDefault()));
             java.util.prefs.Preferences prefs = io.github.chris2011.netbeans.plugins.vscodelook.settings.Settings.prefs();
@@ -145,6 +153,11 @@ public final class ExplorerViews {
                     // a project around it has the same newest file: the work was in the inner one
                     Arrays.sort(open, Comparator.comparing((Project p) -> touched.get(p))
                             .thenComparing(p -> p.getProjectDirectory().getPath().length()).reversed());
+                    break;
+                case "changes": // those with uncommitted changes first, each part by name
+                    java.util.Set<java.io.File> changed = ProjectRepositories.changedFolders(scope);
+                    Arrays.sort(open, Comparator.comparing((Project p) -> !changed.contains(FileUtil.toFile(p.getProjectDirectory())))
+                            .thenComparing(p -> ProjectUtils.getInformation(p).getDisplayName(), String.CASE_INSENSITIVE_ORDER));
                     break;
                 case "type": // the project's kind (its implementation: Maven, Gradle, Ant, PHP, ...), then the name
                     Arrays.sort(open, Comparator.comparing((Project p) -> p.getClass().getName())
