@@ -10,6 +10,7 @@ updated: 2026-12-26
 - The annotation needs its processor: add the API also as `annotationProcessor` in `build.gradle`, or the registration is missing without an error.
 - Every API module the code uses stands in the `dependencies` of `build.gradle`. The shared build writes them as `OpenIDE-Module-Module-Dependencies`, each at least in the version compiled against. A class that only comes in through another API compiles, but is a `NoClassDefFoundError` at run time.
 - A list in `src/main/nbm/manifest.mf` replaces the generated one. Write one only to allow older versions than the one compiled against, and start the plugin in a current NetBeans: for very low versions (`org.netbeans.modules.editor/3 > 1.0`) it adds modules that no longer exist, and the plugin does not install.
+- An OSGi bundle of the IDE, such as JGit, is not in the generated list. Such a plugin writes the whole list by hand, one module per line (`ide/gitlogbeans/src/main/nbm/manifest.mf`): Gradle refuses a manifest line above 512 bytes.
 - Compile against the oldest NetBeans the plugin supports, as `ftp-client` does with `moduleNetbeansVersion`.
 - NetBeans APIs are never packed into the module: a second copy replaces the IDE's own services. Libraries go in with `embed` (`remote/ftp-client/build.gradle`) or as jars next to the module (`ide/vscode-look/build.gradle`).
 - Public APIs only. Reflection or an implementation dependency breaks with the next release; if there is no other way, catch the failure and go on without the feature.

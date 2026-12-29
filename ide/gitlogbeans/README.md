@@ -1,35 +1,31 @@
 # gitlogbeans
 
-![License](https://img.shields.io/github/license/Chris2011/gitlogbeans.svg)
-![Release](https://img.shields.io/github/release/Chris2011/gitlogbeans.svg)
-![Contributors](https://img.shields.io/github/contributors/chris2011/gitlogbeans.svg)
-![Downloads](https://img.shields.io/github/downloads/chris2011/gitlogbeans/total.svg)
+The Git log of a project in NetBeans: commit graph, branches and tags, the files of a commit and their diff.
+Open it with *Team › Git Log*; it follows the selected project.
 
-## Description
-Show git commit logs in NetBeans
+![Git log with commit graph, branches and changed files](screenshots/git-log-light.png)
 
-![Git log with commit graph, branches and changed files](./screenshots/git-log-light.png)
+- **Search** by message, author or hash. A click on a branch or tag shows only its commits.
+- **Reflog**: the checkbox *Show Reflog* adds stashes and the commits HEAD was on.
+- **Files of a commit**: a double-click opens the file in the diff tool of NetBeans.
+- **Context menu of a commit**: checkout, new branch, new tag, cherry-pick, revert, reset (soft, mixed, hard).
+- **Context menu of a branch or tag**: checkout, new branch, new tag, delete branch, undo the last commit.
 
-Git actions in the context menu, dark look and feel:
+| Git actions of a commit | Diff of a file |
+| --- | --- |
+| ![Context menu of a commit, dark](screenshots/git-log-dark.png) | ![Diff of a commit](screenshots/diff.png) |
 
-![Context menu of a commit](./screenshots/git-log-dark.png)
+## Requirements
 
-Double-click a changed file to open it in the NetBeans diff tool:
+Apache NetBeans 27 or newer, running on JDK 17 or newer.
 
-![Diff of a commit](./screenshots/diff.png)
+## Development
 
-## Tests
-
-```bash
-mvn test -DskipTests=false
+```
+gradlew :gitlogbeans:build    # unit tests and NBM
+gradlew :gitlogbeans:e2e      # opens the real window on a real repository, needs a display
 ```
 
-This includes the E2E tests, which open the real window and therefore need a display.
+## License
 
-## Apache NetBeans and JDK Compatibility
-
-JDK >= 17
-
-Apache NetBeans >= 27
-  
-Plugin is available at https://github.com/Chris2011/gitlogbeans/releases/tag/0.0.1-SNAPSHOT
+[Apache License 2.0](LICENSE)
