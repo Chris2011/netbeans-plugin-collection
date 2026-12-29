@@ -1,0 +1,52 @@
+description = 'Git log with commit graph, branches, diff and Git actions'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.gitlogbeans'
+    moduleDisplayName = 'gitlogbeans'
+    moduleCategory = 'Versioning'
+    baseVersion = '0.0.1'
+    moduleNetbeansVersion = 'RELEASE200' // NetBeans APIs to compile against
+    jgitVersion = '6.7.0.202309050840-r' // the JGit of moduleNetbeansVersion
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    annotationProcessor "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-settings:${moduleNetbeansVersion}"
+
+    // A change here also needs src/main/nbm/manifest.mf: the generated list does not know JGit, an OSGi bundle of the IDE
+    implementation("org.eclipse.jgit:org.eclipse.jgit:${jgitVersion}") { transitive = false }
+    implementation("org.netbeans.api:org-netbeans-libs-git:${moduleNetbeansVersion}") { transitive = false }
+    implementation "org.netbeans.api:org-netbeans-api-progress:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-diff:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectapi:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-settings:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
+
+    // what the IDE provides at run time: libraries of JGit, and folders as projects
+    testRuntimeOnly("org.eclipse.jgit:org.eclipse.jgit.ssh.jsch:${jgitVersion}")
+    testRuntimeOnly 'org.slf4j:slf4j-api:1.7.36'
+    testRuntimeOnly 'com.googlecode.javaewah:JavaEWAH:1.2.3'
+    testRuntimeOnly 'commons-codec:commons-codec:1.16.0'
+    testRuntimeOnly "org.netbeans.modules:org-netbeans-modules-masterfs:${moduleNetbeansVersion}"
+    testRuntimeOnly "org.netbeans.modules:org-netbeans-modules-projectapi-nb:${moduleNetbeansVersion}"
+}
+
+// gradlew :gitlogbeans:e2e opens the real window on a real repository; not part of 'build'
+tasks.named('test') { exclude '**/e2e/**' }
+tasks.register('e2e', Test) {
+    group = 'e2e'
+    description = 'Drives the Git Log window: graph, branches, diff and Git actions'
+    include '**/e2e/**'
+    outputs.upToDateWhen { false }
+}
