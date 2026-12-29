@@ -37,9 +37,9 @@ like Visual Studio Code. It is not a VS Code extension: it installs into NetBean
 | --- | --- |
 | ![Members of the file, filtered while typing](docs/media/go-to-symbol.gif) | ![Who changed the line, with a card](docs/media/line-commit.gif) |
 
-| Classes and functions in the Explorer | Navigator |
-| --- | --- |
-| ![A file opens in the Explorer, a click goes to the method](docs/media/file-structure.gif) | ![Members filtered while typing; the view follows the editor](docs/media/navigator.gif) |
+| Classes and functions in the Explorer |
+| --- |
+| ![A file opens in the Explorer, a click goes to the method](docs/media/file-structure.gif) |
 
 | Terminal | Sticky scroll |
 | --- | --- |

@@ -4,17 +4,14 @@ import com.jediterm.terminal.ui.JediTermWidget;
 import io.github.chris2011.netbeans.plugins.vscodelook.explorer.Reveal;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguagePicker;
 import io.github.chris2011.netbeans.plugins.vscodelook.menu.BurgerMenu;
-import io.github.chris2011.netbeans.plugins.vscodelook.navigator.NavigatorView;
 import io.github.chris2011.netbeans.plugins.vscodelook.panel.Toasts;
 import io.github.chris2011.netbeans.plugins.vscodelook.plugins.PluginsView;
-import io.github.chris2011.netbeans.plugins.vscodelook.project.ProjectScope;
 import io.github.chris2011.netbeans.plugins.vscodelook.scm.GitChanges;
 import io.github.chris2011.netbeans.plugins.vscodelook.scm.GraphView;
 import io.github.chris2011.netbeans.plugins.vscodelook.scm.ScmOpen;
 import io.github.chris2011.netbeans.plugins.vscodelook.scm.ScmView;
 import io.github.chris2011.netbeans.plugins.vscodelook.settings.Settings;
 import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.SideBar;
-import io.github.chris2011.netbeans.plugins.vscodelook.sidebar.sections.SectionLayout;
 import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalCard;
 import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalPanel;
 import io.github.chris2011.netbeans.plugins.vscodelook.terminal.TerminalProfiles;
@@ -175,26 +172,6 @@ final class DemoFeatures extends E2ESupport {
         DataObject.find(DemoScenario.demoFile("mail.txt")).getLookup().lookup(org.openide.cookies.SaveCookie.class).save();
         edt(() -> DataObject.find(DemoScenario.demoFile("mail.txt")).getLookup().lookup(org.openide.cookies.CloseCookie.class).close());
         DemoScenario.demoFile("mail.txt").delete();
-    }
-
-    void navigator() throws Exception {
-        DemoScenario.open(FUZZY);
-        edt(() -> SideBar.show("navigator", false));
-        NavigatorView view = onEdt(() -> (NavigatorView) SectionLayout.open(ProjectScope.MAIN, "navigator.symbols"));
-        waitForValue(() -> onEdt(() -> view.probe("")), t -> t.contains("isBoundary"));
-        Thread.sleep(1000);
-        demo.frame(2000);
-        for (String typed : new String[] {"i", "ib", "ibo"}) {
-            frame(() -> view.probe(typed), 700, typed.length() == 3 ? 2400 : 400);
-        }
-        frame(() -> view.press(KeyEvent.VK_ENTER), 1000, 2200);
-        edt(() -> view.probe(""));
-        DemoScenario.open(DemoScenario.CODE + "sidebar/SideBar.java"); // it follows the editor
-        waitForValue(() -> onEdt(() -> view.probe("")), t -> t.contains("searchFor"));
-        Thread.sleep(1000);
-        demo.frame(2600);
-        demo.gif("navigator.gif");
-        edt(() -> SideBar.show("explorer", false));
     }
 
     /** A file opens in the Explorer, a click on a method goes there; files that belong together. */

@@ -164,7 +164,6 @@ public final class DemoScenario extends E2ESupport {
         only("stickyScroll", more::stickyScroll);
         only("outline", more::outline);
         only("languageMode", more::languageMode);
-        only("navigator", more::navigator);
         only("fileStructure", more::fileStructure);
         only("terminal", more::terminal);
         only("sourceControl", more::sourceControl);
