@@ -1,6 +1,7 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables;
 
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.DotnetCliOptions;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -28,7 +29,12 @@ public final class DotnetSdk {
 
     /** What a command prints. Not for the event thread. */
     public static List<String> run(String... arguments) {
-        ProcessBuilder builder = command(List.of(arguments)).redirectErrorStream(true);
+        return run(null, List.of(arguments));
+    }
+
+    /** @param folder where the command runs, null for the current one */
+    public static List<String> run(File folder, List<String> arguments) {
+        ProcessBuilder builder = command(arguments).directory(folder).redirectErrorStream(true);
         try {
             Process process = builder.start();
             process.getOutputStream().close();

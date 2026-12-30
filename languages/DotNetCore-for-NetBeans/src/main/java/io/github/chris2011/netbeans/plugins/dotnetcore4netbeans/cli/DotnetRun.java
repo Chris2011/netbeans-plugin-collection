@@ -3,6 +3,8 @@ package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.DotnetSdk;
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 import org.netbeans.api.extexecution.ExecutionDescriptor;
 import org.netbeans.api.extexecution.ExecutionService;
@@ -19,15 +21,20 @@ public final class DotnetRun {
     private DotnetRun() {
     }
 
-    public static void start(String title, File folder, List<String> arguments) {
+    /** @return the exit code, when the command is through */
+    public static Future<Integer> start(String title, File folder, List<String> arguments) {
+        return start(title, folder, arguments.contains("run"), () -> DotnetSdk.command(arguments));
+    }
+
+    static Future<Integer> start(String title, File folder, boolean input, Callable<ProcessBuilder> command) {
         ExecutionDescriptor descriptor = new ExecutionDescriptor()
                 .frontWindow(true)
                 .controllable(true)
-                .inputVisible(arguments.contains("run"))
+                .inputVisible(input)
                 .showProgress(true)
                 .outConvertorFactory(DotnetRun::links)
                 .postExecution(() -> FileUtil.refreshFor(folder));
-        ExecutionService.newService(() -> DotnetSdk.command(arguments).directory(folder).redirectErrorStream(true).start(),
+        return ExecutionService.newService(() -> command.call().directory(folder).redirectErrorStream(true).start(),
                 descriptor, title).run();
     }
 

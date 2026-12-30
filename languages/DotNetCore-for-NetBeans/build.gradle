@@ -4,13 +4,14 @@ ext {
     moduleName = 'io.github.chris2011.netbeans.plugins.dotnetcore4netbeans'
     moduleDisplayName = '.NET Core for NetBeans'
     moduleCategory = 'Languages'
-    baseVersion = '0.2.0'
-    moduleNetbeansVersion = 'RELEASE130' // NetBeans APIs to compile against
+    baseVersion = '0.3.0'
+    moduleNetbeansVersion = 'RELEASE250' // the first with the debugger API of the LSP client
 }
 apply from: rootProject.file('gradle/nbm-module.gradle')
 
 dependencies {
     implementation project(':nb-common-utils')
+    embed 'org.json:json:20240303'
 
     // NetBeans APIs
     implementation "org.netbeans.api:org-openide-modules:${moduleNetbeansVersion}"
@@ -30,6 +31,7 @@ dependencies {
     implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-lib:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-projectapi:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-filesystems:${moduleNetbeansVersion}"
@@ -40,4 +42,9 @@ dependencies {
     implementation "org.netbeans.api:org-openide-io:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-filesystems-nb:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-spi-tasklist:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-settings:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${moduleNetbeansVersion}"
 }
