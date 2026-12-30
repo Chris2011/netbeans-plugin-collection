@@ -41,75 +41,53 @@ public class DotNetTemplate {
     }
 
     private String determineCategory(List<String> tags) {
-        System.out.println("[DotNetTemplate] Determining category for: " + displayName);
-        System.out.println("[DotNetTemplate]   Tags: " + tags);
 
         // Categorize based on tags (check each tag part)
         for (String tag : tags) {
             String lowerTag = tag.toLowerCase();
-            System.out.println("[DotNetTemplate]   Checking tag: '" + lowerTag + "'");
 
             if (lowerTag.contains("web") || lowerTag.contains("blazor") || lowerTag.contains("webapi") || lowerTag.contains("webassembly")) {
-                System.out.println("[DotNetTemplate]   → Category: Web Development");
                 return "Web Development";
             } else if (lowerTag.contains("winforms")) {
-                System.out.println("[DotNetTemplate]   → Category: Desktop Development");
                 return "Desktop Development";
             } else if (lowerTag.contains("wpf")) {
-                System.out.println("[DotNetTemplate]   → Category: Desktop Development");
                 return "Desktop Development";
             } else if (lowerTag.contains("android") || lowerTag.contains("ios") || lowerTag.contains("maui")) {
-                System.out.println("[DotNetTemplate]   → Category: Mobile Development");
                 return "Mobile Development";
             } else if (lowerTag.contains("test") || lowerTag.contains("mstest") || lowerTag.contains("nunit") || lowerTag.contains("xunit")) {
-                System.out.println("[DotNetTemplate]   → Category: Testing");
                 return "Testing";
             } else if (lowerTag.contains("library")) {
-                System.out.println("[DotNetTemplate]   → Category: Libraries");
                 return "Libraries";
             } else if (lowerTag.contains("console")) {
-                System.out.println("[DotNetTemplate]   → Category: Console Applications");
                 return "Console Applications";
             } else if (lowerTag.contains("config")) {
-                System.out.println("[DotNetTemplate]   → Category: Configuration");
                 return "Configuration";
             } else if (lowerTag.contains("solution")) {
-                System.out.println("[DotNetTemplate]   → Category: Solution");
                 return "Solution";
             } else if (lowerTag.contains("grpc")) {
-                System.out.println("[DotNetTemplate]   → Category: Services");
                 return "Services";
             }
         }
 
         // Default categorization based on template name
         String lowerName = displayName.toLowerCase();
-        System.out.println("[DotNetTemplate]   No tag match, checking display name: '" + lowerName + "'");
 
         if (lowerName.contains("web") || lowerName.contains("api") || lowerName.contains("blazor")) {
-            System.out.println("[DotNetTemplate]   → Category: Web Development (by name)");
             return "Web Development";
         } else if (lowerName.contains("winforms")) {
-            System.out.println("[DotNetTemplate]   → Category: Desktop Development (by name)");
             return "Desktop Development";
         } else if (lowerName.contains("wpf")) {
-            System.out.println("[DotNetTemplate]   → Category: Desktop Development (by name)");
             return "Desktop Development";
         } else if (lowerName.contains("android") || lowerName.contains("ios") || lowerName.contains("maui")) {
-            System.out.println("[DotNetTemplate]   → Category: Mobile Development (by name)");
             return "Mobile Development";
         } else if (lowerName.contains("test")) {
-            System.out.println("[DotNetTemplate]   → Category: Testing (by name)");
             return "Testing";
         } else if (lowerName.contains("library") || lowerName.contains("bibliothek")) {
-            System.out.println("[DotNetTemplate]   → Category: Libraries (by name)");
             return "Libraries";
         } else if (lowerName.contains("console") || lowerName.contains("konsole")) {
-            System.out.println("[DotNetTemplate]   → Category: Console Applications (by name)");
             return "Console Applications";
         }
 
-        System.out.println("[DotNetTemplate]   → Category: Other (default)");
         return "Other";
     }
 
