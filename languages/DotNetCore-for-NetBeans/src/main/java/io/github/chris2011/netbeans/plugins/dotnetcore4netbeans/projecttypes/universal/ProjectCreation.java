@@ -2,6 +2,9 @@ package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.projecttypes.un
 
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.DotnetSdk;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -66,12 +69,23 @@ final class ProjectCreation implements Runnable {
                 if (usual == null) {
                     usual = parameter.isBoolean() ? "false" : "";
                 }
-                if (!text.isEmpty() && !text.equalsIgnoreCase(usual)) {
+                if (DotNetTemplateService.NET_FRAMEWORKS.contains(text)) {
+                    result.addAll(List.of("--target-framework-override", text));
+                    Object version = wizard.getProperty("param_langVersion");
+                    boolean unset = version == null || version.toString().isBlank();
+                    if (unset && !"F#".equals(wizard.getProperty("language"))) {
+                        result.addAll(List.of("--langVersion", "latest")); // the templates need more than C# 7.3
+                    }
+                } else if (!text.isEmpty() && !text.equalsIgnoreCase(usual)) {
                     result.addAll(List.of("--" + parameter.getName(), text));
                 }
             }
         }
         return result;
+    }
+
+    private File target() {
+        return "projectWithSolution".equals(mode) && sameFolder ? folder : new File(folder, projectName);
     }
 
     /** The calls of the .NET CLI, without the command itself. They run one after the other in {@link #folder}. */
@@ -86,7 +100,7 @@ final class ProjectCreation implements Runnable {
             result.add(create);
         }
         if (!"solutionOnly".equals(mode)) {
-            File target = solution && sameFolder ? folder : new File(folder, projectName);
+            File target = target();
             List<String> create = new ArrayList<>(List.of("new", template, "-lang", language, "-n", projectName,
                     "-o", target.getPath()));
             create.addAll(options);
@@ -120,10 +134,18 @@ final class ProjectCreation implements Runnable {
                     return;
                 }
             }
+            if ("winforms".equals(template) && options.contains("--target-framework-override")) {
+                Path program = target().toPath().resolve("Program.cs");
+                if (Files.exists(program)) {
+                    Files.writeString(program, forNetFramework(Files.readString(program)));
+                }
+            }
             open("projectOnly".equals(mode) ? new File(folder, projectName) : folder);
             notify(NotificationDisplayer.Priority.NORMAL, Bundle.MSG_Created(name), folder.getPath());
         } catch (ExecutionException ex) {
             notify(NotificationDisplayer.Priority.HIGH, Bundle.MSG_CreateFailed(), String.valueOf(ex.getCause().getMessage()));
+        } catch (IOException ex) {
+            notify(NotificationDisplayer.Priority.HIGH, Bundle.MSG_CreateFailed(), String.valueOf(ex.getMessage()));
         } catch (CancellationException ex) {
             // stopped by the user
         } catch (InterruptedException ex) {
@@ -131,6 +153,12 @@ final class ProjectCreation implements Runnable {
         } finally {
             progress.finish();
         }
+    }
+
+    /** The template starts with a class that only .NET 6 and newer generate. */
+    static String forNetFramework(String program) {
+        return program.replaceAll("(?m)^([ \\t]*)ApplicationConfiguration\\.Initialize\\(\\);",
+                "$1Application.EnableVisualStyles();\n$1Application.SetCompatibleTextRenderingDefault(false);");
     }
 
     private static void open(File created) {

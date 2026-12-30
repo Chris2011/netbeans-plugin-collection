@@ -62,6 +62,22 @@ public class ProjectCreationTest {
     }
 
     @Test
+    public void netFrameworkHasAnOptionOfItsOwn() {
+        wizard.putProperty("param_framework", "net48");
+        List<String> create = commands("projectOnly", 9).get(0);
+        assertEquals(List.of("--target-framework-override", "net48", "--langVersion", "latest"), create.subList(8, create.size()));
+        wizard.putProperty("language", "F#");
+        create = commands("projectOnly", 9).get(0);
+        assertEquals(List.of("--target-framework-override", "net48"), create.subList(8, create.size()));
+    }
+
+    @Test
+    public void windowsFormsStartsWithoutTheGeneratedClass() {
+        assertEquals("  Application.EnableVisualStyles();\n  Application.SetCompatibleTextRenderingDefault(false);\n  Run();",
+                ProjectCreation.forNetFramework("  ApplicationConfiguration.Initialize();\n  Run();"));
+    }
+
+    @Test
     public void projectOnlyHasNoSolution() {
         assertEquals(1, commands("projectOnly", 9).size());
     }

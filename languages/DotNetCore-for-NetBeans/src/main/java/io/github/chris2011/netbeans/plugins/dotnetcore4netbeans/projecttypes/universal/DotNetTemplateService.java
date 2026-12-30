@@ -4,6 +4,7 @@ import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.Dotn
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
@@ -11,6 +12,7 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.openide.util.RequestProcessor;
 
 /**
@@ -24,6 +26,10 @@ public class DotNetTemplateService {
     private static final DotNetTemplateService INSTANCE = new DotNetTemplateService();
     // "  -f, --framework <net8.0|net9.0>  The target framework": the long name, then the text after the columns
     private static final Pattern OPTION = Pattern.compile("^\\s+(?:-{1,2}[\\w:]+(?:, |\\|))*--([\\w:-]+)(?: <([^>]*)>)?(?:\\s{2,}(.*))?$");
+
+    static final List<String> NET_FRAMEWORKS = List.of("net481", "net48", "net472", "net462");
+    private static final Set<String> NET_FRAMEWORK_TEMPLATES = Set.of("console", "classlib", "wpf", "wpflib",
+            "wpfcustomcontrollib", "wpfusercontrollib", "winforms", "winformslib", "winformscontrollib");
 
     private final Map<String, CompletableFuture<List<DotNetTemplateParameter>>> parameters = new ConcurrentHashMap<>();
     private CompletableFuture<List<DotNetTemplate>> templates;
@@ -64,7 +70,18 @@ public class DotNetTemplateService {
 
     CompletableFuture<List<DotNetTemplateParameter>> parametersAsync(String shortName) {
         return parameters.compute(shortName, (name, known) -> known != null && !known.isCompletedExceptionally() ? known
-                : CompletableFuture.supplyAsync(() -> parseParameters(DotnetSdk.run("new", name, "--help")), RP));
+                : CompletableFuture.supplyAsync(
+                        () -> withNetFramework(name, parseParameters(DotnetSdk.run("new", name, "--help"))), RP));
+    }
+
+    /** These templates of the SDK also create projects for .NET Framework, but their help does not say so. */
+    static List<DotNetTemplateParameter> withNetFramework(String template, List<DotNetTemplateParameter> parameters) {
+        if (!NET_FRAMEWORK_TEMPLATES.contains(template)) {
+            return parameters;
+        }
+        return parameters.stream().map(p -> !p.getName().equals("framework") ? p : new DotNetTemplateParameter(p.getName(),
+                p.getDescription(), p.getType(), p.getDefaultValue(),
+                Stream.concat(p.getChoices().stream(), NET_FRAMEWORKS.stream()).toList(), p.isRequired())).toList();
     }
 
     private static <T> List<T> waitFor(CompletableFuture<List<T>> future) {

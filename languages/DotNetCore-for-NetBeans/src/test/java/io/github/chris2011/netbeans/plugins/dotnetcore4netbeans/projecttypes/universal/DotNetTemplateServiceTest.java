@@ -55,4 +55,13 @@ public class DotNetTemplateServiceTest {
         assertTrue(DotNetTemplateService.parseTemplates(List.of("No templates found.")).isEmpty());
         assertTrue(DotNetTemplateService.parseParameters(List.of("Options:")).isEmpty());
     }
+
+    @Test
+    public void netFrameworkOnlyForTemplatesThatKnowIt() {
+        List<DotNetTemplateParameter> parameters = List.of(new DotNetTemplateParameter("framework", "", "choice", "net9.0",
+                List.of("net8.0", "net9.0"), false));
+        assertEquals(List.of("net8.0", "net9.0", "net481", "net48", "net472", "net462"),
+                DotNetTemplateService.withNetFramework("console", parameters).get(0).getChoices());
+        assertEquals(parameters, DotNetTemplateService.withNetFramework("webapi", parameters));
+    }
 }
