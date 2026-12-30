@@ -49,7 +49,8 @@ public class CSharpLanguageServer implements LanguageServerProvider {
         }
         try {
             Process process = builder.start();
-            return LanguageServerDescription.create(process.getInputStream(), process.getOutputStream(), process);
+            ServerConnection connection = new ServerConnection(process.getInputStream(), process.getOutputStream());
+            return LanguageServerDescription.create(connection.input(), connection.output(), process);
         } catch (IOException ex) {
             LOG.log(Level.WARNING, "csharp-ls did not start", ex);
             return null;
