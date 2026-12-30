@@ -8,8 +8,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -359,39 +357,6 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
         }
 
         /**
-         * Get icon for category.
-         */
-        private Icon getCategoryIcon(String category) {
-            String iconPath = null;
-
-            switch (category) {
-                case "Console Applications":
-                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetcore/consoleapp/console-16.png";
-                    break;
-                case "Libraries":
-                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetstandard/classlib/dll-16.png";
-                    break;
-                case "Web Development":
-                case "Desktop Development":
-                case "Mobile Development":
-                case "Testing":
-                case "Services":
-                case "Configuration":
-                case "Solution":
-                case "Other":
-                default:
-                    iconPath = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dotnet-core-16.png";
-                    break;
-            }
-
-            try {
-                return new ImageIcon(getClass().getClassLoader().getResource(iconPath));
-            } catch (Exception e) {
-                return null;
-            }
-        }
-
-        /**
          * Custom tree cell renderer with icons for categories.
          */
         private class CategoryTreeCellRenderer extends DefaultTreeCellRenderer {
@@ -406,11 +371,7 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
                     Object userObject = node.getUserObject();
 
                     if (!node.isRoot() && userObject != null) {
-                        String category = userObject.toString();
-                        Icon icon = getCategoryIcon(category);
-                        if (icon != null) {
-                            setIcon(icon);
-                        }
+                        setIcon(TemplateIcons.ofCategory(userObject.toString()));
                     }
                 }
 
@@ -433,6 +394,7 @@ public class TemplateSelectionWizardPanel implements WizardDescriptor.Panel<Wiza
                     String displayName = template.getDisplayName();
                     String description = template.getDescription();
                     setText(displayName != null ? displayName : "Unknown Template");
+                    setIcon(TemplateIcons.of(template));
                     setToolTipText(description != null ? description : "");
                 }
 
