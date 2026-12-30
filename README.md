@@ -10,7 +10,7 @@ Plugins for [Apache NetBeans](https://netbeans.apache.org). Each one installs on
 | [Code Outline](editor/nb-codeoutline/README.md) | Small overview of the whole file beside the editor |
 | [Debugger Utils](dbg/nb-debugger-utils/README.md) | Skip all breakpoints with one click |
 | [FTP Client](remote/ftp-client/README.md) | FTP, SFTP, WebDAV, SMB and Google Drive inside the IDE |
-| [gitlogbeans](ide/gitlogbeans/README.md) | Git log with commit graph, branches, diff and Git actions |
+| [gitlogbeans](vcs/gitlogbeans/README.md) | Git log with commit graph, branches, diff and Git actions |
 | [GitHub Repository Viewer](ide/Github-Repository-Viewer/README.md) | The GitHub repositories of a user, with their branches |
 | [JSON Schema](ide/nb-json-schema/README.md) | Validation and completion from a schema for JSON and YAML |
 | [Minifierbeans](web/minifierbeans/Readme.md) | Minifies JS, CSS, HTML, JSON and XML |
