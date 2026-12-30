@@ -1,25 +1,28 @@
-# Github-Repository-Viewer for Netbeans
+# GitHub Repository Viewer
 
-With this plugin, you can see all your git repositories in one window in netbeans.
+The GitHub repositories of any user or organization in a window of NetBeans, with their branches.
+Open it with *Window › GitHub Repositories* or Ctrl+Alt+G Ctrl+Alt+R.
 
-You can login to github or bitbucket (Coming soon) and list your repositories, branches (Coming soon), tags (Coming soon).
-If you choose a repo, you can clone it via context menu (Coming soon).
+![The window with a user, repositories and branches](screenshots/repositories.png)
 
+- **Add Users...**: one or more names, with commas between them. NetBeans remembers them.
+- **Branches**: open a repository in the tree.
+- **Context menu**: open the page in the browser, copy the clone URL, reload.
+- **Token**: optional. With a [personal access token](https://github.com/settings/tokens) you see your private repositories,
+  and GitHub allows more requests than 60 an hour. NetBeans keeps it in its keyring, never in a file of the plugin.
 
-# Supported hosts
-1. Github
-2. Bibucket (Coming soon)
+Not there yet: Bitbucket, tags, and cloning straight from the tree.
 
+## Requirements
 
-# TODOs
-1. Implement Exception handling
-2. Add bitbucket api
-3. Add logic to show branches for a repo
-4. Add logic to show tags for a repo
-5. Refactor code base
-6. Add logic to clone a selected repo
+Apache NetBeans 27 or newer, running on JDK 17 or newer.
 
-# Screenshots
-1. Repository overview.
-![Alt text](/screenshots/repoOverview.png?raw=true)
+## Development
 
+```
+gradlew :Github-Repository-Viewer:build    # unit tests and NBM
+```
+
+## License
+
+[MIT License](LICENSE)
