@@ -1,408 +1,126 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.projecttypes.universal;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.DotnetSdk;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.options.DotnetCliOptions;
+import org.openide.util.RequestProcessor;
 
 /**
- * Service to discover and manage .NET CLI project templates.
- * Singleton service that can preload templates at IDE startup.
+ * The project templates of the .NET CLI and their parameters. Everything is asked once and kept; the IDE asks for the
+ * list when it starts, so that it is there when the user opens the wizard.
  */
 public class DotNetTemplateService {
+
     private static final Logger LOG = Logger.getLogger(DotNetTemplateService.class.getName());
+    private static final RequestProcessor RP = new RequestProcessor(DotNetTemplateService.class.getName(), 3);
     private static final DotNetTemplateService INSTANCE = new DotNetTemplateService();
+    // "  -f, --framework <net8.0|net9.0>  The target framework": the long name, then the text after the columns
+    private static final Pattern OPTION = Pattern.compile("^\\s+(?:-{1,2}[\\w:]+(?:, |\\|))*--([\\w:-]+)(?: <([^>]*)>)?(?:\\s{2,}(.*))?$");
 
-    // Pattern to parse dotnet new list output
-    private static final Pattern TEMPLATE_PATTERN = Pattern.compile(
-        "^(.+?)\\s{2,}(.+?)\\s{2,}(\\[.+?\\])\\s{2,}(.+)$"
-    );
-
-    private volatile List<DotNetTemplate> cachedTemplates = null;
-    private volatile boolean isLoading = false;
+    private final Map<String, CompletableFuture<List<DotNetTemplateParameter>>> parameters = new ConcurrentHashMap<>();
+    private CompletableFuture<List<DotNetTemplate>> templates;
 
     private DotNetTemplateService() {
-        // Private constructor for singleton
     }
 
-    /**
-     * Get the singleton instance of the template service.
-     */
     public static DotNetTemplateService getInstance() {
         return INSTANCE;
     }
 
-    /**
-     * Preload templates in background (called at IDE startup).
-     */
+    /** Starts to load the templates, and the parameters of the console application: its wizard opens with them. */
     public void preloadTemplates() {
-        if (cachedTemplates != null || isLoading) {
-            return; // Already loaded or loading
+        getAvailableTemplatesAsync();
+        parametersAsync("console");
+    }
+
+    public synchronized CompletableFuture<List<DotNetTemplate>> getAvailableTemplatesAsync() {
+        if (templates == null || templates.isCompletedExceptionally()) { // no CLI until now, or it failed
+            templates = CompletableFuture.supplyAsync(() -> parseTemplates(DotnetSdk.run("new", "list", "--type", "project")), RP);
         }
-
-        isLoading = true;
-        try {
-            loadTemplatesFromCli();
-        } finally {
-            isLoading = false;
-        }
-    }
-
-    public CompletableFuture<List<DotNetTemplate>> getAvailableTemplatesAsync() {
-        return CompletableFuture.supplyAsync(() -> {
-            if (cachedTemplates != null) {
-                return cachedTemplates;
-            }
-            return loadTemplatesFromCli();
-        });
-    }
-
-    public List<DotNetTemplate> getAvailableTemplates() {
-        if (cachedTemplates != null) {
-            return cachedTemplates;
-        }
-        return loadTemplatesFromCli();
-    }
-
-    public Map<String, List<DotNetTemplate>> getTemplatesByCategory() {
-        List<DotNetTemplate> templates = getAvailableTemplates();
-        return templates.stream()
-                .collect(Collectors.groupingBy(DotNetTemplate::getCategory));
-    }
-
-    public List<String> getAvailableCategories() {
-        return new ArrayList<>(getTemplatesByCategory().keySet());
-    }
-
-    public List<DotNetTemplate> getTemplatesForCategory(String category) {
-        Map<String, List<DotNetTemplate>> templatesByCategory = getTemplatesByCategory();
-        return templatesByCategory.getOrDefault(category, new ArrayList<>());
-    }
-
-    public DotNetTemplate findTemplateByShortName(String shortName) {
-        return getAvailableTemplates().stream()
-                .filter(t -> t.getShortName().equals(shortName))
-                .findFirst()
-                .orElse(null);
-    }
-
-    private List<DotNetTemplate> loadTemplatesFromCli() {
-        List<DotNetTemplate> templates = new ArrayList<>();
-
-        System.out.println("[DotNet Template Service] loadTemplatesFromCli() called");
-
-        Process process = null;
-        try {
-            // Get CLI path dynamically (may change via options)
-            String dotnetCli = DotnetCliOptions.getInstance().getDotnetCli();
-            System.out.println("[DotNet Template Service] CLI path: " + dotnetCli);
-
-            if (dotnetCli == null || dotnetCli.trim().isEmpty()) {
-                LOG.warning("No .NET CLI path configured, returning empty template list");
-                System.err.println("[DotNet Template Service] ERROR: No CLI configured!");
-                return templates; // Return empty list instead of defaults
-            }
-
-            System.out.println("[DotNet Template Service] Executing: " + dotnetCli + " new list");
-            ProcessBuilder pb = new ProcessBuilder(dotnetCli, "new", "list");
-            pb.redirectErrorStream(true);
-            process = pb.start();
-            System.out.println("[DotNet Template Service] Process started, reading output IMMEDIATELY...");
-
-            try {
-                // CRITICAL FIX: Read output WHILE process is running, not after!
-                // If we wait for process to finish first, it can block waiting for us to read the output buffer
-                System.out.println("[DotNet Template Service] Parsing output...");
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                    String line;
-                    boolean inTemplateSection = false;
-                    int lineCount = 0;
-
-                    while ((line = reader.readLine()) != null) {
-                        lineCount++;
-                        System.out.println("[DotNet Template Service] >>> Line " + lineCount + ": " + line);
-
-                        // Skip until we find the template table header
-                        if (line.contains("Vorlagenname") || line.contains("Template Name")) {
-                            System.out.println("[DotNet Template Service] ✓ Found template header at line " + lineCount);
-                            inTemplateSection = true;
-                            String separatorLine = reader.readLine(); // Skip separator line (dashes)
-                            lineCount++;
-                            System.out.println("[DotNet Template Service] >>> Line " + lineCount + " (separator): " + separatorLine);
-                            continue;
-                        }
-
-                        if (!inTemplateSection) {
-                            continue; // Skip header lines
-                        }
-
-                        if (line.trim().isEmpty()) {
-                            System.out.println("[DotNet Template Service] Empty line, template section ended");
-                            break; // Empty line = end of template section
-                        }
-
-                        DotNetTemplate template = parseTemplateLine(line);
-                        if (template != null) {
-                            templates.add(template);
-                            System.out.println("[DotNet Template Service]   ✓ Parsed: " + template.getDisplayName() + " (" + template.getShortName() + ")");
-                        } else {
-                            System.err.println("[DotNet Template Service]   ✗ Failed to parse line: " + line);
-                        }
-                    }
-                    System.out.println("[DotNet Template Service] Total lines read: " + lineCount);
-                    System.out.println("[DotNet Template Service] Total templates parsed: " + templates.size());
-                }
-
-                // NOW wait for process to finish (after reading output!)
-                System.out.println("[DotNet Template Service] Waiting for process to complete...");
-                boolean finished = process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
-                if (!finished) {
-                    LOG.warning("Template loading timed out after reading output, destroying process");
-                    System.err.println("[DotNet Template Service] WARNING: Process still running after 5 seconds, force-killing...");
-                    process.destroyForcibly();
-                }
-
-                int exitCode = process.exitValue();
-                System.out.println("[DotNet Template Service] Process exited with code: " + exitCode);
-
-                if (exitCode != 0) {
-                    LOG.warning("dotnet new list exited with code: " + exitCode + ", but continuing with parsed templates");
-                    System.err.println("[DotNet Template Service] WARNING: Non-zero exit code, but we parsed " + templates.size() + " templates");
-                }
-            } finally {
-                // Ensure process cleanup
-                if (process != null && process.isAlive()) {
-                    System.out.println("[DotNet Template Service] Cleaning up process...");
-                    process.destroyForcibly();
-                }
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt(); // Restore interrupted status
-            LOG.log(Level.WARNING, "Template loading was interrupted, returning empty template list", e);
-            System.err.println("[DotNet Template Service] ERROR: Loading interrupted!");
-            e.printStackTrace();
-            return templates; // Return empty list instead of defaults
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, "Failed to load .NET CLI templates, returning empty template list", e);
-            System.err.println("[DotNet Template Service] ERROR: Exception during loading!");
-            e.printStackTrace();
-            return templates; // Return empty list instead of defaults
-        }
-
-        cachedTemplates = templates;
-        LOG.info("Loaded " + templates.size() + " .NET CLI templates");
-        System.out.println("[DotNet Template Service] ✓ Successfully loaded " + templates.size() + " templates!");
         return templates;
     }
 
-    private DotNetTemplate parseTemplateLine(String line) {
-        if (line == null || line.trim().isEmpty()) {
-            return null;
-        }
-
-        try {
-            Matcher matcher = TEMPLATE_PATTERN.matcher(line);
-            if (matcher.find() && matcher.groupCount() >= 4) {
-                String displayName = matcher.group(1) != null ? matcher.group(1).trim() : "";
-                String shortName = matcher.group(2) != null ? matcher.group(2).trim() : "";
-                String languages = matcher.group(3) != null ? matcher.group(3).trim() : "[C#]";
-                String tags = matcher.group(4) != null ? matcher.group(4).trim() : "";
-
-                System.out.println("[DotNet Template Service]     Regex matched!");
-                System.out.println("[DotNet Template Service]       Display: '" + displayName + "'");
-                System.out.println("[DotNet Template Service]       Short:   '" + shortName + "'");
-                System.out.println("[DotNet Template Service]       Lang:    '" + languages + "'");
-                System.out.println("[DotNet Template Service]       Tags:    '" + tags + "'");
-
-                // Skip empty or invalid templates
-                if (displayName.isEmpty() || shortName.isEmpty()) {
-                    System.err.println("[DotNet Template Service]     ERROR: Empty name or shortname!");
-                    return null;
-                }
-
-                return new DotNetTemplate(displayName, shortName, languages, tags);
-            } else {
-                System.err.println("[DotNet Template Service]     ERROR: Regex did NOT match! Groups: " + matcher.groupCount());
-                System.err.println("[DotNet Template Service]     Line was: '" + line + "'");
-                System.err.println("[DotNet Template Service]     Pattern: " + TEMPLATE_PATTERN.pattern());
-            }
-        } catch (Exception e) {
-            LOG.log(Level.FINE, "Failed to parse template line: " + line, e);
-            System.err.println("[DotNet Template Service]     EXCEPTION parsing: " + e.getMessage());
-            e.printStackTrace();
-        }
-        return null;
+    /** Waits for the CLI, not for the event thread. Empty when the CLI does not work. */
+    public List<DotNetTemplate> getAvailableTemplates() {
+        return waitFor(getAvailableTemplatesAsync());
     }
 
-    // Commented out - all templates should come from dotnet CLI
-    // Users must configure dotnet CLI to see available templates
-    /*
-    private List<DotNetTemplate> getDefaultTemplates() {
-        List<DotNetTemplate> defaults = new ArrayList<>();
-        defaults.add(new DotNetTemplate("Console Application", "console", "[C#],F#,VB", "Common/Console"));
-        defaults.add(new DotNetTemplate("Class Library", "classlib", "[C#],F#,VB", "Common/Library"));
-        defaults.add(new DotNetTemplate("ASP.NET Core Web API", "webapi", "[C#],F#", "Web/WebAPI"));
-        defaults.add(new DotNetTemplate("ASP.NET Core Web App", "webapp", "[C#]", "Web/MVC/Razor Pages"));
-        defaults.add(new DotNetTemplate("Blazor WebAssembly App", "blazorwasm", "[C#]", "Web/Blazor/WebAssembly/PWA"));
-        defaults.add(new DotNetTemplate("Windows Forms App", "winforms", "[C#],VB", "Common/WinForms"));
-        defaults.add(new DotNetTemplate("WPF Application", "wpf", "[C#],VB", "Common/WPF"));
-        defaults.add(new DotNetTemplate("xUnit Test Project", "xunit", "[C#],F#,VB", "Test/xUnit"));
-        defaults.add(new DotNetTemplate("Solution File", "sln", "", "Solution"));
-        return defaults;
-    }
-    */
-
-    public void refreshTemplates() {
-        cachedTemplates = null;
-        loadTemplatesFromCli();
+    public Map<String, List<DotNetTemplate>> getTemplatesByCategory() {
+        return getAvailableTemplates().stream().collect(Collectors.groupingBy(DotNetTemplate::getCategory));
     }
 
-    /**
-     * Get parameters for a specific template by calling 'dotnet new <template> --help'.
-     */
+    /** Waits for the CLI unless {@link #parametersAsync} is through. */
     public List<DotNetTemplateParameter> getTemplateParameters(String shortName) {
-        List<DotNetTemplateParameter> parameters = new ArrayList<>();
-        System.out.println("[DotNet Template Service] ========================================");
-        System.out.println("[DotNet Template Service] Getting parameters for template: " + shortName);
-        System.out.println("[DotNet Template Service] ========================================");
-
-        Process process = null;
-        try {
-            String dotnetCli = DotnetCliOptions.getInstance().getDotnetCli();
-            if (dotnetCli == null || dotnetCli.trim().isEmpty()) {
-                LOG.warning("No .NET CLI path configured");
-                return parameters;
-            }
-
-            System.out.println("[DotNet Template Service] Executing: " + dotnetCli + " new " + shortName + " --help");
-            ProcessBuilder pb = new ProcessBuilder(dotnetCli, "new", shortName, "--help");
-            pb.redirectErrorStream(true);
-            process = pb.start();
-
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                String line;
-                boolean inOptionsSection = false;
-                int lineCount = 0;
-
-                while ((line = reader.readLine()) != null) {
-                    lineCount++;
-                    System.out.println("[DotNet Template Service] >>> Line " + lineCount + ": " + line);
-
-                    // Look for options/parameters section
-                    if (line.trim().toLowerCase().contains("optionen:") ||
-                        line.trim().toLowerCase().contains("options:") ||
-                        line.trim().toLowerCase().contains("parameter")) {
-                        System.out.println("[DotNet Template Service] ✓ Found options section");
-                        inOptionsSection = true;
-                        continue;
-                    }
-
-                    if (inOptionsSection && line.trim().isEmpty()) {
-                        System.out.println("[DotNet Template Service] Empty line, options section ended");
-                        break;
-                    }
-
-                    if (inOptionsSection && line.trim().startsWith("-")) {
-                        DotNetTemplateParameter param = parseParameterLine(line);
-                        if (param != null) {
-                            parameters.add(param);
-                            System.out.println("[DotNet Template Service]   ✓ Parsed parameter: " + param.getName());
-                        }
-                    }
-                }
-
-                System.out.println("[DotNet Template Service] Total parameters found: " + parameters.size());
-            }
-
-            boolean finished = process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
-            if (!finished) {
-                System.err.println("[DotNet Template Service] WARNING: Process timed out");
-                process.destroyForcibly();
-            }
-
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, "Failed to get template parameters", e);
-            System.err.println("[DotNet Template Service] ERROR: " + e.getMessage());
-            e.printStackTrace();
-        } finally {
-            if (process != null && process.isAlive()) {
-                process.destroyForcibly();
-            }
-        }
-
-        System.out.println("[DotNet Template Service] ========================================");
-        return parameters;
+        return waitFor(parametersAsync(shortName));
     }
 
-    private DotNetTemplateParameter parseParameterLine(String line) {
+    CompletableFuture<List<DotNetTemplateParameter>> parametersAsync(String shortName) {
+        return parameters.compute(shortName, (name, known) -> known != null && !known.isCompletedExceptionally() ? known
+                : CompletableFuture.supplyAsync(() -> parseParameters(DotnetSdk.run("new", name, "--help")), RP));
+    }
+
+    private static <T> List<T> waitFor(CompletableFuture<List<T>> future) {
         try {
-            // Example line: "  --Framework <FRAMEWORK>     The target framework for the project."
-            // Or: "  -f|--framework <FRAMEWORK>   The target framework for the project."
-
-            String trimmed = line.trim();
-            if (!trimmed.startsWith("-")) {
-                return null;
-            }
-
-            System.out.println("[DotNet Template Service]     Parsing param line: " + trimmed);
-
-            // Extract parameter name (everything before the description)
-            String[] parts = trimmed.split("\\s{2,}"); // Split by 2+ spaces
-            if (parts.length < 2) {
-                return null;
-            }
-
-            String paramPart = parts[0]; // e.g., "--Framework <FRAMEWORK>" or "-f|--framework <FRAMEWORK>"
-            String description = parts.length > 1 ? parts[1] : "";
-
-            // Extract the actual parameter name (remove short forms, angle brackets)
-            String paramName = paramPart;
-            if (paramName.contains("|")) {
-                // Take the long form: "-f|--framework" -> "--framework"
-                String[] variants = paramName.split("\\|");
-                for (String v : variants) {
-                    if (v.trim().startsWith("--")) {
-                        paramName = v.trim();
-                        break;
-                    }
-                }
-            }
-
-            // Remove leading dashes
-            paramName = paramName.replaceFirst("^-+", "");
-
-            // Remove type information like <FRAMEWORK>
-            paramName = paramName.replaceAll("<[^>]+>", "").trim();
-
-            if (paramName.isEmpty()) {
-                return null;
-            }
-
-            System.out.println("[DotNet Template Service]       Param name: " + paramName);
-            System.out.println("[DotNet Template Service]       Description: " + description);
-
-            // For now, create basic parameter (we can enhance this later with type detection)
-            return new DotNetTemplateParameter(
-                paramName,
-                description,
-                "string",
-                null,
-                new ArrayList<>(),
-                false
-            );
-
-        } catch (Exception e) {
-            System.err.println("[DotNet Template Service]     ERROR parsing parameter: " + e.getMessage());
-            return null;
+            return future.join();
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "The .NET CLI did not answer", ex);
+            return List.of();
         }
+    }
+
+    /** Reads the table. The line of dashes below the header says where each column starts. */
+    static List<DotNetTemplate> parseTemplates(List<String> lines) {
+        List<DotNetTemplate> result = new ArrayList<>();
+        int[] columns = null;
+        for (String line : lines) {
+            if (columns == null) {
+                if (line.startsWith("---")) {
+                    columns = Pattern.compile("-+").matcher(line).results().mapToInt(m -> m.start()).toArray();
+                }
+            } else if (line.isBlank()) {
+                break;
+            } else if (columns.length >= 4) {
+                String shortName = column(line, columns, 1).split(",")[0]; // some have several, each of them works
+                result.add(new DotNetTemplate(column(line, columns, 0), shortName, column(line, columns, 2),
+                        column(line, columns, 3)));
+            }
+        }
+        return result;
+    }
+
+    private static String column(String line, int[] columns, int index) {
+        int end = index + 1 < columns.length ? Math.min(columns[index + 1], line.length()) : line.length();
+        return columns[index] >= end ? "" : line.substring(columns[index], end).strip();
+    }
+
+    /** Reads what stands below "Template options:"; the options above it belong to every template. */
+    static List<DotNetTemplateParameter> parseParameters(List<String> lines) {
+        List<DotNetTemplateParameter> result = new ArrayList<>();
+        int start = lines.indexOf("Template options:");
+        for (int i = start + 1; start >= 0 && i < lines.size(); i++) {
+            Matcher option = OPTION.matcher(lines.get(i));
+            if (option.matches()) {
+                String type = "";
+                String usual = null;
+                for (int d = i + 1; d < lines.size() && !OPTION.matcher(lines.get(d)).matches(); d++) {
+                    String detail = lines.get(d).strip();
+                    type = detail.startsWith("Type: ") ? detail.substring(6) : type;
+                    usual = detail.startsWith("Default: ") ? detail.substring(9) : usual;
+                }
+                List<String> choices = type.equals("choice") && option.group(2) != null
+                        ? List.of(option.group(2).split("\\|")) : List.of();
+                String text = option.group(3) == null ? "" : option.group(3).strip();
+                result.add(new DotNetTemplateParameter(option.group(1), text, type, usual, choices, false));
+            }
+        }
+        return result;
     }
 }
