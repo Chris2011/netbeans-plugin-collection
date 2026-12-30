@@ -1,11 +1,13 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project.csharp.nodes.DependenciesNode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.event.ChangeListener;
 import org.netbeans.api.project.Project;
 import org.netbeans.spi.project.ui.support.NodeFactory;
 import org.netbeans.spi.project.ui.support.NodeList;
+import org.openide.filesystems.FileObject;
 import org.openide.nodes.FilterNode;
 import org.openide.nodes.Node;
 
@@ -35,7 +37,9 @@ public class DependenciesNodeFactory implements NodeFactory {
         public List<Node> keys() {
             List<Node> result = new ArrayList<>();
 
-            result.add(new DependenciesNode(project));
+            FileObject projectFile = Arrays.stream(project.getProjectDirectory().getChildren())
+                    .filter(f -> f.isData() && f.getExt().toLowerCase().matches("(cs|vb|fs|vcx)proj")).findFirst().orElse(null);
+            result.add(new DependenciesNode(projectFile));
             return result;
         }
 
