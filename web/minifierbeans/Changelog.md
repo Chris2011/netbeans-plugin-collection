@@ -1,5 +1,11 @@
 # Changelog
 
+## Update in 3.6.0
+
+### Fixes
+1 - [#41](https://github.com/Chris2011/netbeans-plugin-collection/issues/41): JavaScript files in a folder with Cyrillic or other non-Latin letters can be minified on Windows.  
+2 - "Minify Web Resources" no longer empties a file when it is minified in place or cannot be read by the compiler.  
+
 ## Update in 3.5.0
 
 ### General

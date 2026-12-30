@@ -2,6 +2,10 @@ package io.github.chris2011.netbeans.minifierbeans.javascript;
 
 import java.awt.EventQueue;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,6 +19,7 @@ import io.github.chris2011.netbeans.minifierbeans.util.FileUtils;
 import java.util.Arrays;
 import org.apache.commons.lang.StringUtils;
 import org.openide.filesystems.FileUtil;
+import org.openide.util.Exceptions;
 import org.openide.util.NbBundle;
 import org.openide.util.Utilities;
 
@@ -69,9 +74,14 @@ public class GoogleClosureCompilerCliExecutable {
         assert !EventQueue.isDispatchThread();
         assert project != null;
 
-        Future<Integer> task = getExecutable("Minification in progress")
-                .additionalParameters(getGenerateParams(inputFile, outputFile, compilerFlags))
-                .run(getDescriptor());
+        Future<Integer> task;
+        if (isAscii(inputFile.getAbsolutePath()) && isAscii(outputFile.getAbsolutePath())) {
+            task = getExecutable("Minification in progress")
+                    .additionalParameters(getGenerateParams(inputFile.getAbsolutePath(), outputFile.getAbsolutePath(), compilerFlags))
+                    .run(getDescriptor(() -> { }));
+        } else {
+            task = generateInTempFolder(inputFile, outputFile, compilerFlags);
+        }
 
         try {
             assert task != null : googleClosureCompilerPath;
@@ -79,6 +89,42 @@ public class GoogleClosureCompilerCliExecutable {
             e.printStackTrace();
         }
         return task;
+    }
+
+    /**
+     * The compiler loses every letter of its arguments that the code page of Windows does not have, such as Cyrillic ones.
+     * So it gets copies with plain names, relative to the folder it runs in: the path of that folder is no argument.
+     */
+    @CheckForNull
+    private Future<Integer> generateInTempFolder(File inputFile, File outputFile, String compilerFlags) {
+        try {
+            Path folder = Files.createTempDirectory("minifierbeans");
+            Path input = folder.resolve("input.js");
+            Path output = folder.resolve("output.js");
+            Files.copy(inputFile.toPath(), input);
+            return getExecutable("Minification in progress")
+                    .workDir(folder.toFile())
+                    .additionalParameters(getGenerateParams("input.js", "output.js", compilerFlags))
+                    .run(getDescriptor(() -> {
+                        try {
+                            if (Files.exists(output)) { // not after an error in the script
+                                Files.copy(output, outputFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                            }
+                            Files.deleteIfExists(output);
+                            Files.deleteIfExists(input);
+                            Files.deleteIfExists(folder);
+                        } catch (IOException ex) {
+                            Exceptions.printStackTrace(ex);
+                        }
+                    }));
+        } catch (IOException ex) {
+            Exceptions.printStackTrace(ex);
+            return null;
+        }
+    }
+
+    static boolean isAscii(String path) {
+        return path.chars().allMatch(c -> c < 128);
     }
 
     private ExternalExecutable getExecutable(String title) {
@@ -91,7 +137,7 @@ public class GoogleClosureCompilerCliExecutable {
                 .noOutput(false);
     }
 
-    private ExecutionDescriptor getDescriptor() {
+    private ExecutionDescriptor getDescriptor(Runnable finished) {
         assert project != null;
 
         return ExternalExecutable.DEFAULT_EXECUTION_DESCRIPTOR
@@ -102,6 +148,7 @@ public class GoogleClosureCompilerCliExecutable {
                 .postExecution(new Runnable() {
                     @Override
                     public void run() {
+                        finished.run();
                         project.getProjectDirectory().refresh();
                     }
                 });
@@ -119,7 +166,7 @@ public class GoogleClosureCompilerCliExecutable {
         return workDir;
     }
 
-    private List<String> getGenerateParams(File inputFile, File outputFile, String compilerFlags) {
+    private List<String> getGenerateParams(String inputFile, String outputFile, String compilerFlags) {
         List<String> params = new ArrayList<>();
 
         if (!compilerFlags.isEmpty()) {
@@ -133,9 +180,9 @@ public class GoogleClosureCompilerCliExecutable {
         }
 
         params.add(INPUT_FILE_PARAM);
-        params.add(inputFile.getAbsolutePath().replace("\\", "/"));
+        params.add(inputFile.replace("\\", "/"));
         params.add(OUTPUT_FILE_PARAM);
-        params.add(outputFile.getAbsolutePath().replace("\\", "/"));
+        params.add(outputFile.replace("\\", "/"));
 
         return getParams(params);
     }

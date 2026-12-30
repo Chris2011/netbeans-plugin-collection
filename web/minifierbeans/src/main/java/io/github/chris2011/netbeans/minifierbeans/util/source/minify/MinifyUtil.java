@@ -41,6 +41,8 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -408,7 +410,7 @@ public class MinifyUtil {
         System.out.println("Output: " + outputFilename);
 
         InputStreamReader in = null;
-        Writer out = null;
+        Writer out = new StringWriter(); // the output can be the input file, so it is only written after success
         MinifyFileResult minifyFileResult = new MinifyFileResult();
         Compiler compiler = new Compiler();
         CompilerOptions options = new CompilerOptions();
@@ -429,8 +431,6 @@ public class MinifyUtil {
 //            in = new InputStreamReader(new FileInputStream(inputFile), minifyProperty.getCharset());
             in = new InputStreamReader(new FileInputStream(inputFile), "UTF-8");
             minifyFileResult.setInputFileSize(inputFile.length());
-//            out = new OutputStreamWriter(new FileOutputStream(outputFile), minifyProperty.getCharset());
-            out = new OutputStreamWriter(new FileOutputStream(outputFile), "UTF-8");
             String output;
 
             if (mimeType.contains("html")) {
@@ -443,7 +443,9 @@ public class MinifyUtil {
                 out.write(htmlOptionsModel.getHtmlHeaderOption() + "\n" + output);
             } else if (mimeType.contains("javascript")) {
                 // TODO: Change to Google Closure Compiler.
-                compiler.compile(CommandLineRunner.getDefaultExterns(), inputs, options);
+                if (!compiler.compile(CommandLineRunner.getDefaultExterns(), inputs, options).success) {
+                    throw new IOException(compiler.getErrors().get(0).toString());
+                }
 
                 if (StringUtils.isBlank(jsOptionsModel.getJsHeaderOption())) {
                     out.write(compiler.toSource());
@@ -484,18 +486,17 @@ public class MinifyUtil {
             in.close();
             in = null;
 
-            out.flush();
+            Files.writeString(outputFile.toPath(), out.toString());
 
             minifyFileResult.setOutputFileSize(outputFile.length());
             if (folderOptionsModel.getAddLogToFileOption()) {
-                out.append("\n<!--Size: " + minifyFileResult.getInputFileSize() + "=>"
+                Files.writeString(outputFile.toPath(), "\n<!--Size: " + minifyFileResult.getInputFileSize() + "=>"
                         + minifyFileResult.getOutputFileSize() + "Bytes "
-                        + "\n Saved " + minifyFileResult.getSavedPercentage() + "%-->");
+                        + "\n Saved " + minifyFileResult.getSavedPercentage() + "%-->", StandardOpenOption.APPEND);
             }
 
         } finally {
             IOUtils.closeQuietly(in);
-            IOUtils.closeQuietly(out);
         }
         return minifyFileResult;
     }
