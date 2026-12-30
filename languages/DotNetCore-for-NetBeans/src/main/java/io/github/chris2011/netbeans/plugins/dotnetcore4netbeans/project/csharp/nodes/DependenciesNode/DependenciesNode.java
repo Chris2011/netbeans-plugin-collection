@@ -1,6 +1,7 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project.csharp.nodes.DependenciesNode;
 
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli.DotnetRun;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.nuget.PackageManagerWindow;
 import java.awt.event.ActionEvent;
 import java.io.File;
 import java.util.ArrayList;
@@ -44,7 +45,8 @@ public class DependenciesNode extends AbstractNode {
         if (projectFile == null || projectFile.hasExt("vcxproj")) {
             return new Action[0];
         }
-        return new Action[] {action(Bundle.ACT_AddPackage(), this::addPackage),
+        return new Action[] {PackageManagerWindow.action(() -> projectFile, () -> List.of(projectFile)),
+            action(Bundle.ACT_AddPackage(), this::addPackage),
             action(Bundle.ACT_AddReference(), this::addReference)};
     }
 

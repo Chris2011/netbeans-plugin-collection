@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.nuget.PackageManagerWindow;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.SolutionParser;
 import java.awt.event.ActionEvent;
 import java.io.File;
@@ -84,7 +85,16 @@ public final class DotnetActions implements ActionProvider {
                 }
             });
         }
+        result.add(null);
+        result.add(PackageManagerWindow.action(file, () -> projects(file.get())));
         return result;
+    }
+
+    /** The projects of a solution, or the project itself. */
+    private static List<FileObject> projects(FileObject file) {
+        return file == null ? List.of() : !file.hasExt("sln") ? isProject(file) ? List.of(file) : List.of()
+                : SolutionParser.parseSolution(file.getParent()).getProjects().stream()
+                        .map(SolutionParser.ProjectInfo::getProjectFile).filter(f -> f != null && isProject(f)).toList();
     }
 
     /** The entries for the project or solution in {@code folder}. */
@@ -97,15 +107,15 @@ public final class DotnetActions implements ActionProvider {
         File path = target == null ? null : FileUtil.toFile(target);
         if (path != null) {
             LifecycleManager.getDefault().saveAll();
-            DotnetRun.start(Bundle.TITLE_Output(target.getName(), command.title()), path.getParentFile(),
-                    command.arguments(path.getPath()));
+            String title = Bundle.TITLE_Output(target.getName(), command.title());
+            List<String> arguments = command.arguments(path.getPath());
+            DotnetRun.start(title, path.getParentFile(), arguments);
         }
     }
 
     /** The CLI runs projects, not solutions. */
     private static FileObject chooseRunnable(FileObject solution) {
-        List<FileObject> runnable = SolutionParser.parseSolution(solution.getParent()).getProjects().stream()
-                .map(SolutionParser.ProjectInfo::getProjectFile).filter(f -> f != null && isProject(f) && isRunnable(f)).toList();
+        List<FileObject> runnable = projects(solution).stream().filter(DotnetActions::isRunnable).toList();
         if (runnable.isEmpty()) {
             DialogDisplayer.getDefault().notify(new NotifyDescriptor.Message(Bundle.MSG_NothingToRun()));
             return null;
