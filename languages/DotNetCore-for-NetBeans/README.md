@@ -93,6 +93,27 @@ Good to know:
 - Each project with an open C# file starts a server of its own, about 200 MB each.
 - C++ projects (`.vcxproj`) are not supported, only MSBuild builds them as a part of a solution.
 
+## Notebooks
+
+*File › New File › C# › C# Notebook*, or open an `.ipynb` file. The tab *Notebook* shows its cells, *Source* the JSON.
+
+![A C# notebook](screenshots/notebook.png)
+
+- It looks and works as in Jupyter: Shift+Enter runs a cell and goes on, Ctrl+Enter stays, Alt+Enter adds a cell below.
+- Escape leaves the editor of a cell, Enter goes back. Outside of it single keys work: A and B add a cell above and below,
+  X, C and V cut, copy and paste, M, Y and R make it Markdown, code or raw text, Up and Down select another one.
+- Markdown is shown formatted, a double click edits it. Pictures are only shown when they lie beside the notebook.
+- The bar has *Stop*, *Restart* and *Restart and run all*, which stops at the first error. The circle at the right is full
+  while cells run.
+- All cells share one session: variables, methods, types and `using` lines stay until *Restart* or *Stop*. The value of a last line without
+  semicolon is shown, `Display(value)` shows one in between.
+- `#r "nuget: Humanizer, 2.14.1"` loads a package, `#r "lib/My.dll"` a library. Paths start at the folder of the notebook.
+- Opening a notebook runs nothing. Cells run with your rights, so read a notebook of somebody else first.
+- The files work in Jupyter and VS Code too. Notebooks in other languages can be read and edited, but not run.
+- No Jupyter and no Polyglot Notebooks needed, which Microsoft ended in 2026: a small program that is built with your .NET SDK
+  runs the cells.
+- Not yet: code completion in cells, formulas, tables and charts as output. More of what may come is in [LATER.md](LATER.md).
+
 ## Requirements
 
 - Apache NetBeans 25 or newer
