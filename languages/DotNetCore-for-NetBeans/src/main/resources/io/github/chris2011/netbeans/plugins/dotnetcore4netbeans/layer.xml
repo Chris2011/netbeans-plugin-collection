@@ -106,7 +106,7 @@
     <folder name="OptionsDialog">
         <folder name="PreviewExamples">
             <folder name="text">
-                <file name="x-cs" url="io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/filetypes/cs/previewexamples/CsPreview.cs"/>
+                <file name="x-cs" url="filetypes/cs/previewexamples/CsPreview.cs"/>
             </folder>
         </folder>
     </folder>
@@ -140,6 +140,14 @@
                     <attr name="position" intvalue="100"/>
                 </file>
             </folder>
+        </folder>
+    </folder>
+    <!-- Action Items -->
+    <folder name="TaskList">
+        <folder name="Scanners">
+            <file name="io-github-chris2011-netbeans-plugins-dotnetcore4netbeans-filetypes-cs-lsp-CSharpTasks.instance">
+                <attr name="instanceOf" stringvalue="org.netbeans.spi.tasklist.PushTaskScanner"/>
+            </file>
         </folder>
     </folder>
 </filesystem>

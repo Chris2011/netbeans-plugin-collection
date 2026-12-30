@@ -38,6 +38,7 @@
     <fontcolor name="mod-typeParameter" default="identifier" />
     <fontcolor name="mod-parameter" default="identifier" />
     <fontcolor name="mod-variable" default="identifier" />
+    <fontcolor name="mod-unused" foreColor="999999" waveUnderlined="999999" />
     <fontcolor name="mod-static">
         <font style="italic" />
     </fontcolor>
