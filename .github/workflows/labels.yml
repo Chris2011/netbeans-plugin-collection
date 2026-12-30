@@ -1,12 +1,14 @@
 name: Labels
 
-# One label "plugin: <name>" per plugin and "common". main creates them, so a new plugin needs no entry anywhere;
-# pull requests get the labels of the plugins they change.
+# One label "plugin: <name>" per plugin and "common", created by main. Pull requests get the labels of the plugins they
+# change, issues the label of the plugin chosen in the form. A new plugin needs an entry in both issue forms.
 on:
   push:
     branches: [main]
-    paths: ['*/*/build.gradle', '.github/workflows/labels.yml']
+    paths: ['*/*/build.gradle', '.github/workflows/labels.yml', '.github/ISSUE_TEMPLATE/*']
   workflow_dispatch:
+  issues:
+    types: [opened]
   # not "pull_request": from a fork that could not set labels. Never check out or run code of the pull request here.
   pull_request_target:
     types: [opened, reopened, synchronize]
@@ -22,7 +24,7 @@ env:
 
 jobs:
   create:
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +33,29 @@ jobs:
           bash .github/scripts/plugins.sh list | while read -r plugin; do
             gh label create "plugin: ${plugin##*/}" --color 0e8a16 --description "$plugin" --force
           done
+      - name: Every plugin is in the issue forms
+        run: |
+          missing=0
+          while read -r plugin; do
+            for form in bug_report feature_request; do
+              grep -qFx -- "        - ${plugin##*/}" ".github/ISSUE_TEMPLATE/$form.yml" ||
+                { echo "::error::$plugin is missing in .github/ISSUE_TEMPLATE/$form.yml"; missing=1; }
+            done
+          done < <(bash .github/scripts/plugins.sh list)
+          exit $missing
+
+  issue:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          plugin=$(tr -d '\r' <<< "$BODY" | awk '/^### Plugin$/ { found = 1; next } found && NF { print; exit }')
+          if gh label list --limit 200 --json name --jq '.[].name' | grep -qFx -- "plugin: $plugin"; then
+            gh issue edit "$ISSUE" --add-label "plugin: $plugin"
+          fi
 
   pull-request:
     if: github.event_name == 'pull_request_target'

@@ -1,0 +1,51 @@
+name: Feature request
+description: An idea for a plugin
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - android-support
+        - BPMN-Modeler
+        - breadcrumb-explorer
+        - DotNetCore-for-NetBeans
+        - ftp-client
+        - Github-Repository-Viewer
+        - gitlogbeans
+        - minifierbeans
+        - nb-codeoutline
+        - nb-debugger-utils
+        - nb-groups-module
+        - nb-json-schema
+        - nb-sshfs
+        - nbpio
+        - NBShowMimeType
+        - netbeans-textmate-languages
+        - open-folder-as-project
+        - OpenScad
+        - run-npm-scripts
+        - serial-monitor
+        - vscode-look
+        - yeoman4netbeans
+        - A new plugin
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do, and what is in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What should the plugin do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds, or how another editor does it; a screenshot helps

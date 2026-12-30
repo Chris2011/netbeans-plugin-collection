@@ -1,0 +1,108 @@
+name: Bug report
+description: Something does not work or shows an error
+labels: [bug]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - android-support
+        - BPMN-Modeler
+        - breadcrumb-explorer
+        - DotNetCore-for-NetBeans
+        - ftp-client
+        - Github-Repository-Viewer
+        - gitlogbeans
+        - minifierbeans
+        - nb-codeoutline
+        - nb-debugger-utils
+        - nb-groups-module
+        - nb-json-schema
+        - nb-sshfs
+        - nbpio
+        - NBShowMimeType
+        - netbeans-textmate-languages
+        - open-folder-as-project
+        - OpenScad
+        - run-npm-scripts
+        - serial-monitor
+        - vscode-look
+        - yeoman4netbeans
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: "*Tools > Plugins > Installed*, select the plugin"
+      placeholder: 1.2.0-20261230180616
+    validations:
+      required: true
+  - type: input
+    id: netbeans
+    attributes:
+      label: NetBeans version
+      description: "*Help > About* (macOS: *Apache NetBeans > About*) also shows the Java version and the operating system"
+      placeholder: Apache NetBeans IDE 32
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version and vendor
+      placeholder: 27.0.1.1, Azul Systems
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 27.3 (Apple M4), Windows 11, Ubuntu 26.04
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: With the text of the error message; a screenshot helps
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: alone
+    attributes:
+      label: Does it still happen when the plugin is deactivated?
+      description: "*Tools > Plugins > Installed > Deactivate*, then restart"
+      options:
+        - Not tried
+        - "No, only with the plugin"
+        - "Yes, also without it"
+    validations:
+      required: true
+  - type: textarea
+    id: others
+    attributes:
+      label: Other plugins you installed
+      description: Plugins can get in each other's way
+  - type: textarea
+    id: log
+    attributes:
+      label: IDE log
+      description: "*View > IDE Log*, or attach the file `var/log/messages.log` of the user directory. It contains your user name and the paths of your projects: remove what should not be public."

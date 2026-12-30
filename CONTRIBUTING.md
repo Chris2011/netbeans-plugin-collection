@@ -49,7 +49,7 @@ with the next release of the plugin.
 
 1. Create `<category>/<name>/` with `build.gradle`, `README.md`, `src/main/nbm/manifest.mf` and the sources. Copy the first
    and third from `editor/breadcrumb-explorer`; the head of `gradle/nbm-module.gradle` explains the values.
-2. Add a line to the table in `README.md`.
+2. Add a line to the table in `README.md`, and the name to the plugin list of both forms in `.github/ISSUE_TEMPLATE/`.
 
 The build, the release and the label `plugin: <name>` find the folder on their own.
 

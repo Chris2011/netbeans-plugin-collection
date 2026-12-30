@@ -36,7 +36,7 @@ A newer version installs over the old one.
 
 ## Report a problem
 
-Open an [issue](https://github.com/Chris2011/netbeans-plugin-collection/issues) and name the plugin.
+Open an [issue](https://github.com/Chris2011/netbeans-plugin-collection/issues/new/choose) and choose the plugin.
 
 ## Contribute
 
