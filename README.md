@@ -18,7 +18,9 @@ Plugins for [Apache NetBeans](https://netbeans.apache.org). Each one installs on
 | [nb-sshfs](remote/nb-sshfs/README.md) | Opens a folder of an SSH server as a project |
 | [Open Folder as Project](ide/open-folder-as-project/README.md) | Any folder becomes a project |
 | [OpenSCAD](languages/OpenScad/README.md) | `.scad` files, in development |
+| [PlatformIO](embedded/nbpio/README.md) | Creates, builds and uploads PlatformIO projects, with the Arduino examples |
 | [Run NPM Scripts](web/run-npm-scripts/README.md) | Starts npm scripts from `package.json` |
+| [Serial Monitor](embedded/serial-monitor/README.md) | Shows what a board sends over a serial or USB port and sends text to it |
 | [TextMate Languages](languages/netbeans-textmate-languages/README.md) | Syntax highlighting for many languages |
 | [VS Code Look](ide/vscode-look/README.md) | Activity bar and VS Code themes |
 | [Yeoman](web/yeoman4netbeans/README.md) | Yeoman generators, in development |

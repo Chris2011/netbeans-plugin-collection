@@ -1,0 +1,41 @@
+description = 'PlatformIO projects for microcontroller boards: create, build and upload'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.nbpio'
+    moduleDisplayName = 'PlatformIO'
+    moduleCategory = 'Embedded'
+    moduleAuthor = 'Chris2011 (originally by Grzegorz Hołdys)'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    annotationProcessor "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+
+    implementation project(':nb-common-utils')
+    implementation project(':nb-common-ui')
+
+    embed 'org.json:json:20240303'
+    embed 'org.swinglabs.swingx:swingx-autocomplete:1.6.5-1' // type to find a board in a long list
+
+    implementation "org.netbeans.api:org-netbeans-modules-extexecution:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectapi:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectuiapi:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-api-progress:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+}
