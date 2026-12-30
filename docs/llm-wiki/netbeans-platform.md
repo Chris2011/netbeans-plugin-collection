@@ -14,6 +14,10 @@ updated: 2026-12-30
 - Compile against the oldest NetBeans the plugin supports, as `ftp-client` does with `moduleNetbeansVersion`.
 - NetBeans APIs are never packed into the module: a second copy replaces the IDE's own services. Libraries go in with `embed` (`remote/ftp-client/build.gradle`) or as jars next to the module (`ide/vscode-look/build.gradle`).
 - A language server goes in with `LanguageServerProvider` (`org-netbeans-modules-lsp-client`, `languages/DotNetCore-for-NetBeans`). Its colors need `mod-<token type>` entries in the font colors of the MIME type, or they stay invisible.
+- A `MIMEResolver` in Java is asked only when no declared one knows the file: XML files never reach it. To take some files of a known type, register a loader before the usual one (`mobile/android-support`, `LayoutLoader`).
+- `EditorCookie.Observable` tells about opened panes from the thread that loads the text. Go to the event thread before touching the editor.
+- `InstalledFileLocator` does not find the jar of a plugin of this collection by its code name, the file name has the version in it. Take the location of a class instead (`PreviewService` in `mobile/android-support`).
+- Native code that can crash, such as a renderer, runs in a process of its own (`RenderProcess` in `mobile/android-support`).
 - Public APIs only. Reflection or an implementation dependency breaks with the next release; if there is no other way, catch the failure and go on without the feature.
 - Nothing slow at startup: no work in static blocks or `ModuleInstall.restored()`; use `WindowManager.invokeWhenUIReady` or `@OnShowing`, then a `RequestProcessor`.
 - Undo in `uninstalled()`/`close()` what the module did to the running IDE.

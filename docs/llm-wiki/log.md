@@ -8,6 +8,7 @@ updated: 2026-12-30
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-30: File types that NetBeans knows already, opened panes, finding the own jar and native code in a process, learned with android-support.
 - 2026-12-30: Annotation processors come from the APIs; nine plugins had registered nothing. Language servers and their colors, learned with DotNetCore-for-NetBeans.
 - 2026-12-30: Starting commands and native libraries, learned with nbpio and serial-monitor.
 - 2026-12-29: OSGi bundles in the module dependencies, learned with gitlogbeans.

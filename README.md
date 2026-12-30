@@ -4,6 +4,7 @@ Plugins for [Apache NetBeans](https://netbeans.apache.org). Each one installs on
 
 | Plugin | What it does |
 | --- | --- |
+| [Android Support](mobile/android-support/README.md) | Layout editor with preview, emulators and device files |
 | [BPMN Modeler](ide/BPMN-Modeler/README.md) | Shows and edits BPMN diagrams |
 | [Breadcrumb Explorer](editor/breadcrumb-explorer/README.md) | Shows the file path as breadcrumbs in the editor |
 | [Code Outline](editor/nb-codeoutline/README.md) | Small overview of the whole file beside the editor |
