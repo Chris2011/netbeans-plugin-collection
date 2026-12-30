@@ -11,6 +11,35 @@ gradlew :ftp-client:run       # starts NetBeans with only this plugin; :debug op
 gradlew build                 # all of them
 ```
 
+## Branch and pull request
+
+`main` always works, and nobody commits to it directly. For every change:
+
+1. Start a branch from the current `main`: `feat/<plugin>-<what it does>`, as in `feat/dotnet-notebook-completion`. For
+   anything else than a feature use the type of the commit: `fix/ftp-client-keep-port`.
+2. Test it: `gradlew :<plugin>:build` is green, and what the user sees was tried in NetBeans.
+3. Check the rules: the size below, the subjects of the commits, and the [wiki](docs/llm-wiki/README.md).
+4. Open a pull request against `main`. Its title has the form of a commit subject; the text says what changed, how it was
+   tested and what was not. The maintainer reviews it and merges it with a merge commit, which keeps commits and title.
+
+One branch holds one plugin and one topic. Larger work becomes several pull requests, one after the other, each useful or
+at least harmless on its own. Merging releases the plugin, so all but the last one have `[skip release]` in the title.
+
+Short names of the plugins; all others use the name of their folder, in lower case:
+
+| Folder | Short | Folder | Short |
+| --- | --- | --- | --- |
+| `android-support` | `android` | `nb-groups-module` | `groups` |
+| `BPMN-Modeler` | `bpmn` | `nb-json-schema` | `json-schema` |
+| `breadcrumb-explorer` | `breadcrumbs` | `nb-sshfs` | `sshfs` |
+| `DotNetCore-for-NetBeans` | `dotnet` | `netbeans-textmate-languages` | `textmate` |
+| `Github-Repository-Viewer` | `github-viewer` | `open-folder-as-project` | `open-folder` |
+| `nb-codeoutline` | `codeoutline` | `run-npm-scripts` | `npm-scripts` |
+| `nb-debugger-utils` | `debugger-utils` | `yeoman4netbeans` | `yeoman` |
+| `NBShowMimeType` | `mimetype` | `nb-common-ui`, `nb-common-utils` | `common` |
+
+What belongs to no plugin is `collection`.
+
 ## Size of a commit and a pull request
 
 At most **10 files and 400 lines** (added + deleted). Tests, documentation and new files count. A larger pull request is
