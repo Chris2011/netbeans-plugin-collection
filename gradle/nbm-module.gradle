@@ -61,7 +61,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 tasks.named('compileJava') {
     dependsOn 'copyResourcesToClasses'
-    options.annotationProcessorPath = configurations.annotationProcessor + files(classesDir)
+    // the processors of @ActionRegistration, @TemplateRegistration, ... come with the APIs, as Maven took them
+    options.annotationProcessorPath = configurations.annotationProcessor + configurations.compileClasspath + files(classesDir)
+    options.sourcepath = files('src/main/resources') // where they look for Bundle.properties and icons
     // @Messages writes its own Bundle.properties over the copied one: add the keys written by hand again
     doLast {
         fileTree('src/main/resources').matching { include '**/Bundle.properties' }.visit { source ->

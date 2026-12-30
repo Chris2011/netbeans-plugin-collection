@@ -7,16 +7,17 @@ updated: 2026-12-30
 # NetBeans Platform
 
 - Register with annotations (`@ActionRegistration`, `@OptionsPanelController`, `@ServiceProvider`, `@TopComponent.Description`), not by hand in `layer.xml`. Use the layer only where no annotation exists.
-- The annotation needs its processor: add the API also as `annotationProcessor` in `build.gradle`, or the registration is missing without an error.
+- The shared build takes the processors of the annotations from the APIs in `dependencies`; nothing to add in `build.gradle`. No `META-INF/generated-layer.xml` in the jar means that nothing is registered, and no error says so.
 - Every API module the code uses stands in the `dependencies` of `build.gradle`. The shared build writes them as `OpenIDE-Module-Module-Dependencies`, each at least in the version compiled against. A class that only comes in through another API compiles, but is a `NoClassDefFoundError` at run time.
 - A list in `src/main/nbm/manifest.mf` replaces the generated one. Write one only to allow older versions than the one compiled against, and start the plugin in a current NetBeans: for very low versions (`org.netbeans.modules.editor/3 > 1.0`) it adds modules that no longer exist, and the plugin does not install.
 - An OSGi bundle of the IDE, such as JGit, is not in the generated list. Such a plugin writes the whole list by hand, one module per line (`ide/gitlogbeans/src/main/nbm/manifest.mf`): Gradle refuses a manifest line above 512 bytes.
 - Compile against the oldest NetBeans the plugin supports, as `ftp-client` does with `moduleNetbeansVersion`.
 - NetBeans APIs are never packed into the module: a second copy replaces the IDE's own services. Libraries go in with `embed` (`remote/ftp-client/build.gradle`) or as jars next to the module (`ide/vscode-look/build.gradle`).
+- A language server goes in with `LanguageServerProvider` (`org-netbeans-modules-lsp-client`, `languages/DotNetCore-for-NetBeans`). Its colors need `mod-<token type>` entries in the font colors of the MIME type, or they stay invisible.
 - Public APIs only. Reflection or an implementation dependency breaks with the next release; if there is no other way, catch the failure and go on without the feature.
 - Nothing slow at startup: no work in static blocks or `ModuleInstall.restored()`; use `WindowManager.invokeWhenUIReady` or `@OnShowing`, then a `RequestProcessor`.
 - Undo in `uninstalled()`/`close()` what the module did to the running IDE.
-- Texts through `@NbBundle.Messages` or `Bundle.properties`. The build adds hand-written keys to the generated bundle; a key in both places takes the value of the annotation.
+- Texts through `@NbBundle.Messages` or `Bundle.properties`, a key only in one of them: a key in both stops the compiler. The build adds hand-written keys to the generated bundle.
 - Settings through `NbPreferences.forModule`, passwords only through `Keyring`.
 - Files of a project through `FileObject`, so that the IDE notices changes; status messages through `StatusDisplayer`.
 - `ExternalExecutable` of `common/` takes the plain path of a command, without quotes around it. For a file that does not exist `run()` returns null instead of an exception: handle it, or the click does nothing.
