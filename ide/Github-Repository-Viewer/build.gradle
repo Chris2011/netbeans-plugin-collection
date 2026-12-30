@@ -1,0 +1,27 @@
+description = 'The GitHub repositories of a user, with their branches'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.githubrepositoryviewer'
+    moduleDisplayName = 'GitHub Repository Viewer'
+    moduleCategory = 'Team'
+    moduleAuthor = 'Chris2011'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    annotationProcessor "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+
+    embed 'org.json:json:20240303'
+
+    implementation "org.netbeans.api:org-netbeans-modules-keyring:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-settings:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+}
