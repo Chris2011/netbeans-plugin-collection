@@ -26,7 +26,7 @@ import org.openide.util.NbBundle;
 public final class DotnetCliOptionsPanelController extends OptionsPanelController implements ChangeListener {
 
     private final PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
-    private DotnetCliOptionsPanel dotnetCliOptionsPanel;
+    private ProgramsPanel programsPanel;
     private volatile boolean changed = false;
     private boolean firstOpening = true;
 
@@ -37,7 +37,7 @@ public final class DotnetCliOptionsPanelController extends OptionsPanelControlle
         assert EventQueue.isDispatchThread();
         if (firstOpening || !isChanged()) { // if panel is not modified by the user and he switches back to this panel, set to default
             firstOpening = false;
-            getDotnetCliOptionsPanel().setDotnetCli(getDotnetCliOptions().getDotnetCli());
+            getProgramsPanel().load(getDotnetCliOptions());
         }
 
         changed = false;
@@ -46,7 +46,7 @@ public final class DotnetCliOptionsPanelController extends OptionsPanelControlle
     @Override
     public void applyChanges() {
         EventQueue.invokeLater(() -> {
-            getDotnetCliOptions().setDotnetCli(getDotnetCliOptionsPanel().getDotnetCli());
+            getProgramsPanel().store(getDotnetCliOptions());
 
             changed = false;
         });
@@ -55,22 +55,19 @@ public final class DotnetCliOptionsPanelController extends OptionsPanelControlle
     @Override
     public void cancel() {
         if (isChanged()) {
-            getDotnetCliOptionsPanel().setDotnetCli(getDotnetCliOptions().getDotnetCli());
+            getProgramsPanel().load(getDotnetCliOptions());
         }
     }
 
     @Override
     public boolean isValid() {
         assert EventQueue.isDispatchThread();
-        return getDotnetCliOptionsPanel().valid();
+        return true;
     }
 
     @Override
     public boolean isChanged() {
-        String saved = getDotnetCliOptions().getDotnetCli();
-        String current = getDotnetCliOptionsPanel().getDotnetCli().trim();
-
-        return saved == null ? !current.isEmpty() : !saved.equals(current);
+        return getProgramsPanel().isChanged(getDotnetCliOptions());
     }
 
     @Override
@@ -80,7 +77,7 @@ public final class DotnetCliOptionsPanelController extends OptionsPanelControlle
 
     @Override
     public JComponent getComponent(Lookup masterLookup) {
-        return getDotnetCliOptionsPanel();
+        return getProgramsPanel();
     }
 
     @Override
@@ -106,14 +103,14 @@ public final class DotnetCliOptionsPanelController extends OptionsPanelControlle
         return DotnetCliOptions.getInstance();
     }
 
-    private DotnetCliOptionsPanel getDotnetCliOptionsPanel() {
+    private ProgramsPanel getProgramsPanel() {
         assert EventQueue.isDispatchThread();
 
-        if (dotnetCliOptionsPanel == null) {
-            dotnetCliOptionsPanel = new DotnetCliOptionsPanel();
-            dotnetCliOptionsPanel.addChangeListener(this);
+        if (programsPanel == null) {
+            programsPanel = new ProgramsPanel();
+            programsPanel.addChangeListener(this);
         }
 
-        return dotnetCliOptionsPanel;
+        return programsPanel;
     }
 }
