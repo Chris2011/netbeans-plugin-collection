@@ -1,0 +1,28 @@
+description = 'Emulators, files of a device and an editor for layouts, on top of the Android SDK'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.android'
+    moduleDisplayName = 'Android Support'
+    moduleCategory = 'Mobile'
+    baseVersion = '0.1.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+repositories {
+    google()
+}
+
+dependencies {
+    // the renderer runs in a process of its own, with the files of preview-libraries.txt; these are the same versions
+    ['com.android.tools.layoutlib:layoutlib-api:31.13.2', 'com.android.tools:sdk-common:31.13.2', 'com.android.tools:common:31.13.2',
+        'com.android.tools:annotations:31.13.2', 'net.sf.kxml:kxml2:2.3.0', 'com.google.guava:guava:33.3.1-jre', 'org.ow2.asm:asm:9.7.1'].each {
+        compileOnly(it) { transitive = false }
+        testImplementation(it) { transitive = false }
+    }
+    ['org-netbeans-api-progress', 'org-netbeans-api-progress-nb', 'org-netbeans-core-multiview',
+        'org-netbeans-modules-editor-lib', 'org-netbeans-modules-gradle', 'org-netbeans-modules-options-api', 'org-netbeans-modules-projectapi', 'org-openide-awt', 'org-openide-dialogs',
+        'org-openide-execution', 'org-openide-explorer', 'org-openide-filesystems', 'org-openide-loaders', 'org-openide-modules', 'org-openide-nodes', 'org-openide-text', 'org-openide-util',
+        'org-openide-util-lookup', 'org-openide-util-ui', 'org-openide-windows'].each {
+        implementation "org.netbeans.api:${it}:${netbeansPlatformVersion}"
+    }
+}
