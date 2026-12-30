@@ -26,6 +26,7 @@ public class OptionsWindowTest {
         final String name;
         private JLabel panel;
         private PropertyChangeListener listener;
+        boolean changed;
 
         Fake(String name) {
             this.name = name;
@@ -57,7 +58,7 @@ public class OptionsWindowTest {
 
         @Override
         public boolean isChanged() {
-            return false;
+            return changed;
         }
 
         @Override
@@ -137,6 +138,26 @@ public class OptionsWindowTest {
         });
         assertEquals("saved pages have nothing to cancel", List.of("apply General", "apply Editor/Formatting",
                 "apply Editor/CodeCompletion", "apply Editor/Look/view"), calls);
+    }
+
+    /** Saving it takes a minute and more with a hundred languages: only when it has to. */
+    @Test
+    public void languageServersAreSavedOnlyWhenChanged() throws Exception {
+        calls.clear();
+        Fake languages = new Fake("Languages");
+        OptionsWindow w = edt(() -> new OptionsWindow(List.of(
+                new AllOptions.Page(AllOptions.LANGUAGE_SERVERS, "Language Servers", null, "", () -> languages))));
+        edt(() -> {
+            w.applyAll();
+            return null;
+        });
+        assertEquals("not changed", List.of("update Languages"), calls);
+        languages.changed = true;
+        edt(() -> {
+            w.applyAll();
+            return null;
+        });
+        assertEquals("changed", List.of("update Languages", "apply Languages"), calls);
     }
 
     private static <T> T edt(Callable<T> c) throws Exception {

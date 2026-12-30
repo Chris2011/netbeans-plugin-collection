@@ -294,7 +294,7 @@ public final class OptionsWindow {
 
     public void applyAll() {
         for (AllOptions.Page p : shown) {
-            p.controller.applyChanges();
+            p.save();
             applied.add(p);
         }
         updateButtons();

@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.Icon;
+import javax.swing.SwingUtilities;
 import org.netbeans.spi.options.AdvancedOption;
 import org.netbeans.spi.options.OptionsCategory;
 import org.netbeans.spi.options.OptionsPanelController;
@@ -24,6 +25,8 @@ import org.openide.loaders.DataObject;
 public final class AllOptions {
 
     static final String FOLDER = "OptionsDialog";
+    /** NetBeans' page of the TextMate languages. */
+    public static final String LANGUAGE_SERVERS = "Editor/org-netbeans-modules-lsp-client-options-LanguageServersOptionsPanelController";
     private static final Logger LOG = Logger.getLogger(AllOptions.class.getName());
 
     /** A category or one of its pages. The controller is created when the page is first shown. */
@@ -54,6 +57,19 @@ public final class AllOptions {
         /** A controller of its own for this page. */
         public OptionsPanelController create() {
             return factory.get();
+        }
+
+        /** Saves it, changed or not, as NetBeans' own dialog does: some pages do not tell that they changed. */
+        void save() {
+            if (!path.equals(LANGUAGE_SERVERS)) {
+                controller.applyChanges();
+            } else if (controller.isChanged()) { // else a minute and more of writing the files of all languages again
+                List<FileObject> open = new ArrayList<>();
+                if (LanguageEditors.close(open)) {
+                    controller.applyChanges();
+                }
+                SwingUtilities.invokeLater(() -> LanguageEditors.open(open)); // the page saves in a later event, too
+            }
         }
 
         /** Title and keywords contain every word of {@code query}. */

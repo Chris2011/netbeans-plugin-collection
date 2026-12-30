@@ -15,6 +15,7 @@ updated: 2026-12-30
 - NetBeans APIs are never packed into the module: a second copy replaces the IDE's own services. Libraries go in with `embed` (`remote/ftp-client/build.gradle`) or as jars next to the module (`ide/vscode-look/build.gradle`).
 - A language server goes in with `LanguageServerProvider` (`org-netbeans-modules-lsp-client`, `languages/DotNetCore-for-NetBeans`). Its colors need `mod-<token type>` entries in the font colors of the MIME type, or they stay invisible.
 - A `MIMEResolver` in Java is asked only when no declared one knows the file: XML files never reach it. To take some files of a known type, register a loader before the usual one (`mobile/android-support`, `LayoutLoader`).
+- An open multiview editor reads its `preferredID` from its layer file each time. When that file goes (a TextMate language removed, a module switched off), every window change and even closing it fails with "preferredID attribute not specified for null". Close such editors before the file goes and open their files again after it (`ide/vscode-look`, `LanguageEditors`).
 - `EditorCookie.Observable` tells about opened panes from the thread that loads the text. Go to the event thread before touching the editor.
 - `InstalledFileLocator` does not find the jar of a plugin of this collection by its code name, the file name has the version in it. Take the location of a class instead (`PreviewService` in `mobile/android-support`).
 - Native code that can crash, such as a renderer, runs in a process of its own (`RenderProcess` in `mobile/android-support`).

@@ -1244,6 +1244,15 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [x] Mit Änderungen speichert NetBeans selbst. Schreibgeschütztes bleibt, wie es ist; ist die Datei auf der Platte neuer, wird sie nicht überschrieben.
 - [ ] Grenzen: Menüeintrag und Knopf bleiben ohne Änderung grau. „Save All“ schreibt weiter nur Geändertes, wie in VS Code.
 
+## 2zw. Runde: Entfernte Sprachen
+
+- [x] Wird in den Optionen (Editor › Language Servers) eine Sprache entfernt, deren Dateien offen sind, verlieren deren Editoren
+  ihre Registrierung: „preferredID attribute not specified for null“ bei jedem Fensterwechsel, auch beim
+  Schließen. `LanguageEditors` schließt die Editoren aller TextMate-Sprachen vor dem Speichern und öffnet die Dateien danach
+  neu. Bei ungespeichertem Text fragt NetBeans; Cancel lässt die Sprachen, wie sie waren.
+- [x] OK ohne Änderung schreibt die Sprachen nicht mehr neu (94 s bei 105 Sprachen, die IDE stand so lange still).
+- [ ] NetBeans' eigener Options-Dialog hat beide Fehler weiter.
+
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 
 - [x] **File → Open Project…** (`Ctrl+Shift+O`, Toolbar-Button) wird über den Layer durch eine eigene Action ersetzt.

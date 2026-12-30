@@ -231,6 +231,7 @@ public final class E2EScenario {
             step("notifications: toasts at the bottom right, at most three, until closed", new ToastSteps()::toasts);
             step("notifications: an exception is a toast", new TabSteps()::exceptionToast);
             step("language mode: a Markdown file as HTML without reopening it", new LanguageSteps()::languageMode);
+            step("language servers page: a removed language leaves its open files usable", new LanguagePageSteps()::openEditorSurvivesRemoval);
             step("untitled file: knows the language of a pasted text, is kept, asks when closed", new UntitledSteps()::untitled);
             step("undo delete: a notification gives a deleted file back", new UndoSteps()::undoDelete);
             step("sticky scroll: the parents of the first row stay at the top of every tree", new StickySteps()::sticky);
