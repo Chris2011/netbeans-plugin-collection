@@ -111,7 +111,9 @@ public final class DotnetActions implements ActionProvider {
             LifecycleManager.getDefault().saveAll();
             String title = Bundle.TITLE_Output(target.getName(), command.title());
             List<String> arguments = command.arguments(path.getPath());
-            if (command == DotnetCommand.DEBUG) {
+            if (MsBuild.isNeeded(path)) {
+                OldProjects.start(command, path, title);
+            } else if (command == DotnetCommand.DEBUG) {
                 DotnetDebugger.start(path, title, arguments);
             } else {
                 DotnetRun.start(title, path.getParentFile(), arguments);
