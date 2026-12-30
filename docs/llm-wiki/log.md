@@ -8,6 +8,7 @@ updated: 2026-12-30
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-30: A MIME type needs an editor kit of its own, learned with DotNetCore-for-NetBeans.
 - 2026-12-30: Open editors need the layer file of their registration, learned with vscode-look.
 - 2026-12-30: File types that NetBeans knows already, opened panes, finding the own jar and native code in a process, learned with android-support.
 - 2026-12-30: Annotation processors come from the APIs; nine plugins had registered nothing. Language servers and their colors, learned with DotNetCore-for-NetBeans.
