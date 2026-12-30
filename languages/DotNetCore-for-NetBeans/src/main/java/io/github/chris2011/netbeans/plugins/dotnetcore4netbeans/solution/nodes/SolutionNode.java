@@ -1,8 +1,11 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.nodes;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli.DotnetActions;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.CSharpSolution;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.SolutionParser;
 import java.awt.Image;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.Action;
 import org.netbeans.api.annotations.common.StaticResource;
 import org.netbeans.spi.project.ui.support.CommonProjectActions;
@@ -57,14 +60,16 @@ public class SolutionNode extends AbstractNode {
 
     @Override
     public Action[] getActions(boolean context) {
-        return new Action[]{
-            CommonProjectActions.newFileAction(),
-            null, // Separator
-            CommonProjectActions.copyProjectAction(),
-            CommonProjectActions.deleteProjectAction(),
-            null, // Separator
-            CommonProjectActions.closeProjectAction()
-        };
+        List<Action> actions = new ArrayList<>();
+        actions.add(CommonProjectActions.newFileAction());
+        actions.add(null);
+        actions.addAll(DotnetActions.menuOf(solution.getProjectDirectory()));
+        actions.add(null);
+        actions.add(CommonProjectActions.copyProjectAction());
+        actions.add(CommonProjectActions.deleteProjectAction());
+        actions.add(null);
+        actions.add(CommonProjectActions.closeProjectAction());
+        return actions.toArray(new Action[0]);
     }
 
     @Override

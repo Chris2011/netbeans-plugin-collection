@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli.DotnetActions;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project.csharp.CSharpSubProjectProvider;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.nodes.SolutionNode;
 import java.awt.Image;
@@ -55,7 +56,8 @@ public class CSharpSolution implements Project {
                 this,
                 new Info(),
                 new CSharpSolutionLogicalView(this),
-                new CSharpSubProjectProvider(this)
+                new CSharpSubProjectProvider(this),
+                new DotnetActions(_projectDir)
             });
         }
 

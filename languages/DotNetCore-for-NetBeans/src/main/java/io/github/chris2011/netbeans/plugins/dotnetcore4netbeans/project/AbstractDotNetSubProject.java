@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli.DotnetActions;
 import java.awt.Image;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
@@ -63,7 +64,8 @@ public abstract class AbstractDotNetSubProject implements Project {
         return new Object[]{
             this,
             new Info(),
-            new DotNetSubProjectLogicalView(this)
+            new DotNetSubProjectLogicalView(this),
+            new DotnetActions(_projectDir)
         };
     }
 
@@ -137,22 +139,16 @@ public abstract class AbstractDotNetSubProject implements Project {
 
             @Override
             public Action[] getActions(boolean arg0) {
-                Action[] baseActions = new Action[]{
-                    CommonProjectActions.newFileAction(),
-                    CommonProjectActions.copyProjectAction(),
-                    CommonProjectActions.deleteProjectAction(),
-                    CommonProjectActions.closeProjectAction()
-                };
-
-                Action[] additionalActions = project.getAdditionalActions();
-                if (additionalActions.length == 0) {
-                    return baseActions;
-                }
-
-                Action[] allActions = new Action[baseActions.length + additionalActions.length];
-                System.arraycopy(baseActions, 0, allActions, 0, baseActions.length);
-                System.arraycopy(additionalActions, 0, allActions, baseActions.length, additionalActions.length);
-                return allActions;
+                List<Action> actions = new ArrayList<>();
+                actions.add(CommonProjectActions.newFileAction());
+                actions.add(null);
+                actions.addAll(DotnetActions.menuOf(project.getProjectDirectory()));
+                actions.add(null);
+                actions.add(CommonProjectActions.copyProjectAction());
+                actions.add(CommonProjectActions.deleteProjectAction());
+                actions.add(CommonProjectActions.closeProjectAction());
+                actions.addAll(Arrays.asList(project.getAdditionalActions()));
+                return actions.toArray(new Action[0]);
             }
 
             @Override
