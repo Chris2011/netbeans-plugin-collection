@@ -17,4 +17,28 @@
     <fontcolor name="method-declaration" default="method">
         <font style="bold" />
     </fontcolor>
+    <!-- the kinds of tokens the language server names -->
+    <fontcolor name="mod-keyword" default="keyword" />
+    <fontcolor name="mod-comment" default="comment" />
+    <fontcolor name="mod-string" default="string" />
+    <fontcolor name="mod-regex" default="string" />
+    <fontcolor name="mod-number" default="number" />
+    <fontcolor name="mod-operator" default="operator" />
+    <fontcolor name="mod-method" default="method" />
+    <fontcolor name="mod-property" default="field" />
+    <fontcolor name="mod-field" default="field" />
+    <fontcolor name="mod-event" default="field" />
+    <fontcolor name="mod-enumMember" default="field" />
+    <fontcolor name="mod-constant" default="field" />
+    <fontcolor name="mod-class" default="identifier" />
+    <fontcolor name="mod-struct" default="identifier" />
+    <fontcolor name="mod-interface" default="identifier" />
+    <fontcolor name="mod-enum" default="identifier" />
+    <fontcolor name="mod-namespace" default="identifier" />
+    <fontcolor name="mod-typeParameter" default="identifier" />
+    <fontcolor name="mod-parameter" default="identifier" />
+    <fontcolor name="mod-variable" default="identifier" />
+    <fontcolor name="mod-static">
+        <font style="italic" />
+    </fontcolor>
 </fontscolors>

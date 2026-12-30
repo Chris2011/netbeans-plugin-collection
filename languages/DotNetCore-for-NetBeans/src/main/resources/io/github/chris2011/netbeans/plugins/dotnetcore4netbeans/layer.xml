@@ -59,7 +59,7 @@
             <folder name="x-cs">
 <!--                <file name="net-chrizzly-dotnetcore4netbeans-filetypes-cs-parser-CsParserFactory.instance"/>
                 <file name="net-chrizzly-dotnetcore4netbeans-filetypes-cs-parser-errorhighlighting.CsSyntaxErrorHightlightingTaskFactory.instance"/>-->
-                <attr name="displayName" bundlevalue="io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.Bundle#Editors/text/x-cs"/>
+                <attr name="displayName" bundlevalue="io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.Bundle#text/x-cs"/>
                 <folder name="FontsColors">
                     <folder name="NetBeans">
                         <folder name="Defaults">

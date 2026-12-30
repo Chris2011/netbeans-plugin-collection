@@ -1,6 +1,7 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.filetypes.cs;
 
 import java.io.IOException;
+import org.netbeans.modules.textmate.lexer.api.GrammarRegistration;
 import org.netbeans.core.spi.multiview.MultiViewElement;
 import org.netbeans.core.spi.multiview.text.MultiViewEditorElement;
 import org.openide.awt.ActionID;
@@ -82,6 +83,7 @@ import org.openide.windows.TopComponent;
             position = 1400
     )
 })
+@GrammarRegistration(mimeType = "text/x-cs", grammar = "csharp.tmLanguage.json") // colors without the language server
 public class CSDataObject extends MultiDataObject {
 
     public CSDataObject(FileObject pf, MultiFileLoader loader) throws DataObjectExistsException, IOException {

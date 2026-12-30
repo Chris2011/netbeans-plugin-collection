@@ -21,6 +21,8 @@ dependencies {
     implementation "org.netbeans.api:org-netbeans-modules-projectuiapi:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-projectuiapi-base:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-bracesmatching:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-lsp-client:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-textmate-lexer:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-api-progress:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-indent:${moduleNetbeansVersion}"
