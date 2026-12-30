@@ -1236,6 +1236,14 @@ Option „Fast Start“ (Kategorie Projects, Vorgabe an). Nur offizielle Schnitt
 - [ ] Grenzen: Outline und Navigator richten sich nach dem Dateinamen und bleiben leer. Was die Sprachmodule nur mit einem Projekt
   wissen, fehlt wie in jeder Datei außerhalb eines Projekts.
 
+## 2zv. Runde: Speichern ohne Änderung
+
+- [x] **Strg+S schreibt immer** (`SaveUnchanged`), wie VS Code (`force: true` in `fileCommands.ts`) und Sublime Text: Auch ohne Änderung laufen
+  die Aktionen beim Speichern, die Datei bekommt eine neue Zeit, und wer sie beobachtet, merkt es. Es gilt die Taste, die Save im Profil hat.
+- [x] Option „Save Without Changes“ (Keyboard, `saveUnchanged`), an.
+- [x] Mit Änderungen speichert NetBeans selbst. Schreibgeschütztes bleibt, wie es ist; ist die Datei auf der Platte neuer, wird sie nicht überschrieben.
+- [ ] Grenzen: Menüeintrag und Knopf bleiben ohne Änderung grau. „Save All“ schreibt weiter nur Geändertes, wie in VS Code.
+
 ## 3. Projekt öffnen: „Dieses Fenster / Neues Fenster“ (wie IntelliJ)
 
 - [x] **File → Open Project…** (`Ctrl+Shift+O`, Toolbar-Button) wird über den Layer durch eine eigene Action ersetzt.

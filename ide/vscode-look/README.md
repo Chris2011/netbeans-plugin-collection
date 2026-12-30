@@ -101,6 +101,9 @@ The pictures are made by `gradlew :vscode-look:demo` in a fresh NetBeans.
   syntax colors and code completion follow at once, other files keep their own.
 - **Untitled files** (*File › New Untitled File*, Ctrl+Alt+N), as in VS Code: an empty editor at once. It finds the language of pasted
   or typed code and keeps it until you choose another. The text is kept by itself, also over a restart; Ctrl+S makes a real file of it.
+- **Save always saves**, as in VS Code: Ctrl+S writes the file even without changes, so on-save actions run and tools that watch
+  the file notice. It is the key you gave to *Save*; the menu entry and the button stay off without changes.
+  *Save Without Changes* in the options (Keyboard) switches it off.
 - **Terminal card**: over a terminal's name, its process ID, command line and shell integration, with its environment and
   details.
 - **Sticky scroll** in every tree and editor: the parents of the first row, or the first lines of the class, method and blocks

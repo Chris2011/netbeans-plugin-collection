@@ -90,6 +90,8 @@ public final class SettingsRegistry {
                 "Ctrl+P (files), Ctrl+Shift+P (commands) and Ctrl+I (everywhere) open the palette.");
         bool("keyboard", Settings.KEYS_SHIFT_SHIFT, true, "Shift Shift",
                 "Pressing Shift twice opens Search Everywhere.");
+        bool("keyboard", io.github.chris2011.netbeans.plugins.vscodelook.save.SaveUnchanged.KEY, true, "Save Without Changes",
+                "The key of Save writes a file even if nothing changed, so tools that watch it notice. Off: as NetBeans does.");
         bool("titleBar", "layoutButtons", true, "Layout Buttons",
                 "Side bar, panel, right panel and editor only, at the right of the title bar.");
         bool("titleBar", "themeButton", true, "Dark / Light Button",

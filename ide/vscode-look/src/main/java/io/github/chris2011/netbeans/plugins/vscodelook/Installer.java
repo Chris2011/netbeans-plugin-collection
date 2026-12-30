@@ -98,6 +98,7 @@ public final class Installer extends ModuleInstall {
         step("side bar windows", NbWindows::replace, times);
         step("branch", io.github.chris2011.netbeans.plugins.vscodelook.project.BranchLabel::install, times);
         step("palette keys", PaletteKeys::install, times);
+        step("save key", io.github.chris2011.netbeans.plugins.vscodelook.save.SaveUnchanged::install, times);
         step("compact menu", BurgerMenu.Mode::install, times);
         step("window title", WindowTitle::install, times);
         step("rounded editor panes", RoundedPanes::installEditors, times);
@@ -137,6 +138,7 @@ public final class Installer extends ModuleInstall {
     public void uninstalled() {
         SwingUtilities.invokeLater(() -> {
             PaletteKeys.uninstall();
+            io.github.chris2011.netbeans.plugins.vscodelook.save.SaveUnchanged.uninstall();
             TopComponent terminal = Windows.opened(TerminalWindow.ID);
             if (terminal instanceof TerminalWindow) {
                 ((TerminalWindow) terminal).panel.killAll();
