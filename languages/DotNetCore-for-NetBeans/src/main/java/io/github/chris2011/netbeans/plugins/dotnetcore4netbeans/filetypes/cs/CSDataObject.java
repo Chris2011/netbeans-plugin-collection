@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.filetypes.cs;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.designer.FormFiles;
 import java.io.IOException;
 import org.netbeans.modules.textmate.lexer.api.GrammarRegistration;
 import org.netbeans.core.spi.multiview.MultiViewElement;
@@ -88,7 +89,7 @@ public class CSDataObject extends MultiDataObject {
 
     public CSDataObject(FileObject pf, MultiFileLoader loader) throws DataObjectExistsException, IOException {
         super(pf, loader);
-        registerEditor("text/x-cs", true);
+        registerEditor(FormFiles.designerFile(pf) == null ? "text/x-cs" : FormFiles.MIME_TYPE, true);
     }
 
     @Override
@@ -99,7 +100,7 @@ public class CSDataObject extends MultiDataObject {
     @MultiViewElement.Registration(
             displayName = "#LBL_CS_EDITOR",
             iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/cs.svg",
-            mimeType = "text/x-cs",
+            mimeType = {"text/x-cs", FormFiles.MIME_TYPE},
             persistenceType = TopComponent.PERSISTENCE_ONLY_OPENED,
             preferredID = "CS",
             position = 1000
