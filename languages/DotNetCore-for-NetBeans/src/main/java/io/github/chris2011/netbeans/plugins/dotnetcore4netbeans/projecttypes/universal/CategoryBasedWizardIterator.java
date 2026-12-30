@@ -1,7 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.projecttypes.universal;
 
 import java.awt.Component;
-import java.io.File;
 import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.Collections;
@@ -9,24 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
 import javax.swing.JComponent;
 import javax.swing.event.ChangeListener;
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.executables.CliExecuter;
-import org.netbeans.api.extexecution.ExecutionDescriptor;
-import org.netbeans.api.extexecution.ExecutionService;
-import org.netbeans.api.project.FileOwnerQuery;
 import org.netbeans.api.project.Project;
-import org.netbeans.api.project.ui.OpenProjects;
 import org.netbeans.api.templates.TemplateRegistration;
-import org.netbeans.api.templates.TemplateRegistrations;
 import org.openide.WizardDescriptor;
-import org.openide.awt.NotificationDisplayer;
 import org.openide.filesystems.FileObject;
-import org.openide.filesystems.FileUtil;
-import org.openide.util.Exceptions;
 import org.openide.util.NbBundle.Messages;
 import org.openide.util.RequestProcessor;
 
@@ -52,17 +39,12 @@ public class CategoryBasedWizardIterator {
 
         @Override
         public Set<FileObject> instantiate() throws IOException {
-            Runnable runnable = UniversalDotNetWizardIterator.createProjectFromWizard(wizard);
-            RequestProcessor.getDefault().post(runnable);
+            RequestProcessor.getDefault().post(new ProjectCreation(wizard));
             return Collections.emptySet();
         }
 
         @Override
         public void initialize(WizardDescriptor wizard) {
-            System.out.println("[Category Wizard] ========================================");
-            System.out.println("[Category Wizard] Initializing for category: " + categoryFilter);
-            System.out.println("[Category Wizard] Auto-select template: " + autoSelectTemplate);
-            System.out.println("[Category Wizard] ========================================");
 
             this.wizard = wizard;
             index = 0;
@@ -75,23 +57,12 @@ public class CategoryBasedWizardIterator {
 
                 if (templates != null && !templates.isEmpty()) {
                     DotNetTemplate firstTemplate = templates.get(0);
-                    System.out.println("[Category Wizard] Auto-selecting template: " + firstTemplate.getDisplayName());
 
                     // Store selected template in wizard
                     wizard.putProperty("projectTemplate", firstTemplate);
 
-                    // Load template parameters with progress indicator
-                    System.out.println("[Category Wizard] Loading parameters for: " + firstTemplate.getShortName());
-
-                    final String templateShortName = firstTemplate.getShortName();
-                    org.openide.util.RequestProcessor.getDefault().post(() -> {
-                        System.out.println("[Category Wizard] Background thread: Loading parameters...");
-                        List<DotNetTemplateParameter> params = service.getTemplateParameters(templateShortName);
-                        wizard.putProperty("templateParameters", params);
-                        System.out.println("[Category Wizard] Background thread: Loaded " + params.size() + " parameters");
-                    }).waitFinished(); // Wait for completion
-
-                    System.out.println("[Category Wizard] Parameters loaded successfully");
+                    // usually there already, the service loads them when the IDE starts
+                    wizard.putProperty("templateParameters", service.getTemplateParameters(firstTemplate.getShortName()));
                 }
             }
 
@@ -176,13 +147,11 @@ public class CategoryBasedWizardIterator {
         private WizardDescriptor.Panel[] createPanels() {
             if (autoSelectTemplate) {
                 // Category-specific: Just show unified config panel
-                System.out.println("[Category Wizard] Creating 1-panel wizard (Unified Config)");
                 return new WizardDescriptor.Panel[]{
                     new ProjectConfigurationWizardPanel()
                 };
             } else {
                 // All Templates: Show template selection + unified config panel
-                System.out.println("[Category Wizard] Creating 2-panel wizard (Template Selection + Unified Config)");
                 return new WizardDescriptor.Panel[]{
                     new TemplateSelectionWizardPanel(),
                     new ProjectConfigurationWizardPanel()
@@ -236,7 +205,7 @@ public class CategoryBasedWizardIterator {
         }
     }
 
-    // Web Development - Auto-select first template, skip template selection
+    // Web Development - choose one of the templates of the category
     @TemplateRegistration(
         folder = "Project/.NET",
         displayName = "#WebDev_displayName",
@@ -247,11 +216,11 @@ public class CategoryBasedWizardIterator {
     @Messages("WebDev_displayName=Web Application")
     public static class WebDevWizardIterator extends BaseCategoryWizardIterator {
         public WebDevWizardIterator() {
-            super("Web Development", true); // true = auto-select template
+            super("Web Development", false); // there are several, the user chooses
         }
     }
 
-    // Desktop Development - Auto-select first template, skip template selection
+    // Desktop Development - choose one of the templates of the category
     @TemplateRegistration(
         folder = "Project/.NET",
         displayName = "#DesktopDev_displayName",
@@ -262,7 +231,7 @@ public class CategoryBasedWizardIterator {
     @Messages("DesktopDev_displayName=Desktop Application")
     public static class DesktopDevWizardIterator extends BaseCategoryWizardIterator {
         public DesktopDevWizardIterator() {
-            super("Desktop Development", true); // true = auto-select template
+            super("Desktop Development", false); // there are several, the user chooses
         }
     }
 
