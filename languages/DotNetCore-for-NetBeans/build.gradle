@@ -4,7 +4,7 @@ ext {
     moduleName = 'io.github.chris2011.netbeans.plugins.dotnetcore4netbeans'
     moduleDisplayName = '.NET Core for NetBeans'
     moduleCategory = 'Languages'
-    baseVersion = '0.1.0'
+    baseVersion = '0.2.0'
     moduleNetbeansVersion = 'RELEASE130' // NetBeans APIs to compile against
 }
 apply from: rootProject.file('gradle/nbm-module.gradle')
@@ -26,6 +26,9 @@ dependencies {
     implementation "org.netbeans.api:org-netbeans-api-annotations-common:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-api-progress:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-indent:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-fold:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-lib:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-projectapi:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-awt:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-dialogs:${moduleNetbeansVersion}"

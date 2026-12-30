@@ -60,6 +60,19 @@
 <!--                <file name="net-chrizzly-dotnetcore4netbeans-filetypes-cs-parser-CsParserFactory.instance"/>
                 <file name="net-chrizzly-dotnetcore4netbeans-filetypes-cs-parser-errorhighlighting.CsSyntaxErrorHightlightingTaskFactory.instance"/>-->
                 <attr name="displayName" bundlevalue="io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.Bundle#text/x-cs"/>
+                <folder name="Toolbars">
+                    <folder name="Default">
+                        <file name="Separator-before-comment.instance">
+                            <attr name="instanceClass" stringvalue="javax.swing.JSeparator"/>
+                            <attr name="position" intvalue="30000"/>
+                        </file>
+                        <file name="comment"><attr name="position" intvalue="30100"/></file>
+                        <file name="uncomment"><attr name="position" intvalue="30200"/></file>
+                    </folder>
+                </folder>
+                <folder name="Popup">
+                    <file name="format"><attr name="position" intvalue="750"/></file>
+                </folder>
                 <folder name="FontsColors">
                     <folder name="NetBeans">
                         <folder name="Defaults">
