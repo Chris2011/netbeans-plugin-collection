@@ -11,6 +11,7 @@ import org.openide.util.NbBundle;
     "CMD_REBUILD=Rebuild",
     "CMD_CLEAN=Clean",
     "CMD_RUN=Run",
+    "CMD_DEBUG=Debug",
     "CMD_TEST=Test",
     "CMD_RESTORE=Restore Packages",
     "CMD_PUBLISH=Publish"
@@ -21,6 +22,8 @@ enum DotnetCommand {
     REBUILD(ActionProvider.COMMAND_REBUILD, "build", "--no-incremental"),
     CLEAN(ActionProvider.COMMAND_CLEAN, "clean"),
     RUN(ActionProvider.COMMAND_RUN, "run", "--project"),
+    /** The CLI only builds, the debugger starts the program. */
+    DEBUG(ActionProvider.COMMAND_DEBUG, "build", "-c", "Debug"),
     TEST(ActionProvider.COMMAND_TEST, "test"),
     RESTORE("dotnet.restore", "restore"),
     PUBLISH("dotnet.publish", "publish");

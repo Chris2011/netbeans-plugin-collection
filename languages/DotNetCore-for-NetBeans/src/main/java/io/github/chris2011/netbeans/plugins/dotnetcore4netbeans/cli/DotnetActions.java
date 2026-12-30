@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli;
 
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.debug.DotnetDebugger;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.nuget.PackageManagerWindow;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.SolutionParser;
 import java.awt.event.ActionEvent;
@@ -103,13 +104,18 @@ public final class DotnetActions implements ActionProvider {
     }
 
     private static void run(DotnetCommand command, FileObject file) {
-        FileObject target = command == DotnetCommand.RUN && file != null && file.hasExt("sln") ? chooseRunnable(file) : file;
+        boolean starts = command == DotnetCommand.RUN || command == DotnetCommand.DEBUG;
+        FileObject target = starts && file != null && file.hasExt("sln") ? chooseRunnable(file) : file;
         File path = target == null ? null : FileUtil.toFile(target);
         if (path != null) {
             LifecycleManager.getDefault().saveAll();
             String title = Bundle.TITLE_Output(target.getName(), command.title());
             List<String> arguments = command.arguments(path.getPath());
-            DotnetRun.start(title, path.getParentFile(), arguments);
+            if (command == DotnetCommand.DEBUG) {
+                DotnetDebugger.start(path, title, arguments);
+            } else {
+                DotnetRun.start(title, path.getParentFile(), arguments);
+            }
         }
     }
 
