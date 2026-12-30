@@ -1,7 +1,7 @@
 ---
 title: NetBeans Platform
 sources: [gradle/nbm-module.gradle, remote/ftp-client/build.gradle, https://bits.netbeans.org/dev/javadoc/]
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # NetBeans Platform
@@ -19,3 +19,5 @@ updated: 2026-12-26
 - Texts through `@NbBundle.Messages` or `Bundle.properties`. The build adds hand-written keys to the generated bundle; a key in both places takes the value of the annotation.
 - Settings through `NbPreferences.forModule`, passwords only through `Keyring`.
 - Files of a project through `FileObject`, so that the IDE notices changes; status messages through `StatusDisplayer`.
+- `ExternalExecutable` of `common/` takes the plain path of a command, without quotes around it. For a file that does not exist `run()` returns null instead of an exception: handle it, or the click does nothing.
+- An embedded library that unpacks native files has to be tested in the JDK NetBeans runs on: since JDK 25 `File.delete` no longer deletes read-only files on Windows, which broke jSerialComm before 2.11.4.

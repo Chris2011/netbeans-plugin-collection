@@ -1,13 +1,14 @@
 ---
 title: Log
 sources: []
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Log
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-30: Starting commands and native libraries, learned with nbpio and serial-monitor.
 - 2026-12-29: OSGi bundles in the module dependencies, learned with gitlogbeans.
 - 2026-12-27: The shared build generates the module dependencies of the manifest; ten plugins had none, and those of run-npm-scripts did not install in NetBeans 31. `[skip release]` for pushes without a release.
 - 2026-12-27: `embed` for bundled libraries moved to the shared build; the push that adds a plugin does not release it.

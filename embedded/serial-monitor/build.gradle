@@ -1,0 +1,25 @@
+description = 'Shows what a board sends over the serial port and sends text to it'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.plugins.serialmonitor'
+    moduleDisplayName = 'Serial Monitor'
+    moduleCategory = 'Embedded'
+    moduleAuthor = 'Chris2011 (originally by Grzegorz Hołdys)'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    annotationProcessor "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    annotationProcessor "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+
+    embed 'com.fazecast:jSerialComm:2.11.4' // brings its native libraries along
+
+    implementation "org.netbeans.api:org-openide-awt:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-dialogs:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-modules:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-ui:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-windows:${netbeansPlatformVersion}"
+}
