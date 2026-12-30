@@ -1,0 +1,25 @@
+// Lists the libraries of an Android module for the preview, one "jar", "res" or "symbols" with its path per line.
+// ProjectLibraries puts the folder of the module in for @MODULE@ and the target file for @OUTPUT@.
+allprojects {
+    if (projectDir.canonicalFile != new File('@MODULE@').canonicalFile) {
+        return
+    }
+    tasks.register('netBeansPreviewLibraries') {
+        doLast {
+            def classpath = project.configurations.findAll {
+                it.canBeResolved && it.name ==~ /(?i)(.*debug)?runtimeClasspath/ && !(it.name =~ /(?i)test/)
+            }.min { it.name.length() }
+            if (!classpath) {
+                throw new GradleException("${project.path} has no debug build")
+            }
+            def lines = []
+            ['android-classes-jar': 'jar', 'android-res': 'res', 'android-symbol-with-package-name': 'symbols'].each { type, kind ->
+                classpath.incoming.artifactView {
+                    lenient(true)
+                    attributes { attribute(Attribute.of('artifactType', String), type) }
+                }.files.each { lines << "${kind} ${it.absolutePath}" }
+            }
+            new File('@OUTPUT@').setText(lines.join('\n'), 'UTF-8')
+        }
+    }
+}
