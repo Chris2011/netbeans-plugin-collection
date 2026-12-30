@@ -50,7 +50,7 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
 
     @Override
     public boolean isValid() {
-        return component != null && component.isValid();
+        return component != null && component.isComplete();
     }
 
     @Override
@@ -438,8 +438,6 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
         }
 
         private void buildDynamicUI(List<DotNetTemplateParameter> parameters) {
-            System.out.println("[ProjectConfig Panel] Building dynamic UI for " + parameters.size() + " parameters");
-            System.out.println("[ProjectConfig Panel] Current component count: " + getComponentCount());
 
             // Clear ALL components and rebuild from scratch
             removeAll();
@@ -455,7 +453,6 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
 
             // Add dynamic parameter fields
             for (DotNetTemplateParameter param : parameters) {
-                System.out.println("[ProjectConfig Panel]   Adding field for: " + param.getName());
 
                 Component component = createComponentForParameter(param);
                 if (component != null) {
@@ -496,7 +493,6 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
                 getParent().repaint();
             }
 
-            System.out.println("[ProjectConfig Panel] Dynamic UI built successfully");
         }
 
         private Component createComponentForParameter(DotNetTemplateParameter param) {
@@ -537,7 +533,8 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
             }
         }
 
-        public boolean isValid() {
+        // not isValid(): Swing asks that one whether the layout is up to date
+        public boolean isComplete() {
             // Null check to prevent NPE during component initialization
             if (projectNameField == null) {
                 return false;
@@ -606,20 +603,15 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
         }
 
         public void readSettings(WizardDescriptor wizard) {
-            System.out.println("[ProjectConfig Panel] ========================================");
-            System.out.println("[ProjectConfig Panel] readSettings() called");
 
             if (wizard == null) {
-                System.out.println("[ProjectConfig Panel] ERROR: wizard is null!");
                 return;
             }
 
             // Update UI based on selected template
             selectedTemplate = (DotNetTemplate) wizard.getProperty("projectTemplate");
-            System.out.println("[ProjectConfig Panel] Selected template: " + (selectedTemplate != null ? selectedTemplate.getDisplayName() : "null"));
 
             // Build dynamic UI based on template parameters
-            System.out.println("[ProjectConfig Panel] Checking for template parameters...");
             Object paramsObj = wizard.getProperty("templateParameters");
 
             List<DotNetTemplateParameter> parameters = new java.util.ArrayList<>();
@@ -627,19 +619,14 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
                 @SuppressWarnings("unchecked")
                 List<DotNetTemplateParameter> paramsList = (List<DotNetTemplateParameter>) paramsObj;
                 parameters.addAll(paramsList);
-                System.out.println("[ProjectConfig Panel] Found " + parameters.size() + " template parameters");
             } else {
-                System.out.println("[ProjectConfig Panel] No template parameters found, using empty list");
             }
 
             // ALWAYS build UI - this creates all fields including projectNameField and languageCombo
-            System.out.println("[ProjectConfig Panel] Building UI...");
             buildDynamicUI(parameters);
-            System.out.println("[ProjectConfig Panel] UI built, now applying template-specific values");
 
             // NOW apply template-specific values (AFTER buildDynamicUI created the fields)
             if (selectedTemplate != null && languageCombo != null && projectNameField != null) {
-                System.out.println("[ProjectConfig Panel] Applying template-specific configuration");
 
                 // Update language options
                 List<String> languages = selectedTemplate.getLanguages();
@@ -691,8 +678,6 @@ public class ProjectConfigurationWizardPanel implements WizardDescriptor.Panel<W
                 }
             }
 
-            System.out.println("[ProjectConfig Panel] readSettings() completed");
-            System.out.println("[ProjectConfig Panel] ========================================");
         }
 
         public void storeSettings(WizardDescriptor wizard) {
