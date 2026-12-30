@@ -1,6 +1,7 @@
 package io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.nodes;
 
-import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project.ProjectDependencyParser;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.cli.DotnetActions;
+import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.project.csharp.nodes.DependenciesNode.DependenciesNode;
 import io.github.chris2011.netbeans.plugins.dotnetcore4netbeans.solution.SolutionParser;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
@@ -18,7 +19,6 @@ import org.netbeans.api.project.Project;
 import org.netbeans.api.project.ProjectManager;
 import org.netbeans.api.project.ui.OpenProjects;
 import org.netbeans.spi.project.ui.support.CommonProjectActions;
-import org.netbeans.spi.project.ui.support.ProjectSensitiveActions;
 import org.openide.filesystems.FileObject;
 import org.openide.loaders.DataObject;
 import org.openide.nodes.AbstractNode;
@@ -68,16 +68,18 @@ public class SolutionProjectNode extends AbstractNode {
 
     @Override
     public Action[] getActions(boolean context) {
-        return new Action[]{
-            new OpenProjectAction(),
-            null, // Separator
-            CommonProjectActions.newFileAction(),
-            null, // Separator
-            CommonProjectActions.copyProjectAction(),
-            CommonProjectActions.deleteProjectAction(),
-            null, // Separator
-            CommonProjectActions.closeProjectAction()
-        };
+        List<Action> actions = new ArrayList<>();
+        actions.add(new OpenProjectAction());
+        actions.add(null);
+        actions.add(CommonProjectActions.newFileAction());
+        actions.add(null);
+        actions.addAll(DotnetActions.menu(projectInfo::getProjectFile));
+        actions.add(null);
+        actions.add(CommonProjectActions.copyProjectAction());
+        actions.add(CommonProjectActions.deleteProjectAction());
+        actions.add(null);
+        actions.add(CommonProjectActions.closeProjectAction());
+        return actions.toArray(new Action[0]);
     }
 
     @Override
@@ -186,7 +188,7 @@ public class SolutionProjectNode extends AbstractNode {
         @Override
         protected Node createNodeForKey(Object key) {
             if (DEPENDENCIES_KEY.equals(key)) {
-                return new DependenciesNode(projectInfo);
+                return new DependenciesNode(projectInfo.getProjectFile());
             }
 
             if (key instanceof FileObject) {
@@ -231,309 +233,6 @@ public class SolutionProjectNode extends AbstractNode {
             }
 
             return true;
-        }
-    }
-
-    /**
-     * Dependencies node for NuGet packages and references
-     */
-    private static class DependenciesNode extends AbstractNode {
-
-        @StaticResource
-        public static final String DEPENDENCIES_ICON = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dependencies.svg";
-
-        DependenciesNode(SolutionParser.ProjectInfo projectInfo) {
-            super(Children.create(new DependenciesChildrenFactory(projectInfo), true));
-            setDisplayName("Dependencies");
-            setShortDescription("Project Dependencies");
-        }
-
-        @Override
-        public Image getIcon(int type) {
-            return ImageUtilities.loadImage(DEPENDENCIES_ICON, true);
-        }
-
-        @Override
-        public Image getOpenedIcon(int type) {
-            return getIcon(type);
-        }
-
-        @Override
-        public boolean canRename() {
-            return false;
-        }
-
-        @Override
-        public boolean canDestroy() {
-            return false;
-        }
-    }
-
-    private enum DependencyType {
-        FRAMEWORK,
-        PACKAGE,
-        PROJECT
-    }
-
-    private static class DependencyCategory {
-
-        private final String displayName;
-        private final DependencyType type;
-        private final List<?> entries;
-
-        DependencyCategory(String displayName, DependencyType type, List<?> entries) {
-            this.displayName = displayName;
-            this.type = type;
-            this.entries = entries;
-        }
-
-        public String getDisplayName() {
-            return displayName;
-        }
-
-        public DependencyType getType() {
-            return type;
-        }
-
-        public List<?> getEntries() {
-            return entries;
-        }
-    }
-
-    /**
-     * Factory for creating dependency nodes grounded by type
-     */
-    private static class DependenciesChildrenFactory extends ChildFactory<Object> {
-
-        private final SolutionParser.ProjectInfo projectInfo;
-
-        DependenciesChildrenFactory(SolutionParser.ProjectInfo projectInfo) {
-            this.projectInfo = projectInfo;
-        }
-
-        @Override
-        protected boolean createKeys(List<Object> toPopulate) {
-            FileObject projectFile = projectInfo.getProjectFile();
-//            if (projectFile != null) {
-//                ProjectDependencyParser.ProjectDependencies dependencies
-//                    = ProjectDependencyParser.parseDependencies(projectFile);
-            if (projectFile == null) {
-                return true;
-            }
-
-            ProjectDependencyParser.ProjectDependencies dependencies
-                = ProjectDependencyParser.parseDependencies(projectFile);
-
-            List<ProjectDependencyParser.FrameworkReference> frameworkReferences = new ArrayList<>(dependencies.getFrameworkReferences());
-            Collections.sort(frameworkReferences, new Comparator<ProjectDependencyParser.FrameworkReference>() {
-                @Override
-                public int compare(ProjectDependencyParser.FrameworkReference o1, ProjectDependencyParser.FrameworkReference o2) {
-                    return o1.getName().compareToIgnoreCase(o2.getName());
-                }
-            });
-
-            if (!frameworkReferences.isEmpty()) {
-                toPopulate.add(new DependencyCategory("Frameworks", DependencyType.FRAMEWORK, frameworkReferences));
-            }
-
-            List<ProjectDependencyParser.PackageReference> packageReferences = new ArrayList<>(dependencies.getPackageReferences());
-            Collections.sort(packageReferences, new Comparator<ProjectDependencyParser.PackageReference>() {
-                @Override
-                public int compare(ProjectDependencyParser.PackageReference o1, ProjectDependencyParser.PackageReference o2) {
-                    return o1.getName().compareToIgnoreCase(o2.getName());
-                }
-            });
-
-            if (!packageReferences.isEmpty()) {
-                toPopulate.add(new DependencyCategory("Packages", DependencyType.PACKAGE, packageReferences));
-            }
-
-            List<ProjectDependencyParser.ProjectReference> projectReferences = new ArrayList<>(dependencies.getProjectReferences());
-            Collections.sort(projectReferences, new Comparator<ProjectDependencyParser.ProjectReference>() {
-                @Override
-                public int compare(ProjectDependencyParser.ProjectReference o1, ProjectDependencyParser.ProjectReference o2) {
-                    return o1.getName().compareToIgnoreCase(o2.getName());
-                }
-            });
-
-            if (!projectReferences.isEmpty()) {
-                toPopulate.add(new DependencyCategory("Projects", DependencyType.PROJECT, projectReferences));
-            }
-
-            return true;
-        }
-
-        @Override
-        protected Node createNodeForKey(Object key) {
-            if (key instanceof DependencyCategory) {
-                return new DependencyCategoryNode((DependencyCategory) key);
-            }
-
-            return null;
-        }
-    }
-
-    private static class DependencyCategoryNode extends AbstractNode {
-
-        private final DependencyCategory category;
-
-        DependencyCategoryNode(DependencyCategory category) {
-            super(Children.create(new DependencyLeafFactory(category), true));
-            this.category = category;
-            setDisplayName(category.getDisplayName());
-        }
-
-        @Override
-        public Image getIcon(int type) {
-            return ImageUtilities.loadImage(resolveCategoryIcon(category.getType()), true);
-        }
-
-        @Override
-        public Image getOpenedIcon(int type) {
-            return getIcon(type);
-        }
-
-        private String resolveCategoryIcon(DependencyType type) {
-            switch (type) {
-                case PACKAGE:
-                    return DependencyNode.PACKAGE_ICON;
-                case PROJECT:
-                    return DependencyNode.PROJECT_ICON;
-                case FRAMEWORK:
-                default:
-                    return DependencyNode.FRAMEWORK_ICON;
-            }
-        }
-    }
-
-    private static class DependencyLeafFactory extends ChildFactory<Object> {
-
-        private final DependencyCategory category;
-
-        DependencyLeafFactory(DependencyCategory category) {
-            this.category = category;
-        }
-
-        @Override
-        protected boolean createKeys(List<Object> toPopulate) {
-            List<Object> sorted = new ArrayList<>(category.getEntries());
-
-            switch (category.getType()) {
-                case PACKAGE:
-                    Collections.sort(sorted, new Comparator<Object>() {
-                        @Override
-                        public int compare(Object o1, Object o2) {
-                            ProjectDependencyParser.PackageReference p1 = (ProjectDependencyParser.PackageReference) o1;
-                            ProjectDependencyParser.PackageReference p2 = (ProjectDependencyParser.PackageReference) o2;
-                            return p1.getName().compareToIgnoreCase(p2.getName());
-                        }
-                    });
-                    break;
-                case PROJECT:
-                    Collections.sort(sorted, new Comparator<Object>() {
-                        @Override
-                        public int compare(Object o1, Object o2) {
-                            ProjectDependencyParser.ProjectReference p1 = (ProjectDependencyParser.ProjectReference) o1;
-                            ProjectDependencyParser.ProjectReference p2 = (ProjectDependencyParser.ProjectReference) o2;
-                            return p1.getName().compareToIgnoreCase(p2.getName());
-                        }
-                    });
-                    break;
-                case FRAMEWORK:
-                default:
-                    Collections.sort(sorted, new Comparator<Object>() {
-                        @Override
-                        public int compare(Object o1, Object o2) {
-                            ProjectDependencyParser.FrameworkReference f1 = (ProjectDependencyParser.FrameworkReference) o1;
-                            ProjectDependencyParser.FrameworkReference f2 = (ProjectDependencyParser.FrameworkReference) o2;
-                            return f1.getName().compareToIgnoreCase(f2.getName());
-                        }
-                    });
-                    break;
-            }
-
-            toPopulate.addAll(sorted);
-            return true;
-        }
-
-        @Override
-        protected Node createNodeForKey(Object key) {
-            return new DependencyNode(key, category.getType());
-        }
-    }
-
-    /**
-     * Node for individual dependencies
-     */
-    private static class DependencyNode extends AbstractNode {
-
-        @StaticResource
-        public static final String PACKAGE_ICON = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/package.svg";
-        @StaticResource
-        public static final String PROJECT_ICON = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/proj.svg";
-        @StaticResource
-        public static final String FRAMEWORK_ICON = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/framework.svg";
-
-        private final Object dependency;
-        private final DependencyType type;
-
-        DependencyNode(Object dependency, DependencyType type) {
-            super(Children.LEAF, Lookups.singleton(dependency));
-            this.dependency = dependency;
-            this.type = type;
-            configurePresentation();
-        }
-
-        private void configurePresentation() {
-            switch (type) {
-                case PACKAGE: {
-                    ProjectDependencyParser.PackageReference packageRef = (ProjectDependencyParser.PackageReference) dependency;
-                    setDisplayName(packageRef.toString());
-                    setShortDescription("NuGet Package: " + packageRef.getName());
-                    break;
-                }
-                case PROJECT: {
-                    ProjectDependencyParser.ProjectReference projectRef = (ProjectDependencyParser.ProjectReference) dependency;
-                    setDisplayName(projectRef.getName());
-                    setShortDescription("Project Reference: " + projectRef.getPath());
-                    break;
-                }
-                case FRAMEWORK:
-                default: {
-                    ProjectDependencyParser.FrameworkReference frameworkRef = (ProjectDependencyParser.FrameworkReference) dependency;
-                    setDisplayName(frameworkRef.getName());
-                    setShortDescription("Framework Reference: " + frameworkRef.getName());
-                    break;
-                }
-            }
-        }
-
-        @Override
-        public Image getIcon(int type) {
-            switch (this.type) {
-                case PACKAGE:
-                    return ImageUtilities.loadImage(PACKAGE_ICON, true);
-                case PROJECT:
-                    return ImageUtilities.loadImage(PROJECT_ICON, true);
-                case FRAMEWORK:
-                default:
-                    return ImageUtilities.loadImage(FRAMEWORK_ICON, true);
-            }
-        }
-
-        @Override
-        public Image getOpenedIcon(int type) {
-            return getIcon(type);
-        }
-
-        @Override
-        public boolean canRename() {
-            return false;
-        }
-
-        @Override
-        public boolean canDestroy() {
-            return false;
         }
     }
 
