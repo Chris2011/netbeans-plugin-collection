@@ -43,6 +43,7 @@ dependencies {
     implementation "org.netbeans.api:org-openide-filesystems-nb:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-loaders:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-lib2:${moduleNetbeansVersion}"
+    implementation "org.netbeans.api:org-netbeans-libs-flexmark:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-openide-text:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-spi-tasklist:${moduleNetbeansVersion}"
     implementation "org.netbeans.api:org-netbeans-modules-editor-settings:${moduleNetbeansVersion}"
