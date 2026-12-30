@@ -1,35 +1,48 @@
-<h1>.NET Core for NetBeans (Project: Goliath (WORK IN PROGRESS)</h1>
-<h1>Knowing Problems</h1>
-It is not possible to find a full featured grammar file for C#. So for this, I need to rethink of other implementations.
-Maybe OmniSharp could be an alternative or, what makes more sense is to use LSP for C#.
-So if anyone else has other ideas or can contribute, it will be great.
+# .NET Core for NetBeans
 
-See this tickets for more information:
+C#, F# and VB.NET projects in Apache NetBeans. Work in progress.
 
-- https://github.com/dotnet/roslyn/issues/8379
-- https://github.com/dotnet/csharplang/issues/1902
+![A C# file with an error](screenshots/editor.png)
 
+## Projects
 
----------------------------------------
+- *File › New Project › .NET* offers every project template of your .NET SDK, WPF, Windows Forms, ASP.NET and those you
+  installed yourself. The plugin asks the .NET CLI for them when NetBeans starts.
+- The wizard shows the options of the template, such as the framework, and creates a solution, a project, or a project in
+  an existing solution.
+- Solutions (`.sln`) from Visual Studio open as projects, with their dependencies and properties.
 
+![Choosing a template](screenshots/new-project.png)
 
-Brings .NET Core with C# support to netbeans (Create projects, Open Projects, Syntax highlighting, etc.)
+## C# editor
 
-<img src="screenshots/david-vs-goliath.jpg" alt="David vs Goliath" />
+The plugin colors C# files without any setup. The rest comes from the language server
+[csharp-ls](https://github.com/razzmatazz/csharp-language-server) (MIT). When it is missing, a notification offers to install
+it into your NetBeans user directory, in the version that fits your .NET SDK. A csharp-ls in the `PATH` works too.
 
-<img src="screenshots/wpfAppInNetBeans.png" alt="opened wpf project in netbeans" />
+- Code completion, documentation and parameters
+- Go to Declaration (Ctrl+click), also into the other projects of the solution
+- Find Usages and Rename
+- Errors and warnings, colors by meaning, outline in the Navigator
 
+Good to know:
 
-<h2>Features</h2>
-<ol>
-    <li>Open a Solution (.sln) created from Visual Studio</li>
-    <li>Create a C# Project with Netbeans (Added new project type)</li>
-    <li>Opens the project with all files</li>
-    <li>New filetypes where added (.cs, .config)</li>
-    <li>List of resources are available as nodes in the project view</li>
-    <li>Basic Syntax Highlighting for .cs files</li>
-    <li>Braces matching</li>
-    <li>Reformat code</li>
-</ol>
+- The server first loads the whole solution. Errors of a file that was already open then appear after its first change.
+- Each project with an open C# file starts a server of its own, about 200 MB each.
+- The *Visual* tab is still empty.
 
-<p>If you find some bugs please report it.</p>
+## Requirements
+
+- Apache NetBeans 13 or newer
+- [.NET SDK](https://dotnet.microsoft.com/download) 8 or newer for the language server. Another path than the one in the `PATH`:
+  *Tools › Options › .NET Core CLI*
+
+## Development
+
+```
+gradlew :DotNetCore-for-NetBeans:build    # unit tests and NBM
+```
+
+## License
+
+The C# grammar is from [dotnet/csharp-tmLanguage](https://github.com/dotnet/csharp-tmLanguage) (MIT).
