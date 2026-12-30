@@ -1,0 +1,17 @@
+# What the preview downloads: system, SHA-256, bytes, address. Layoutlib 16.1.0-jdk17 is the newest one for Java 17.
+any cc2f6e01c9d5904b0896a3d66d8b1b169ea8163d762d1ddd3c51548c72ca6182 59277303 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib/16.1.0-jdk17/layoutlib-16.1.0-jdk17.jar
+any 2f7beb5e9f441b9f32c12df0a34121155163dfd047804b116262eaad33928388 34778141 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-resources/16.1.0-jdk17/layoutlib-resources-16.1.0-jdk17.jar
+windows 300d50af7b65befe5e82dfae73652487fc560000da0659410468d5e293f2187f 76345918 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-runtime/16.1.0-jdk17/layoutlib-runtime-16.1.0-jdk17-win.jar
+linux 72b3730d2a8c20b302fcbe4abb4654388bdb4168cf26c86bab8b83065826ab1b 76965086 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-runtime/16.1.0-jdk17/layoutlib-runtime-16.1.0-jdk17-linux.jar
+mac-x64 92fe9aedf7a3684e24f604b94b4adf3453d8fe7bfeeb06ef46010f44f71a76be 77566957 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-runtime/16.1.0-jdk17/layoutlib-runtime-16.1.0-jdk17-mac.jar
+mac-arm64 94d226071f0407a1f23e55dcd7e8b0c4cc8cfc10cccdf3f1366b401ee0c694e0 76892928 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-runtime/16.1.0-jdk17/layoutlib-runtime-16.1.0-jdk17-mac-arm.jar
+any d06bc650247632a4a4e6596b87312019f45e900267c5476c47a5bfa6e3fd3132 122828 https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/31.13.2/layoutlib-api-31.13.2.jar
+any 8cfdf99d6f17689e7dd3bcf1834d734f6dd1c64d8c43904632c65d5469565934 1759628 https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.13.2/sdk-common-31.13.2.jar
+any d4ebe1711de0cf509c4d562245624ba21ab147944bcdde6351bfb6e8daccf826 592259 https://dl.google.com/dl/android/maven2/com/android/tools/common/31.13.2/common-31.13.2.jar
+any 3b4bb9620c17d19e5bd91ac1988080553573b4c3b739fdd92416f42f2daf3e78 10680 https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.13.2/annotations-31.13.2.jar
+any f264dd9f79a1fde10ce5ecc53221eff24be4c9331c830b7d52f2f08a7b633de2 43858 https://repo1.maven.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.jar
+any 65d12d85a3b865c160db9147851712a64b10dadd68b22eea22a95bf8a8670dca 1750373 https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.0/kotlin-stdlib-2.2.0.jar
+any 4bf0e2c5af8e4525c96e8fde17a4f7307f97f8478f11c4c8e35a0e3298ae4e90 3079289 https://repo1.maven.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar
+any 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064 4740 https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar
+any 12cbb4cb936157728076660320c7e1bc7ea14eb925421e4f7029a9a5a350a2c0 17058 https://dl.google.com/dl/android/maven2/com/android/tools/ninepatch/31.13.2/ninepatch-31.13.2.jar
+any 8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281 126093 https://repo1.maven.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar
