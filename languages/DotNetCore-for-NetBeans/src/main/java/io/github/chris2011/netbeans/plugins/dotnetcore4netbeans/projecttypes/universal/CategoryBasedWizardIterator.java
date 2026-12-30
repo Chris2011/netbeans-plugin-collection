@@ -180,7 +180,7 @@ public class CategoryBasedWizardIterator {
         folder = "Project/.NET",
         displayName = "#ConsoleApps_displayName",
         description = "ConsoleAppsDescription.html",
-        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetcore/consoleapp/console-16.png",
+        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/universal/icons/console.svg",
         position = 100
     )
     @Messages("ConsoleApps_displayName=Console Application")
@@ -195,7 +195,7 @@ public class CategoryBasedWizardIterator {
         folder = "Project/.NET",
         displayName = "#Libraries_displayName",
         description = "LibrariesDescription.html",
-        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/dotnetstandard/classlib/dll-16.png",
+        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/universal/icons/library.svg",
         position = 200
     )
     @Messages("Libraries_displayName=Class Library")
@@ -210,7 +210,7 @@ public class CategoryBasedWizardIterator {
         folder = "Project/.NET",
         displayName = "#WebDev_displayName",
         description = "WebDevDescription.html",
-        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dotnet-core-16.png",
+        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/universal/icons/web.svg",
         position = 300
     )
     @Messages("WebDev_displayName=Web Application")
@@ -225,7 +225,7 @@ public class CategoryBasedWizardIterator {
         folder = "Project/.NET",
         displayName = "#DesktopDev_displayName",
         description = "DesktopDevDescription.html",
-        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dotnet-core-16.png",
+        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/universal/icons/desktop.svg",
         position = 400
     )
     @Messages("DesktopDev_displayName=Desktop Application")
@@ -240,7 +240,7 @@ public class CategoryBasedWizardIterator {
         folder = "Project/.NET",
         displayName = "#AllTemplates_displayName",
         description = "AllTemplatesDescription.html",
-        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/dotnet-core-16.png",
+        iconBase = "io/github/chris2011/netbeans/plugins/dotnetcore4netbeans/projecttypes/universal/icons/other.svg",
         position = 999
     )
     @Messages("AllTemplates_displayName=All .NET Templates")
