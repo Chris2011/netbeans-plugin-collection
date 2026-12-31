@@ -1,0 +1,16 @@
+description = 'Small picture of the whole file beside an editor, for the plugins of the NetBeans plugin collection'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.common.outline'
+    moduleDisplayName = 'NetBeans Common Outline'
+    moduleCategory = 'Libraries'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-settings:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-lexer:${netbeansPlatformVersion}"
+}
