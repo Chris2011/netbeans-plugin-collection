@@ -45,6 +45,12 @@ public final class FileTypeIconProvider {
         return img != null ? ImageUtilities.image2Icon(img) : null;
     }
 
+    /** The icon for the given filename, or a white page where NetBeans only has the one of unknown files. */
+    public static Icon getIconOrPage(String filename) {
+        Image img = getImage(filename);
+        return img == null || img == getImage("x.no-such-type") ? PageIcon.INSTANCE : ImageUtilities.image2Icon(img);
+    }
+
     // -------------------------------------------------------------------------
 
     private static Image resolve(String filename) {
