@@ -22,7 +22,7 @@
         </folder>
         <folder name="SideBar">
             <file name="io-github-chris2011-netbeans-plugins-vscodelook-EditorOutline.instance">
-                <attr name="instanceClass" stringvalue="io.github.chris2011.netbeans.plugins.vscodelook.outline.EditorOutline$Factory"/>
+                <attr name="instanceClass" stringvalue="io.github.chris2011.netbeans.plugins.vscodelook.outline.OutlineFactory"/>
                 <attr name="instanceOf" stringvalue="org.netbeans.spi.editor.SideBarFactory"/>
                 <attr name="location" stringvalue="East"/>
                 <attr name="scrollable" boolvalue="false"/>
