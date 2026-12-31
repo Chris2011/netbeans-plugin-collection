@@ -13,11 +13,11 @@ gradlew build                 # all of them
 
 ## Size of a commit and a pull request
 
-At most **10 files and 400 lines** (added + deleted). Tests, documentation and new files count. A larger pull request is
-closed automatically. Split the work into parts that each build. To count:
+At most **10 files and 400 lines** (added + deleted). Tests, documentation and new files count; files deleted as a whole
+do not. A larger pull request is closed automatically. Split the work into parts that each build. To count:
 
 ```
-git diff --shortstat origin/main...HEAD
+git diff --shortstat --diff-filter=d origin/main...HEAD
 ```
 
 ## Subject of a commit
