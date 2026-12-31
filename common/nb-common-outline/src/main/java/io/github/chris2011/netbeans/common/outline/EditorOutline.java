@@ -1,4 +1,4 @@
-package io.github.chris2011.netbeans.plugins.vscodelook.outline;
+package io.github.chris2011.netbeans.common.outline;
 
 import java.awt.Color;
 import java.awt.Cursor;
@@ -95,6 +95,8 @@ public final class EditorOutline extends JComponent {
     private final PropertyChangeListener editorChanges = e -> {
         if ("document".equals(e.getPropertyName())) {
             follow();
+        } else if ("foreground".equals(e.getPropertyName())) { // other fonts and colors of the editor
+            readAgain();
         }
     };
     private final PreferenceChangeListener options = e -> {
@@ -322,10 +324,11 @@ public final class EditorOutline extends JComponent {
         String all = source.all;
         int[] colors = source.colors == null ? null : source.colors.clone();
         int v = sourceVersion;
+        int plain = editor.getForeground().getRGB();
         Object tab = document.getProperty("tabSize");
         RP.post(() -> {
             OutlineText now = OutlineText.split(all, colors, tab instanceof Integer && (Integer) tab > 0 ? (Integer) tab : 8);
-            BufferedImage img = picture(now, Math.max(40, prefs.getInt(WIDTH_KEY, 90)));
+            BufferedImage img = now.picture(Math.max(40, prefs.getInt(WIDTH_KEY, 90)), LINE, plain);
             SwingUtilities.invokeLater(() -> {
                 if (v == sourceVersion) {
                     text = now;
@@ -334,22 +337,6 @@ public final class EditorOutline extends JComponent {
                 }
             });
         });
-    }
-
-    /** All lines, {@link #LINE} pixels each: drawn once for each text, scrolling only moves it. */
-    private BufferedImage picture(OutlineText t, int width) {
-        BufferedImage img = new BufferedImage(width, Math.max(1, t.lines.length * LINE), BufferedImage.TYPE_INT_ARGB);
-        int plain = editor.getForeground().getRGB();
-        for (int i = 0; i < t.lines.length; i++) {
-            String line = t.lines[i];
-            for (int x = 0; x < Math.min(line.length(), width - 6); x++) {
-                if (line.charAt(x) != ' ') {
-                    int rgb = t.colors[i] == null ? plain : t.colors[i][x];
-                    img.setRGB(x + 4, i * LINE, rgb | 0xFF000000);
-                }
-            }
-        }
-        return img;
     }
 
     // ---- what is where --------------------------------------------------------------------------------

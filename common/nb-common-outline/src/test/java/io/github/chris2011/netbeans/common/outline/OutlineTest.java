@@ -1,4 +1,4 @@
-package io.github.chris2011.netbeans.plugins.vscodelook.outline;
+package io.github.chris2011.netbeans.common.outline;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;

@@ -69,6 +69,8 @@ tasks.named('packageNbm').configure {
 }
 
 dependencies {
+    implementation project(':nb-common-outline')
+
     bundled 'org.jetbrains.pty4j:pty4j:0.13.10'
     bundled 'org.jetbrains.jediterm:jediterm-core:3.76'
     bundled 'org.jetbrains.jediterm:jediterm-ui:3.76'

@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.outline;
 
+import io.github.chris2011.netbeans.common.outline.EditorOutline;
 import io.github.chris2011.netbeans.plugins.vscodelook.focus.EditorSticky;
 import io.github.chris2011.netbeans.plugins.vscodelook.settings.Settings;
 import io.github.chris2011.netbeans.plugins.vscodelook.theme.LookRefresh;
