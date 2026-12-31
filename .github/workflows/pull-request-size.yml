@@ -1,6 +1,7 @@
 name: Pull request size
 
 # Closes every pull request, also from a fork, with more than 10 files or 400 changed lines (added + deleted).
+# Files deleted as a whole do not count: there is nothing in them to review.
 # GitHub has no setting that stops one from being opened.
 on:
   # not "pull_request": from a fork that could not close it. Never check out or run code of the pull request here.
@@ -23,12 +24,18 @@ jobs:
           MAX_FILES: 10
           MAX_LINES: 400
         run: |
-          size=$(gh api "repos/$GH_REPO/pulls/$PR" --jq '"\(.changed_files) \(.additions + .deletions)"')
-          read -r files lines <<< "$size"
+          # GitHub lists at most 3000 files: more than that is too large without counting
+          files=$(gh api "repos/$GH_REPO/pulls/$PR" --jq .changed_files)
+          lines=0
+          if [ "$files" -lt 3000 ]; then
+            changes=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[] | select(.status != "removed") | .changes')
+            files=$(grep -c . <<< "$changes" || true)
+            lines=$(awk '{ n += $1 } END { print n + 0 }' <<< "$changes")
+          fi
           echo "$files files, $lines changed lines"
           if [ "$files" -le "$MAX_FILES" ] && [ "$lines" -le "$MAX_LINES" ]; then
             exit 0
           fi
-          gh pr close "$PR" --comment "Closed automatically: this pull request changes $files files and $lines lines (added + deleted). The limit is $MAX_FILES files and $MAX_LINES lines. Please split it into smaller pull requests that each work on their own and open those instead. See CONTRIBUTING.md."
+          gh pr close "$PR" --comment "Closed automatically: this pull request changes $files files and $lines lines (added + deleted, without files deleted as a whole). The limit is $MAX_FILES files and $MAX_LINES lines. Please split it into smaller pull requests that each work on their own and open those instead. See CONTRIBUTING.md."
           echo "::error::$files files and $lines changed lines; the limit is $MAX_FILES files and $MAX_LINES lines"
           exit 1
