@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.language;
 
+import io.github.chris2011.netbeans.common.language.LanguageMode;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;

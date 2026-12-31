@@ -1,5 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.language;
 
+import io.github.chris2011.netbeans.common.language.LanguageMode;
 import io.github.chris2011.netbeans.plugins.vscodelook.common.FileIcons;
 import io.github.chris2011.netbeans.plugins.vscodelook.theme.Zoom;
 import io.github.chris2011.netbeans.plugins.vscodelook.untitled.UntitledFile;

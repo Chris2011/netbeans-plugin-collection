@@ -1,4 +1,4 @@
-package io.github.chris2011.netbeans.plugins.vscodelook.language;
+package io.github.chris2011.netbeans.common.language;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -34,18 +34,18 @@ import org.openide.text.NbDocument;
 import org.openide.util.ChangeSupport;
 
 /**
- * The language mode of one open document, like VS Code's (SPEC.md 2z): the file stays open, its document gets another
+ * The language mode of one open document, like VS Code's: the file stays open, its document gets another
  * MIME type and its editor the kit of that type. The lexer (syntax colors), highlighting, folds, code completion and the
  * parser follow at once; other files of the type, and this file when opened again, keep their own.
  */
 public final class LanguageMode {
 
     /** NetBeans' document property of the MIME type ({@code BaseDocument.MIME_TYPE_PROP}). */
-    static final String MIME = "mimeType";
+    public static final String MIME = "mimeType";
     /** The document's own MIME type, kept while it has another one. */
-    static final String OWN = "vscodelook.ownMimeType";
+    static final String OWN = "netbeans.common.ownMimeType";
     /** Marks the frame of an editor that got a new one inside. */
-    private static final String FRAME = "vscodelook.editorFrame";
+    private static final String FRAME = "netbeans.common.editorFrame";
     private static final Logger LOG = Logger.getLogger(LanguageMode.class.getName());
     private static final ChangeSupport CHANGES = new ChangeSupport(LanguageMode.class);
     private static List<Lang> languages;
@@ -94,6 +94,10 @@ public final class LanguageMode {
                 // the kit of the type, else NetBeans' plain one (a type without its own kit, as C++ without its module)
                 ((JEditorPane) pane).setEditorKit((EditorKit) CloneableEditorSupport.getEditorKit(mime).clone());
             }
+        } catch (RuntimeException e) {
+            // a listener of the old type that fails with an empty document (NetBeans' breadcrumbs of XML files); the editor
+            // has its kit then already
+            LOG.log(Level.FINE, "kit of the switch", e);
         } finally {
             if (pane.getDocument() != doc) {
                 try {
@@ -258,7 +262,7 @@ public final class LanguageMode {
      * Languages whose name or type contains {@code filter} (any case): the name as typed first, then names starting
      * with it, then names with it inside, then types with it.
      */
-    static List<Lang> filter(List<Lang> all, String filter) {
+    public static List<Lang> filter(List<Lang> all, String filter) {
         String f = filter.trim().toLowerCase(Locale.ROOT);
         List<List<Lang>> ranks = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         for (Lang l : all) {

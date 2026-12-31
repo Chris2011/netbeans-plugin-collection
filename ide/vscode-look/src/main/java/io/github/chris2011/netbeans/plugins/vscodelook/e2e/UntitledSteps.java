@@ -1,6 +1,6 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.e2e;
 
-import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageMode;
+import io.github.chris2011.netbeans.common.language.LanguageMode;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguagePicker;
 import java.awt.Window;
 import java.awt.event.ActionEvent;

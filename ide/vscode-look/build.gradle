@@ -74,6 +74,8 @@ dependencies {
     bundled 'org.jetbrains.jediterm:jediterm-ui:3.76'
     // classes and functions of files in the explorer: tree-sitter's official binding for JDK 17; grammars: see grammars/
     bundled 'io.github.tree-sitter:ktreesitter-jvm:0.27.0'
+    // the language of an open file
+    implementation project(':nb-common-language')
     compileOnly fileTree(dir: netbeansInstallDir, includes: ["platform/modules/ext/jna-*.jar", "ide/modules/org-netbeans-api-lsp.jar",
         "ide/modules/org-netbeans-spi-navigator.jar",
         "platform/modules/ext/flatlaf-*.jar", "platform/modules/org-netbeans-swing-tabcontrol.jar"]) // dark or light without a restart

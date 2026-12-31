@@ -1,0 +1,19 @@
+description = 'The language (MIME type) of an open file: shown in the status bar and switched, for the plugins of the NetBeans plugin collection'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.common.language'
+    moduleDisplayName = 'NetBeans Common Language'
+    moduleCategory = 'Libraries'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation "org.netbeans.api:org-openide-util:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-util-lookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-text:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-editor-mimelookup:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-lexer:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-netbeans-modules-parsing-api:${netbeansPlatformVersion}"
+}
