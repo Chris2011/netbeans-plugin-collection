@@ -1,0 +1,19 @@
+description = 'Files without a project, kept in the folder of the user, for the plugins of the NetBeans plugin collection'
+
+ext {
+    moduleName = 'io.github.chris2011.netbeans.common.scratch'
+    moduleDisplayName = 'NetBeans Common Scratch Files'
+    moduleCategory = 'Libraries'
+    baseVersion = '1.0.0'
+}
+apply from: rootProject.file('gradle/nbm-module.gradle')
+
+dependencies {
+    implementation project(':nb-common-ui')
+
+    ['org-openide-util', 'org-openide-util-ui', 'org-openide-util-lookup', 'org-openide-awt', 'org-openide-filesystems',
+        'org-openide-loaders', 'org-openide-nodes', 'org-openide-windows'].each {
+        implementation "org.netbeans.api:${it}:${netbeansPlatformVersion}"
+    }
+    testRuntimeOnly "org.netbeans.modules:org-netbeans-modules-masterfs:${netbeansPlatformVersion}"
+}
