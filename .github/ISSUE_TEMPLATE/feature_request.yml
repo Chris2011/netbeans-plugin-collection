@@ -22,6 +22,7 @@ body:
         - nb-sshfs
         - nbpio
         - NBShowMimeType
+        - NbScratchFile
         - netbeans-textmate-languages
         - open-folder-as-project
         - OpenScad
