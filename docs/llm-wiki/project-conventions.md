@@ -13,6 +13,7 @@ updated: 2026-12-26
 | `<category>/<plugin>/` | One plugin with everything that is its own: sources, tests, README, screenshots |
 | `common/nb-common-utils/` | Shared code without UI |
 | `common/nb-common-ui/` | Shared Swing code; may use the utils |
+| `common/nb-common-scratch/` | Scratch files: create one, show them all; needs the UI module |
 | `common/nb-common-outline/` | The small picture of a file beside its editor; apart, as it needs APIs of the editor |
 | `gradle/` | The build all plugins share |
 
