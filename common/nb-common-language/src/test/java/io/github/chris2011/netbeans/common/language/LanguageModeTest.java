@@ -1,4 +1,4 @@
-package io.github.chris2011.netbeans.plugins.vscodelook.language;
+package io.github.chris2011.netbeans.common.language;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

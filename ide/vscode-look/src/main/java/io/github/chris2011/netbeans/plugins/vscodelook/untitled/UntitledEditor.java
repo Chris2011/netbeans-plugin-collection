@@ -1,7 +1,7 @@
 package io.github.chris2011.netbeans.plugins.vscodelook.untitled;
 
+import io.github.chris2011.netbeans.common.language.LanguageMode;
 import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageGuess;
-import io.github.chris2011.netbeans.plugins.vscodelook.language.LanguageMode;
 import java.awt.EventQueue;
 import java.io.File;
 import java.io.IOException;
