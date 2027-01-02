@@ -26,6 +26,10 @@ import org.openide.util.ImageUtilities;
  */
 public final class FileTypeIconProvider {
 
+    private static final String UNKNOWN_PATH = "org/openide/loaders/unknown.gif";
+    /** NetBeans' icon for files of a type it does not know. */
+    public static final Icon UNKNOWN = ImageUtilities.loadImageIcon(UNKNOWN_PATH, false);
+
     private static final Logger LOG = Logger.getLogger(FileTypeIconProvider.class.getName());
 
     private static volatile FileSystem iconFs;
@@ -39,10 +43,14 @@ public final class FileTypeIconProvider {
         return cache.computeIfAbsent(filename, FileTypeIconProvider::resolve);
     }
 
-    /** Returns an {@link Icon} for the given filename (cached). */
+    /** Returns an {@link Icon} for the given filename (cached); {@link #UNKNOWN} where NetBeans does not know the type. */
     public static Icon getIcon(String filename) {
         Image img = getImage(filename);
-        return img != null ? ImageUtilities.image2Icon(img) : null;
+        if (img == null || img == getImage("x.no-such-type")) {
+            cache.remove(filename); // a plugin with the type may be installed later
+            return UNKNOWN;
+        }
+        return ImageUtilities.image2Icon(img);
     }
 
     // -------------------------------------------------------------------------
@@ -76,7 +84,7 @@ public final class FileTypeIconProvider {
             case "txt":   return load("org/openide/loaders/text.gif");
             case "png": case "jpg": case "jpeg": case "gif": case "bmp":
                           return load("org/openide/loaders/image.gif");
-            default:      return load("org/openide/loaders/unknown.gif");
+            default:      return load(UNKNOWN_PATH);
         }
     }
 

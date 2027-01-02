@@ -18,4 +18,5 @@ dependencies {
     implementation "org.netbeans.api:org-netbeans-modules-options-api:${netbeansPlatformVersion}"
     implementation "org.netbeans.api:org-openide-filesystems:${netbeansPlatformVersion}"
     implementation "org.netbeans.api:org-openide-loaders:${netbeansPlatformVersion}"
+    implementation "org.netbeans.api:org-openide-nodes:${netbeansPlatformVersion}" // the icon of a file is that of its node
 }
