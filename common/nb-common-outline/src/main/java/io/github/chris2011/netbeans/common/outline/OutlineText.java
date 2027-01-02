@@ -1,6 +1,7 @@
-package io.github.chris2011.netbeans.plugins.vscodelook.outline;
+package io.github.chris2011.netbeans.common.outline;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -104,6 +105,19 @@ final class OutlineText {
             }
         }
         return new OutlineText(lines.toArray(new String[0]), lineColors.toArray(new int[0][]));
+    }
+
+    /** All lines, {@code height} pixels each: drawn once for each text, scrolling only moves it. */
+    BufferedImage picture(int width, int height, int plain) {
+        BufferedImage img = new BufferedImage(width, Math.max(1, lines.length * height), BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < lines.length; i++) {
+            for (int x = 0; x < Math.min(lines[i].length(), width - 6); x++) {
+                if (lines[i].charAt(x) != ' ') {
+                    img.setRGB(x + 4, i * height, (colors[i] == null ? plain : colors[i][x]) | 0xFF000000);
+                }
+            }
+        }
+        return img;
     }
 
     /** The syntax color of every character, from the lexer and the colors of the editor. In a read lock. */
